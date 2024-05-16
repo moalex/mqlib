@@ -12,14 +12,26 @@ plugins {
 }
 
 repositories {
-    // Use Maven Central for resolving dependencies.
+    mavenLocal()
     mavenCentral()
+    gradlePluginPortal()
+    maven {
+        url = uri('https://repo.maven.apache.org/maven2/')
+    }
 }
-
 dependencies {
     // This dependency is exported to consumers, that is to say found on their compile classpath.
     api libs.commons.math3
-
+    implementation 'org.apache.logging.log4j:log4j-core:2.23.1'
+    implementation 'org.slf4j:slf4j-api:2.0.13'
+    testImplementation 'org.slf4j:slf4j-simple:2.0.13'
+    implementation 'com.rabbitmq:amqp-client:5.20.0'
+    implementation 'org.springframework:spring-core:6.1.6'
+    implementation 'io.micrometer:micrometer-core:1.13.0'
+    implementation 'org.springframework:spring-beans:6.1.6'
+    testImplementation 'org.junit.platform:junit-platform-launcher:1.10.2'
+    compileOnly 'org.projectlombok:lombok:1.18.30'
+    annotationProcessor 'org.projectlombok:lombok:1.18.30'
     // This dependency is used internally, and not exposed to consumers on their own compile classpath.
     implementation libs.guava
 }
