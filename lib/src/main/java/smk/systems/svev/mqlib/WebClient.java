@@ -26,6 +26,10 @@ public class WebClient {
 
     }
 
+    public Channel getChannel() {
+        return channel;
+    }
+
     public void declare() throws IOException {
         logger.info("exchangeName: " + configuration.getExchangeName());
         channel.exchangeDeclare(configuration.getExchangeName(), BuiltinExchangeType.TOPIC, true);

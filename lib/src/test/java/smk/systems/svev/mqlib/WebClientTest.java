@@ -3,6 +3,7 @@
  */
 package smk.systems.svev.mqlib;
 
+import com.rabbitmq.client.Channel;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -16,9 +17,16 @@ class WebClientTest {
     void someLibraryMethodReturnsTrue() throws IOException, TimeoutException {
         WebClient webClient = new WebClient();
         webClient.send("user1", "message1");
+
         XmlClient xmlClient = new XmlClient();
         xmlClient.declare();
-        xmlClient.receive();
+        xmlClient.receive((consumerTag, delivery) -> {
+           String message = new String(delivery.getBody(), "UTF-8");
+           System.out.println("msg :"+message.toString());
+
+/*           Channel channel = xmlClient.getChannel();
+           channel.basicAck( delivery.getEnvelope().getDeliveryTag(), false);*/
+       });
         assertTrue(true, "someLibraryMethod should return 'true'");
     }
 }

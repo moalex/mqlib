@@ -25,6 +25,11 @@ public class XmlClient {
 
     }
 
+    public Channel getChannel() {
+        return channel;
+    }
+
+
     public void declare() throws IOException {
         logger.info("exchangeName: " + configuration.getExchangeName());
         channel.exchangeDeclare(configuration.getExchangeName(), BuiltinExchangeType.TOPIC, true);
@@ -51,15 +56,16 @@ public class XmlClient {
         );
     }
 
-    public void receive() throws IOException {
-        Consumer consumer = new DefaultConsumer(channel) {
+    public void receive(DeliverCallback deliverCallback) throws IOException {
+        /*Consumer consumer = new DefaultConsumer(channel) {
             @Override
             public void handleDelivery(String consumerTag, Envelope envelope,
                                        AMQP.BasicProperties properties, byte[] body) throws IOException {
                 String message = new String(body, "UTF-8");
                 System.out.println(" [x] Received '" + envelope.getRoutingKey() + "':'" + message + "'");
             }
-        };
-        channel.basicConsume(configuration.getWebQueueName(), true, consumer);
+        };*/
+//        channel.basicConsume(configuration.getWebQueueName(), true, consumer);
+        channel.basicConsume(configuration.getWebQueueName(), true, deliverCallback, consumerTag -> { });
     }
 }
