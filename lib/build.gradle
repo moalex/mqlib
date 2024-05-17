@@ -11,6 +11,13 @@ plugins {
     id 'java-library'
 }
 
+tasks.named('jar') {
+    manifest {
+        attributes('Implementation-Title': project.name,
+                   'Implementation-Version': project.version)
+    }
+}
+
 repositories {
     mavenLocal()
     mavenCentral()
@@ -51,4 +58,5 @@ java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)
     }
+    withSourcesJar()
 }

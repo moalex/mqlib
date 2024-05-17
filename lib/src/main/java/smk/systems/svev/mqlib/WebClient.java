@@ -10,24 +10,40 @@ import java.util.concurrent.TimeoutException;
 import java.util.logging.Logger;
 
 public class WebClient {
-    Logger logger = Logger.getLogger(WebClient.class.getName());
-    public void send(String clientId, String massageData) throws IOException, TimeoutException {
-        Configuration configuration = new Configuration();
-        Connection rabbitConnection = new Connection();
+    private Logger logger = Logger.getLogger(WebClient.class.getName());
+    private Channel channel = null;
+    private Configuration configuration = null;
 
-        Channel channel = rabbitConnection.connect(configuration.getAmqpUri());
-        logger.info("configuration.getExchangeName(): " + configuration.getExchangeName());
-        logger.info("configuration.getLifecycleWebRoutingKey(): " + configuration.getLifecycleWebRoutingKey());
-//        channel.exchangeDeclarePassive(configuration.getExchangeName());
+    WebClient() throws IOException, TimeoutException {
+        this.configuration = new Configuration();
+        this.connect();
+        this.declare();
+    }
+
+    public void connect() throws IOException, TimeoutException {
+        Connection rabbitConnection = new Connection();
+        this.channel = rabbitConnection.connect(configuration.getAmqpUri());
+
+    }
+
+    public void declare() throws IOException {
+        logger.info("exchangeName: " + configuration.getExchangeName());
         channel.exchangeDeclare(configuration.getExchangeName(), BuiltinExchangeType.TOPIC, true);
-        channel.queueDeclare(configuration.getLifecycleWebQueueName(), true, false, false, null);
+
+        logger.info("lifecycleWebRoutingKey: " + configuration.getWebRoutingKey());
+        logger.info("lifecycleWebQueueName: " + configuration.getWebQueueName());
+        channel.queueDeclare(configuration.getWebQueueName(), true, false, false, null);
+    }
+
+
+    public void send(String clientId, String massageData) throws IOException {
         Message message = new Message();
         message.setFrom("web");
         message.setClientId(clientId);
         message.setData(massageData);
         channel.basicPublish(
                 configuration.getExchangeName(),
-                configuration.getLifecycleWebRoutingKey(),
+                configuration.getWebRoutingKey(),
                 null,
                 message.toString().getBytes("UTF-8")
         );
