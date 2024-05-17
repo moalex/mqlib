@@ -30,9 +30,13 @@ public class WebClient {
         logger.info("exchangeName: " + configuration.getExchangeName());
         channel.exchangeDeclare(configuration.getExchangeName(), BuiltinExchangeType.TOPIC, true);
 
-        logger.info("lifecycleWebRoutingKey: " + configuration.getWebRoutingKey());
-        logger.info("lifecycleWebQueueName: " + configuration.getWebQueueName());
+        logger.info("webRoutingKey: " + configuration.getWebRoutingKey());
+        logger.info("webQueueName: " + configuration.getWebQueueName());
         channel.queueDeclare(configuration.getWebQueueName(), true, false, false, null);
+
+        logger.info("brokerRoutingKey: " + configuration.getBrokerRoutingKey());
+        logger.info("brokerQueueName: " + configuration.getBrokerQueueName());
+        channel.queueDeclare(configuration.getBrokerQueueName(), true, false, false, null);
     }
 
 

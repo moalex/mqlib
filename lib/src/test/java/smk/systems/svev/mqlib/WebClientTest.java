@@ -3,6 +3,7 @@
  */
 package smk.systems.svev.mqlib;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -11,9 +12,13 @@ import java.util.concurrent.TimeoutException;
 import static org.junit.jupiter.api.Assertions.*;
 
 class WebClientTest {
-    @Test void someLibraryMethodReturnsTrue() throws IOException, TimeoutException {
+    @Test
+    void someLibraryMethodReturnsTrue() throws IOException, TimeoutException {
         WebClient webClient = new WebClient();
         webClient.send("user1", "message1");
+        XmlClient xmlClient = new XmlClient();
+        xmlClient.declare();
+        xmlClient.receive();
         assertTrue(true, "someLibraryMethod should return 'true'");
     }
 }
