@@ -45,7 +45,18 @@ public class XmlClient {
     }
 
 
-    public void send(Message message) throws IOException {
+    public void sendToWeb(Message message) throws IOException {
+//        Message message = new Message();
+        message.setFrom("xml");
+        channel.basicPublish(
+                configuration.getExchangeName(),
+                configuration.getBrokerRoutingKey(),
+                null,
+                message.toString().getBytes("UTF-8")
+        );
+    }
+
+    public void sendToBroker(Message message) throws IOException {
 //        Message message = new Message();
         message.setFrom("xml");
         channel.basicPublish(

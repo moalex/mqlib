@@ -43,17 +43,28 @@ public class WebClient {
         channel.queueDeclare(configuration.getBrokerQueueName(), true, false, false, null);
     }
 
-
     public void send(String clientId, String massageData) throws IOException {
+        this.send(clientId, massageData, false);
+    }
+
+    public void send(String clientId, String massageData, Boolean toBroker) throws IOException {
+        if (toBroker)
+            this.send(clientId, massageData, configuration.getXmlRoutingKey());
+        else
+            this.send(clientId, massageData, configuration.getWebRoutingKey());;
+    }
+
+    public void send(String clientId, String massageData, String messageRoutingKey) throws IOException {
         Message message = new Message();
         message.setFrom("web");
         message.setClientId(clientId);
+        message.setRoutingKey(messageRoutingKey);
         message.setData(massageData);
         channel.basicPublish(
                 configuration.getExchangeName(),
                 configuration.getWebRoutingKey(),
                 null,
-                message.toString().getBytes("UTF-8")
+                message.toStringJson().getBytes("UTF-8")
         );
     }
 }

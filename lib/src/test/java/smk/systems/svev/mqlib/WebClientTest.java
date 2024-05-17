@@ -3,9 +3,12 @@
  */
 package smk.systems.svev.mqlib;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.rabbitmq.client.Channel;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import smk.systems.svev.mqlib.models.Message;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.util.concurrent.TimeoutException;
@@ -21,8 +24,17 @@ class WebClientTest {
         XmlClient xmlClient = new XmlClient();
         xmlClient.declare();
         xmlClient.receive((consumerTag, delivery) -> {
-           String message = new String(delivery.getBody(), "UTF-8");
-           System.out.println("msg :"+message.toString());
+            ObjectMapper objectMapper = new ObjectMapper();
+            String messageData = new String(delivery.getBody(), "UTF-8");
+            System.out.println("messageData : " + messageData);
+            try {
+                Message message = objectMapper.readValue(messageData, Message.class);
+
+                System.out.println("message : " + message.toString());
+            } catch (JsonProcessingException e) {
+                System.out.println("error: " + e.getMessage());
+            }
+
 
 /*           Channel channel = xmlClient.getChannel();
            channel.basicAck( delivery.getEnvelope().getDeliveryTag(), false);*/
