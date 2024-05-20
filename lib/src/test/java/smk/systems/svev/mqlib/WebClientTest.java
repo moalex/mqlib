@@ -3,42 +3,51 @@
  */
 package smk.systems.svev.mqlib;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.rabbitmq.client.Channel;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import smk.systems.svev.mqlib.models.Message;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.function.Executable;
 
-import java.io.IOException;
+import java.time.Duration;
 import java.util.concurrent.TimeoutException;
 
+import java.io.IOException;
 import static org.junit.jupiter.api.Assertions.*;
+import java.util.logging.Logger;
+import smk.systems.svev.mqlib.models.Message;
 
 class WebClientTest {
-    @Test
-    void someLibraryMethodReturnsTrue() throws IOException, TimeoutException {
-        WebClient webClient = new WebClient();
+    private Logger logger = Logger.getLogger(WebClientTest.class.getName());
+    protected void start() throws IOException, TimeoutException, InterruptedException {
+        WebClient webClient = new WebClient("amqp://guest:guest@192.168.2.77:5672", "moalex");
+
         webClient.send("user1", "message1");
+        webClient.receive((consumerTag, delivery) -> {
+            String body = new String(delivery.getBody(), "UTF-8");
+            Message receiveMessage = webClient.jsonDecode(body);
 
-        XmlClient xmlClient = new XmlClient();
-        xmlClient.declare();
+            logger.info("receiveMessage: " + receiveMessage.getFrom());
+        });
+
+
+        XmlClient xmlClient = new XmlClient("amqp://guest:guest@192.168.2.77:5672", "mqlib-test");
+
         xmlClient.receive((consumerTag, delivery) -> {
-            ObjectMapper objectMapper = new ObjectMapper();
-            String messageData = new String(delivery.getBody(), "UTF-8");
-            System.out.println("messageData : " + messageData);
-            try {
-                Message message = objectMapper.readValue(messageData, Message.class);
+            Message receiveMessage = xmlClient.jsonDecode(new String(delivery.getBody(), "UTF-8"));
+            receiveMessage.setFrom("xml");
 
-                System.out.println("message : " + message.toString());
-            } catch (JsonProcessingException e) {
-                System.out.println("error: " + e.getMessage());
-            }
-
-
-/*           Channel channel = xmlClient.getChannel();
-           channel.basicAck( delivery.getEnvelope().getDeliveryTag(), false);*/
+            xmlClient.sendToWeb(receiveMessage);
        });
-        assertTrue(true, "someLibraryMethod should return 'true'");
+    }
+    @Test
+    void someLibraryMethodReturnsTrue() throws IOException, InterruptedException, TimeoutException {
+                 start();
+
+         assertTimeoutPreemptively(Duration.ofMillis(5000), new Executable() {
+             @Override
+             public void execute() throws Throwable {
+                 logger.info("assertTimeoutPreemptively()");
+             }
+         });
+
+//        assertTrue(true, "someLibraryMethod should return 'true'");
     }
 }

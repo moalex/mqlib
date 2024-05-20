@@ -17,7 +17,7 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class Message implements Serializable {
+public class Message {
     @JsonIgnore
     private Logger logger = Logger.getLogger(Message.class.getSimpleName());
     private String messageId;
@@ -28,6 +28,16 @@ public class Message implements Serializable {
     private String routingKey;
     @JsonIgnore
     private byte[] zip;
+
+    public Message(String messageId, String clientId, String from, String data, String exchangeName, String routingKey) {
+        this.messageId = messageId;
+        this.clientId = clientId;
+        this.from = from;
+//        setFrom(from);
+        this.data = data;
+        this.exchangeName = exchangeName;
+        this.routingKey = routingKey;
+    }
 
 
 /*    public Message(String clientId, String from, String data) {
@@ -42,10 +52,7 @@ public class Message implements Serializable {
 //    }
 
 //    @Override
-    public String toStringJson() throws RuntimeException, JsonProcessingException {
-        ObjectMapper objectMapper = new ObjectMapper();
-        return objectMapper.writeValueAsString(this);
-    }
+
 
     public void setFrom(String from){
         if (from.equals("web")) {

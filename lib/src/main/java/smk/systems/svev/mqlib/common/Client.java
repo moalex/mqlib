@@ -1,0 +1,78 @@
+package smk.systems.svev.mqlib.common;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.rabbitmq.client.*;
+
+import java.util.*;
+import java.util.logging.Logger;
+import java.io.IOException;
+import java.util.concurrent.TimeoutException;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import smk.systems.svev.mqlib.models.Message;
+
+public class Client {
+    protected Logger logger = Logger.getLogger(Client.class.getName());
+    protected ObjectMapper objectMapper;
+    protected Channel channel = null;
+    protected Configuration configuration = null;
+
+    protected Client() throws IOException, TimeoutException {
+        objectMapper = new ObjectMapper();
+        this.configuration = new Configuration();
+        this.connect();
+        this.declare();
+    }
+
+    protected Client(String url_) throws IOException, TimeoutException {
+        objectMapper = new ObjectMapper();
+        this.configuration = new Configuration();
+        this.connect(url_);
+        this.declare();
+    }
+
+    protected Client(String url_, String prefix_) throws IOException, TimeoutException {
+        objectMapper = new ObjectMapper();
+        this.configuration = new Configuration();
+        this.configuration.setPrefix(prefix_);
+        this.connect(url_);
+        this.declare();
+    }
+    protected void connect() throws IOException, TimeoutException {
+        this.connect(configuration.getAmqpUri());
+    }
+
+    protected void connect(String url_) throws IOException, TimeoutException {
+        Connection rabbitConnection = new Connection();
+        this.channel = rabbitConnection.connect(url_);
+    }
+
+    protected void declare() throws IOException {
+//        logger.info("exchangeName: " + configuration.getExchangeName());
+//        channel.exchangeDeclare(configuration.getExchangeName(), BuiltinExchangeType.TOPIC, true);
+
+    }
+
+    public String jsonEncode(Message input) throws RuntimeException, JsonProcessingException {
+        return objectMapper.writeValueAsString(input);
+    }
+
+    public Message jsonDecode(String input) throws JsonProcessingException {
+                logger.info("jsonDecode: " + input);
+                        ObjectMapper mapper = new ObjectMapper();
+                JsonNode root = mapper.readTree(input);
+                Iterator<Map.Entry<String, JsonNode>> fields = root.fields();
+                Map<String, String> receiveMap = new HashMap<String, String>();
+
+                while(fields.hasNext()) {
+                    Map.Entry<String, JsonNode> field = fields.next();
+                    String   fieldName  = field.getKey();
+                    String fieldValue = field.getValue().asText();
+                    receiveMap.put(fieldName, fieldValue);
+//                    System.out.println(fieldName + " = " + fieldValue);
+                }
+
+        Message receiveMessage = new Message((String) receiveMap.get("messageId"), (String) receiveMap.get("clientId"), (String) receiveMap.get("from"), (String) receiveMap.get("data"), (String) receiveMap.get("exchangeName"), (String) receiveMap.get("routingKey"));
+        return receiveMessage;
+    }
+}

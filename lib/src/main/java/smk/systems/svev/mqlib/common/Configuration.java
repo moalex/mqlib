@@ -1,4 +1,4 @@
-package smk.systems.svev.mqlib.config;
+package smk.systems.svev.mqlib.common;
 
 import lombok.Getter;
 
@@ -22,5 +22,9 @@ public class Configuration {
 
     public String getWebQueueName() {
         return getPrefix() + "-" + this.webQueueName;
+    }
+
+    public void setPrefix(String prefix) {
+        this.prefix = prefix;
     }
 }

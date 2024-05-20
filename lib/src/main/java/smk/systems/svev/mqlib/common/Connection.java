@@ -1,4 +1,4 @@
-package smk.systems.svev.mqlib.config;
+package smk.systems.svev.mqlib.common;
 
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.ConnectionFactory;
@@ -10,7 +10,6 @@ import java.util.Properties;
 import java.util.concurrent.TimeoutException;
 
 import io.micrometer.common.util.StringUtils;
-import org.checkerframework.checker.units.qual.C;
 
 public class Connection {
 	Properties env;

@@ -1,35 +1,30 @@
 package smk.systems.svev.mqlib;
-import com.rabbitmq.client.BuiltinExchangeType;
-import com.rabbitmq.client.Channel;
-import smk.systems.svev.mqlib.config.Configuration;
-import smk.systems.svev.mqlib.config.Connection;
+
+import com.rabbitmq.client.*;
+import smk.systems.svev.mqlib.common.Client;
 import smk.systems.svev.mqlib.models.Message;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeoutException;
-import java.util.logging.Logger;
 
-public class WebClient {
-    private Logger logger = Logger.getLogger(WebClient.class.getName());
-    private Channel channel = null;
-    private Configuration configuration = null;
+public class WebClient extends Client {
+
 
     WebClient() throws IOException, TimeoutException {
-        this.configuration = new Configuration();
-        this.connect();
-        this.declare();
+        super();
     }
 
-    public void connect() throws IOException, TimeoutException {
-        Connection rabbitConnection = new Connection();
-        this.channel = rabbitConnection.connect(configuration.getAmqpUri());
-
+    WebClient(String url_, String prefix_) throws IOException, TimeoutException {
+        super(url_, prefix_);
     }
 
-    public Channel getChannel() {
-        return channel;
+    WebClient(String url_) throws IOException, TimeoutException {
+        super(url_);
     }
 
+
+    @Override
     public void declare() throws IOException {
         logger.info("exchangeName: " + configuration.getExchangeName());
         channel.exchangeDeclare(configuration.getExchangeName(), BuiltinExchangeType.TOPIC, true);
@@ -41,6 +36,7 @@ public class WebClient {
         logger.info("brokerRoutingKey: " + configuration.getBrokerRoutingKey());
         logger.info("brokerQueueName: " + configuration.getBrokerQueueName());
         channel.queueDeclare(configuration.getBrokerQueueName(), true, false, false, null);
+        channel.queueBind(configuration.getBrokerQueueName(), configuration.getExchangeName(), configuration.getBrokerRoutingKey());
     }
 
     public void send(String clientId, String massageData) throws IOException {
@@ -60,11 +56,27 @@ public class WebClient {
         message.setClientId(clientId);
         message.setRoutingKey(messageRoutingKey);
         message.setData(massageData);
+        String data = jsonEncode(message);
         channel.basicPublish(
                 configuration.getExchangeName(),
                 configuration.getWebRoutingKey(),
                 null,
-                message.toStringJson().getBytes("UTF-8")
+                data.getBytes("UTF-8")
         );
+    }
+
+    public void receive(DeliverCallback deliverCallback) throws IOException {
+        Consumer consumer = new DefaultConsumer(channel) {
+            @Override
+            public void handleDelivery(String consumerTag, Envelope envelope,
+                                       AMQP.BasicProperties properties, byte[] body) throws IOException {
+                String data = new String(body, "UTF-8");
+
+
+                deliverCallback.handle(consumerTag, new Delivery(envelope, properties, body));
+//                System.out.println(" [x] Received '" + envelope.getRoutingKey() + "':'" + message + "'");
+            }
+        };
+        channel.basicConsume(configuration.getBrokerQueueName(), true, consumer);
     }
 }
