@@ -11,15 +11,15 @@ import java.util.concurrent.TimeoutException;
 public class WebClient extends Client {
 
 
-    WebClient() throws IOException, TimeoutException {
+    public WebClient() throws IOException, TimeoutException {
         super();
     }
 
-    WebClient(String url_, String prefix_) throws IOException, TimeoutException {
+    public WebClient(String url_, String prefix_) throws IOException, TimeoutException {
         super(url_, prefix_);
     }
 
-    WebClient(String url_) throws IOException, TimeoutException {
+    public WebClient(String url_) throws IOException, TimeoutException {
         super(url_);
     }
 

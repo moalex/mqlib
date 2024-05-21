@@ -9,15 +9,15 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeoutException;
 
 public class XmlClient extends Client {
-    XmlClient() throws IOException, TimeoutException {
+    public XmlClient() throws IOException, TimeoutException {
         super();
     }
 
-    XmlClient(String url_, String prefix_) throws IOException, TimeoutException {
+    public XmlClient(String url_, String prefix_) throws IOException, TimeoutException {
         super(url_, prefix_);
     }
 
-    XmlClient(String url_) throws IOException, TimeoutException {
+    public XmlClient(String url_) throws IOException, TimeoutException {
         super(url_);
     }
 

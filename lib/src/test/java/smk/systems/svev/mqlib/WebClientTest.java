@@ -28,7 +28,7 @@ class WebClientTest {
         });
 
 
-        XmlClient xmlClient = new XmlClient("amqp://guest:guest@192.168.2.77:5672", "mqlib-test");
+        XmlClient xmlClient = new XmlClient("amqp://guest:guest@192.168.2.77:5672", "moalex");
 
         xmlClient.receive((consumerTag, delivery) -> {
             Message receiveMessage = xmlClient.jsonDecode(new String(delivery.getBody(), "UTF-8"));
