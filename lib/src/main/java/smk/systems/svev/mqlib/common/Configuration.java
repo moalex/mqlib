@@ -16,6 +16,10 @@ public class Configuration {
     private String brokerQueueName = "brokerweb-01";
     private String brokerRoutingKey = "lifecycle.broker.web.web-01";
 
+    public void setPrefix(String prefix) {
+        this.prefix = prefix;
+    }
+
     public String getExchangeName() {
         return getPrefix() + "-" + this.exchangeName;
     }
@@ -24,7 +28,16 @@ public class Configuration {
         return getPrefix() + "-" + this.webQueueName;
     }
 
-    public void setPrefix(String prefix) {
-        this.prefix = prefix;
+    public String geXmlQueueName() {
+        return getPrefix() + "-" + this.xmlQueueName;
     }
+
+    public String getBrokerQueueName() {
+        return getPrefix() + "-" + this.brokerQueueName;
+    }
+
+    public String getStatusWebQueueName() {
+        return getPrefix() + "-" + this.statusWebQueueName;
+    }
+
 }
