@@ -1,4 +1,4 @@
-package smk.systems.svev.mqlib.common;
+package smk.systems.svev.mqlib;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.rabbitmq.client.*;
@@ -9,6 +9,8 @@ import java.io.IOException;
 import java.util.concurrent.TimeoutException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import smk.systems.svev.mqlib.common.Configuration;
+import smk.systems.svev.mqlib.common.Connection;
 import smk.systems.svev.mqlib.models.Message;
 
 public class Client {
@@ -43,7 +45,7 @@ public class Client {
     }
 
     protected void connect(String url_) throws IOException, TimeoutException {
-        Connection rabbitConnection = new Connection();
+        smk.systems.svev.mqlib.common.Connection rabbitConnection = new Connection();
         this.channel = rabbitConnection.connect(url_);
     }
 

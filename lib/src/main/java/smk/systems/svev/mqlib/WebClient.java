@@ -1,11 +1,9 @@
 package smk.systems.svev.mqlib;
 
 import com.rabbitmq.client.*;
-import smk.systems.svev.mqlib.common.Client;
 import smk.systems.svev.mqlib.models.Message;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeoutException;
 
 public class WebClient extends Client {
