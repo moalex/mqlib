@@ -28,7 +28,7 @@ public class Configuration {
         return getPrefix() + "-" + this.webQueueName;
     }
 
-    public String geXmlQueueName() {
+    public String getXmlQueueName() {
         return getPrefix() + "-" + this.xmlQueueName;
     }
 
