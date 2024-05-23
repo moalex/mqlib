@@ -1,10 +1,14 @@
 package smk.systems.svev.mqlib;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.rabbitmq.client.*;
 import smk.systems.svev.mqlib.models.Message;
 
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
 import java.util.concurrent.TimeoutException;
+
+
 
 public class WebClient extends Client {
 
@@ -24,40 +28,50 @@ public class WebClient extends Client {
 
     @Override
     public void declare() throws IOException {
-        logger.info("exchangeName: " + configuration.getExchangeName());
         channel.exchangeDeclare(configuration.getExchangeName(), BuiltinExchangeType.TOPIC, true);
-
-        logger.info("webRoutingKey: " + configuration.getWebRoutingKey());
-        logger.info("webQueueName: " + configuration.getWebQueueName());
-        channel.queueDeclare(configuration.getWebQueueName(), true, false, false, null);
-
-        logger.info("brokerRoutingKey: " + configuration.getBrokerRoutingKey());
-        logger.info("brokerQueueName: " + configuration.getBrokerQueueName());
         channel.queueDeclare(configuration.getBrokerQueueName(), true, false, false, null);
         channel.queueBind(configuration.getBrokerQueueName(), configuration.getExchangeName(), configuration.getBrokerRoutingKey());
     }
 
-    public void send(String clientId, String massageData) throws IOException {
-        this.send(clientId, massageData, false);
+    public void sendToXml(String clientId, String massageData) throws IOException {
+        this.sendToXml(clientId, massageData, false);
     }
 
-    public void send(String clientId, String massageData, Boolean toBroker) throws IOException {
-        if (toBroker)
-            this.send(clientId, massageData, configuration.getXmlRoutingKey());
-        else
-            this.send(clientId, massageData, configuration.getWebRoutingKey());;
-    }
-
-    public void send(String clientId, String massageData, String messageRoutingKey) throws IOException {
+    public void sendToXml(String clientId, String massageData, Boolean viaBroker) throws IOException {
         Message message = new Message();
         message.setFrom("web");
         message.setClientId(clientId);
-        message.setRoutingKey(messageRoutingKey);
+        message.setViaBroker(viaBroker);
+//        message.setRoutingKey(messageRoutingKey);
         message.setData(massageData);
+        this.sendToXml(message);
+    }
+
+    public void sendToXml(Message message) throws IOException {
         String data = jsonEncode(message);
         channel.basicPublish(
                 configuration.getExchangeName(),
                 configuration.getWebRoutingKey(),
+                null,
+                data.getBytes("UTF-8")
+        );
+    }
+
+    public void sendToBroker(String clientId, String massageData) throws IOException {
+        Message message = new Message();
+        message.setFrom("web");
+        message.setClientId(clientId);
+        message.setViaBroker(false);
+//        message.setRoutingKey(messageRoutingKey);
+        message.setData(massageData);
+        this.sendToBroker(message);
+    }
+
+    public void sendToBroker(Message message) throws IOException {
+        String data = jsonEncode(message);
+        channel.basicPublish(
+                configuration.getExchangeName(),
+                configuration.getXmlRoutingKey(),
                 null,
                 data.getBytes("UTF-8")
         );
@@ -69,6 +83,8 @@ public class WebClient extends Client {
             public void handleDelivery(String consumerTag, Envelope envelope,
                                        AMQP.BasicProperties properties, byte[] body) throws IOException {
                 String data = new String(body, "UTF-8");
+
+
 
 
                 deliverCallback.handle(consumerTag, new Delivery(envelope, properties, body));

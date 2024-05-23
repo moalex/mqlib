@@ -18,32 +18,45 @@ class WebClientTest {
     private Logger logger = Logger.getLogger(WebClientTest.class.getName());
     protected void start() throws IOException, TimeoutException, InterruptedException {
         WebClient webClient = new WebClient("amqp://guest:guest@192.168.2.77:5672", "moalex");
+        BrokerClient brokerClient = new BrokerClient("amqp://guest:guest@192.168.2.77:5672", "moalex");
 
-        webClient.send("user1", "message1");
+        webClient.sendToBroker("user1", "message1");
         webClient.receive((consumerTag, delivery) -> {
-            String body = new String(delivery.getBody(), "UTF-8");
-            Message receiveMessage = webClient.jsonDecode(body);
+            Message message = webClient.jsonDecode(new String(delivery.getBody(), "UTF-8"));
 
-            logger.info("receiveMessage: " + receiveMessage.getFrom());
+            logger.info("web from: " + message.getFrom());
         });
 
-
+/*
         XmlClient xmlClient = new XmlClient("amqp://guest:guest@192.168.2.77:5672", "moalex");
-
+*//*        Message message = new Message();
+        message.setFrom("xml");
+        message.setClientId("user1");
+        message.setViaBroker(true);
+        message.setData("message3");
+        xmlClient.send(message);*//*
         xmlClient.receive((consumerTag, delivery) -> {
-            Message receiveMessage = xmlClient.jsonDecode(new String(delivery.getBody(), "UTF-8"));
-            receiveMessage.setFrom("xml");
+            Message message = xmlClient.jsonDecode(new String(delivery.getBody(), "UTF-8"));
 
-            xmlClient.sendToWeb(receiveMessage);
+            logger.info("xml from: " + message.getFrom());
+            xmlClient.send(message);
+       });
+*/
+
+        brokerClient.receive((consumerTag, delivery) -> {
+            Message messageToBroker = brokerClient.jsonDecode(new String(delivery.getBody(), "UTF-8"));
+
+            logger.info("broker from: " + messageToBroker.getFrom());
+            brokerClient.sendToWeb(messageToBroker);
        });
     }
     @Test
     void someLibraryMethodReturnsTrue() throws IOException, InterruptedException, TimeoutException {
-                 start();
 
          assertTimeoutPreemptively(Duration.ofMillis(5000), new Executable() {
              @Override
              public void execute() throws Throwable {
+                 start();
                  logger.info("assertTimeoutPreemptively()");
              }
          });

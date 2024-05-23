@@ -23,54 +23,58 @@ public class XmlClient extends Client {
 
     @Override
     public void declare() throws IOException {
-        logger.info("exchangeName: " + configuration.getExchangeName());
         channel.exchangeDeclare(configuration.getExchangeName(), BuiltinExchangeType.TOPIC, true);
 
-        logger.info("brokerRoutingKey: " + configuration.getBrokerRoutingKey());
-        logger.info("brokerQueueName: " + configuration.getBrokerQueueName());
+        channel.queueDeclare(configuration.getXmlQueueName(), true, false, false, null);
         channel.queueDeclare(configuration.getBrokerQueueName(), true, false, false, null);
 
-        logger.info("webRoutingKey: " + configuration.getWebRoutingKey());
-        logger.info("webQueueName: " + configuration.getWebQueueName());
         channel.queueDeclare(configuration.getWebQueueName(), true, false, false, null);
-        channel.queueBind(configuration.getWebQueueName(), configuration.getExchangeName(), configuration.getWebRoutingKey());
+//        channel.queueBind(configuration.getWebQueueName(), configuration.getExchangeName(), configuration.getWebRoutingKey());
+//        channel.queueBind(configuration.getBrokerQueueName(), configuration.getExchangeName(), configuration.getBrokerRoutingKey());
     }
 
 
     public void sendToWeb(Message message) throws IOException {
 //        Message message = new Message();
         message.setFrom("xml");
+        String data = jsonEncode(message);
         channel.basicPublish(
                 configuration.getExchangeName(),
                 configuration.getBrokerRoutingKey(),
                 null,
-                jsonEncode(message).getBytes("UTF-8")
+                data.getBytes("UTF-8")
         );
     }
 
 
-    public void sendToBroker(Message message) throws IOException {
+    protected void sendToBroker(Message message) throws IOException {
 //        Message message = new Message();
         message.setFrom("xml");
+        String data = jsonEncode(message);
         channel.basicPublish(
                 configuration.getExchangeName(),
-                configuration.getBrokerRoutingKey(),
+                configuration.getXmlRoutingKey(),
                 null,
-                message.toString().getBytes("UTF-8")
+                data.getBytes("UTF-8")
         );
     }
 
+    public void send(Message message) throws IOException {
+        if ((Boolean) message.getViaBroker())
+            sendToBroker(message);
+        else sendToWeb(message);
+    }
 
     public void receive(DeliverCallback deliverCallback) throws IOException {
         Consumer consumer = new DefaultConsumer(channel) {
             @Override
             public void handleDelivery(String consumerTag, Envelope envelope,
                                        AMQP.BasicProperties properties, byte[] body) throws IOException {
-                String data = new String(body, "UTF-8");
+//                String data = new String(body, "UTF-8");
 
 
-                deliverCallback.handle(consumerTag, new Delivery(envelope, properties, data.getBytes(StandardCharsets.UTF_8)));
-//                System.out.println(" [x] Received '" + envelope.getRoutingKey() + "':'" + message + "'");
+                System.out.println(" [x] Received '" + envelope.getRoutingKey() + "':'" + new String(body, "UTF-8") + "'");
+                deliverCallback.handle(consumerTag, new Delivery(envelope, properties, body));
             }
         };
         channel.basicConsume(configuration.getWebQueueName(), true, consumer);

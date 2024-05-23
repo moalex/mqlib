@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.util.Objects;
 import java.util.UUID;
 import java.util.logging.Logger;
 import java.io.Serializable;
@@ -26,10 +27,11 @@ public class Message {
     private String data;
     private String exchangeName;
     private String routingKey;
+    private Object viaBroker = false;
     @JsonIgnore
     private byte[] zip;
 
-    public Message(String messageId, String clientId, String from, String data, String exchangeName, String routingKey) {
+    public Message(String messageId, String clientId, String from, String data, String exchangeName, String routingKey, Boolean viaBroker) {
         this.messageId = messageId;
         this.clientId = clientId;
         this.from = from;
@@ -37,6 +39,7 @@ public class Message {
         this.data = data;
         this.exchangeName = exchangeName;
         this.routingKey = routingKey;
+        this.viaBroker = viaBroker;
     }
 
 

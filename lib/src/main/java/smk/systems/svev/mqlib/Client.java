@@ -3,6 +3,7 @@ package smk.systems.svev.mqlib;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.rabbitmq.client.*;
 
+import java.io.UnsupportedEncodingException;
 import java.util.*;
 import java.util.logging.Logger;
 import java.io.IOException;
@@ -55,26 +56,45 @@ public class Client {
 
     }
 
-    public String jsonEncode(Message input) throws RuntimeException, JsonProcessingException {
-        return objectMapper.writeValueAsString(input);
+    public String jsonEncode(Message message) throws RuntimeException, JsonProcessingException {
+
+        if (message.getViaBroker().equals(true))
+            message.setViaBroker("true");
+        else
+            message.setViaBroker("false");
+
+        return objectMapper.writeValueAsString(message);
     }
 
-    public Message jsonDecode(String input) throws JsonProcessingException {
-                logger.info("jsonDecode: " + input);
-                        ObjectMapper mapper = new ObjectMapper();
-                JsonNode root = mapper.readTree(input);
-                Iterator<Map.Entry<String, JsonNode>> fields = root.fields();
-                Map<String, String> receiveMap = new HashMap<String, String>();
+    public Message jsonDecode(String input) throws JsonProcessingException, UnsupportedEncodingException {
+        logger.info("jsonDecode: " + input);
+                ObjectMapper mapper = new ObjectMapper();
+        JsonNode root = mapper.readTree(input);
+        Iterator<Map.Entry<String, JsonNode>> fields = root.fields();
 
-                while(fields.hasNext()) {
-                    Map.Entry<String, JsonNode> field = fields.next();
-                    String   fieldName  = field.getKey();
-                    String fieldValue = field.getValue().asText();
-                    receiveMap.put(fieldName, fieldValue);
+        Map<String, Object> receiveMap = new HashMap<>();
+
+        while(fields.hasNext()) {
+            Map.Entry<String, JsonNode> field = fields.next();
+            String   fieldName  = field.getKey();
+            String fieldValue = field.getValue().asText();
+            receiveMap.put(fieldName, fieldValue);
 //                    System.out.println(fieldName + " = " + fieldValue);
-                }
+        }
+        Boolean viaBroker = false;
 
-        Message receiveMessage = new Message((String) receiveMap.get("messageId"), (String) receiveMap.get("clientId"), (String) receiveMap.get("from"), (String) receiveMap.get("data"), (String) receiveMap.get("exchangeName"), (String) receiveMap.get("routingKey"));
+        if (receiveMap.get("viaBroker").equals("true"))
+            viaBroker = true;
+
+        Message receiveMessage = new Message(
+                (String) receiveMap.get("messageId"),
+                (String) receiveMap.get("clientId"),
+                (String) receiveMap.get("from"),
+                (String) receiveMap.get("data"),
+                (String) receiveMap.get("exchangeName"),
+                (String) receiveMap.get("routingKey"),
+                viaBroker
+        );
         return receiveMessage;
     }
 }
