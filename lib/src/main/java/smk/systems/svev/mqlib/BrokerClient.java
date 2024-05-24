@@ -2,6 +2,7 @@ package smk.systems.svev.mqlib;
 
 import com.rabbitmq.client.*;
 import smk.systems.svev.mqlib.models.Message;
+import smk.systems.svev.mqlib.models.Status;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -32,12 +33,22 @@ public class BrokerClient extends Client {
 
     public void sendToWeb(Message message) throws IOException {
         message.setFrom("broker");
-        channel.basicPublish(
-                configuration.getExchangeName(),
-                configuration.getBrokerRoutingKey(),
-                null,
-                jsonEncode(message).getBytes("UTF-8")
-        );
+        String messageData = jsonEncode(message);
+        Status status = new Status(channel, configuration, message.getFrom(), message.getMessageId());
+        try {
+            channel.basicPublish(
+                    configuration.getExchangeName(),
+                    configuration.getBrokerRoutingKey(),
+                    null,
+                    messageData.getBytes("UTF-8")
+            );
+            status.setStatus("SENDED");
+            status.send();
+        } catch (IOException e) {
+            status.setStatus("ERROR");
+            status.setStatusMessage(e.getMessage());
+            status.send();
+        }
     }
 
     public void receive(DeliverCallback deliverCallback) throws IOException {
@@ -45,11 +56,13 @@ public class BrokerClient extends Client {
             @Override
             public void handleDelivery(String consumerTag, Envelope envelope,
                                        AMQP.BasicProperties properties, byte[] body) throws IOException {
-//                String data = new String(body, "UTF-8");
-
-
+                if (body.length > 0) {
+                    Message message = jsonDecode(new String(body, "UTF-8"));
+                    Status status = new Status(channel, configuration, message.getFrom(), message.getMessageId());
+                    status.setStatus("RECEIVED");
+                    status.send();
+                }
                 deliverCallback.handle(consumerTag, new Delivery(envelope, properties, body));
-//                System.out.println(" [x] Received '" + envelope.getRoutingKey() + "':'" + message + "'");
             }
         };
         channel.basicConsume(configuration.getXmlQueueName(), true, consumer);

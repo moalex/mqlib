@@ -25,12 +25,8 @@ public class XmlClient extends Client {
     public void declare() throws IOException {
         channel.exchangeDeclare(configuration.getExchangeName(), BuiltinExchangeType.TOPIC, true);
 
-        channel.queueDeclare(configuration.getXmlQueueName(), true, false, false, null);
-        channel.queueDeclare(configuration.getBrokerQueueName(), true, false, false, null);
-
         channel.queueDeclare(configuration.getWebQueueName(), true, false, false, null);
-//        channel.queueBind(configuration.getWebQueueName(), configuration.getExchangeName(), configuration.getWebRoutingKey());
-//        channel.queueBind(configuration.getBrokerQueueName(), configuration.getExchangeName(), configuration.getBrokerRoutingKey());
+        channel.queueBind(configuration.getWebQueueName(), configuration.getExchangeName(), configuration.getWebRoutingKey());
     }
 
 

@@ -19,13 +19,11 @@ class WebClientTest {
     protected void start() throws IOException, TimeoutException, InterruptedException {
         WebClient webClient = new WebClient("amqp://guest:guest@192.168.2.77:5672", "moalex");
         BrokerClient brokerClient = new BrokerClient("amqp://guest:guest@192.168.2.77:5672", "moalex");
+        StatusListner statusListner = new StatusListner("amqp://guest:guest@192.168.2.77:5672", "moalex");
 
-        webClient.sendToBroker("user1", "message1");
-        webClient.receive((consumerTag, delivery) -> {
-            Message message = webClient.jsonDecode(new String(delivery.getBody(), "UTF-8"));
 
-            logger.info("web from: " + message.getFrom());
-        });
+
+
 
 /*
         XmlClient xmlClient = new XmlClient("amqp://guest:guest@192.168.2.77:5672", "moalex");
@@ -40,15 +38,36 @@ class WebClientTest {
 
             logger.info("xml from: " + message.getFrom());
             xmlClient.send(message);
-       });
+        });
 */
 
+        webClient.sendToBroker("user1", "message1");
+
+
+
+        Thread.sleep(1000);
         brokerClient.receive((consumerTag, delivery) -> {
             Message messageToBroker = brokerClient.jsonDecode(new String(delivery.getBody(), "UTF-8"));
 
             logger.info("broker from: " + messageToBroker.getFrom());
             brokerClient.sendToWeb(messageToBroker);
-       });
+        });
+        Thread.sleep(1000);
+
+        webClient.receive((consumerTag, delivery) -> {
+            Message message = webClient.jsonDecode(new String(delivery.getBody(), "UTF-8"));
+
+            logger.info("web from: " + message.getFrom());
+        });
+
+        Thread.sleep(1000);
+
+        statusListner.receive((consumerTag, delivery) -> {
+            String statusLine = new String(delivery.getBody(), "UTF-8");
+            logger.info("statusLine: " + statusLine);
+
+        });
+
     }
     @Test
     void someLibraryMethodReturnsTrue() throws IOException, InterruptedException, TimeoutException {

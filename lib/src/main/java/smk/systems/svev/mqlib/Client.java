@@ -3,6 +3,7 @@ package smk.systems.svev.mqlib;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.rabbitmq.client.*;
 
+import java.io.FileOutputStream;
 import java.io.UnsupportedEncodingException;
 import java.util.*;
 import java.util.logging.Logger;
@@ -65,6 +66,15 @@ public class Client {
 
         return objectMapper.writeValueAsString(message);
     }
+
+    public void writeToCSV(String fileName, String statusLine) throws IOException {
+            FileOutputStream writeUser = new FileOutputStream(fileName, true);
+            logger.info("statusLine: " + statusLine);
+            writeUser.write(statusLine.getBytes());
+            writeUser.write("\n".getBytes());
+            writeUser.close();
+    }
+
 
     public Message jsonDecode(String input) throws JsonProcessingException, UnsupportedEncodingException {
         logger.info("jsonDecode: " + input);

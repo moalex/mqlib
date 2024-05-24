@@ -1,17 +1,11 @@
 package smk.systems.svev.mqlib.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.rabbitmq.client.Channel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.util.Objects;
 import java.util.UUID;
 import java.util.logging.Logger;
-import java.io.Serializable;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.Setter;
 
 @Getter
@@ -31,11 +25,21 @@ public class Message {
     @JsonIgnore
     private byte[] zip;
 
+
+    /**
+     * All args constructor for demarshalling
+     * @param messageId
+     * @param clientId
+     * @param from
+     * @param data
+     * @param exchangeName
+     * @param routingKey
+     * @param viaBroker
+     */
     public Message(String messageId, String clientId, String from, String data, String exchangeName, String routingKey, Boolean viaBroker) {
         this.messageId = messageId;
         this.clientId = clientId;
         this.from = from;
-//        setFrom(from);
         this.data = data;
         this.exchangeName = exchangeName;
         this.routingKey = routingKey;
@@ -57,6 +61,11 @@ public class Message {
 //    @Override
 
 
+    /**
+     * Set from field of Message and generate message id, and generate messageId
+     * Set status and current timestamp
+     * @param from web, xml or broker
+     */
     public void setFrom(String from){
         if (from.equals("web")) {
             UUID uuid = UUID.randomUUID();
@@ -64,16 +73,4 @@ public class Message {
         }
         this.from = from;
     }
-
-/*    public void send() {
-        if (exchangeName != null) {
-//            logger.info("Emit to exchange " + exchangeName + " with route " + routingKey);
-//            logger.info(this.toString());
-            rabbitTemplate.convertAndSend(exchangeName, routingKey, this);
-        } else if (queueName != null) {
-//            logger.info("Emit to queue " + queueName);
-//            logger.info(this.toString());
-            rabbitTemplate.convertAndSend(queueName, this);
-        }
-    }*/
 }
