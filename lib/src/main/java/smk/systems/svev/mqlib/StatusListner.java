@@ -35,13 +35,15 @@ public class StatusListner extends Client {
             public void handleDelivery(String consumerTag, Envelope envelope,
                                        AMQP.BasicProperties properties, byte[] body) throws IOException {
 //                String data = new String(body, "UTF-8");
-                String statusLine =  new String(body, "UTF-8");
-                String statusLogFileName = "mqlib-status.csv";
-                File file = new File(statusLogFileName);
-                if (!file.exists())
-                    writeToCSV(statusLogFileName, Status.toStringGetHeaderLine());
+                if (body.length > 0) {
+                    String statusLine = new String(body, "UTF-8");
+                    String statusLogFileName = "mqlib-status.csv";
+                    File file = new File(statusLogFileName);
+                    if (!file.exists())
+                        writeToCSV(statusLogFileName, Status.toStringGetHeaderLine());
 
-                writeToCSV(statusLogFileName, statusLine);
+                    writeToCSV(statusLogFileName, statusLine);
+                }
                 deliverCallback.handle(consumerTag, new Delivery(envelope, properties, body));
 //                System.out.println(" [x] Received '" + envelope.getRoutingKey() + "':'" + message + "'");
             }
