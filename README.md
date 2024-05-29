@@ -87,8 +87,8 @@ statusListner.receiveSubscribe((consumerTag, delivery) -> {
 ### XmlClient
 
 ```java
-import smk.systems.svev.mqlib.models.XmlClient;
-import smk.systems.svev.mqlib.Message;
+import smk.systems.svev.mqlib.XmlClient;
+import smk.systems.svev.mqlib.models.Message;
 
 XmlClient xmlClient = new XmlClient("amqp://guest:guest@192.168.2.77:5672", "max");
 ```
