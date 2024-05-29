@@ -21,19 +21,6 @@ public class Client {
     protected Channel channel = null;
     protected Configuration configuration = null;
 
-    protected Client() throws IOException, TimeoutException {
-        objectMapper = new ObjectMapper();
-        this.configuration = new Configuration();
-        this.connect();
-        this.declare();
-    }
-
-    protected Client(String url_) throws IOException, TimeoutException {
-        objectMapper = new ObjectMapper();
-        this.configuration = new Configuration();
-        this.connect(url_);
-        this.declare();
-    }
 
     protected Client(String url_, String prefix_) throws IOException, TimeoutException {
         objectMapper = new ObjectMapper();
@@ -41,9 +28,6 @@ public class Client {
         this.configuration.setPrefix(prefix_);
         this.connect(url_);
         this.declare();
-    }
-    protected void connect() throws IOException, TimeoutException {
-        this.connect(configuration.getAmqpUri());
     }
 
     protected void connect(String url_) throws IOException, TimeoutException {
@@ -54,7 +38,6 @@ public class Client {
     protected void declare() throws IOException {
 //        logger.info("exchangeName: " + configuration.getExchangeName());
 //        channel.exchangeDeclare(configuration.getExchangeName(), BuiltinExchangeType.TOPIC, true);
-
     }
 
     public String jsonEncode(Message message) throws RuntimeException, JsonProcessingException {
@@ -73,7 +56,7 @@ public class Client {
             writeUser.write(statusLine.getBytes());
             writeUser.write("\n".getBytes());
             writeUser.close();
-    }
+}
 
 
     public Message jsonDecode(String input) throws JsonProcessingException, UnsupportedEncodingException {

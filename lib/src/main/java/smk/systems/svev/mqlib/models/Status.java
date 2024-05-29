@@ -1,19 +1,21 @@
 package smk.systems.svev.mqlib.models;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rabbitmq.client.Channel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
+
 import java.io.IOException;
 import java.io.StringReader;
 import java.time.Instant;
-import lombok.Setter;
+
 import smk.systems.svev.mqlib.common.Configuration;
 
 @Getter
 @Setter
-@AllArgsConstructor
 @NoArgsConstructor
 public class Status {
+    @JsonIgnore
     private Integer id;
     private String messageId;
     private String from;
@@ -22,7 +24,9 @@ public class Status {
     private String status;
     private String statusMessage;
     private Integer timestamp = null;
+    @JsonIgnore
     private Channel channel;
+    @JsonIgnore
     private Configuration configuration;
 
     /**
@@ -39,6 +43,16 @@ public class Status {
         this.messageId = messageId;
     }
 
+    public Status(String messageId, String from, String route, String userId, String status, String statusMessage, Integer timestamp) {
+        this.messageId = messageId;
+        this.from = from;
+        this.route = route;
+        this.userId = userId;
+        this.status = status;
+        this.statusMessage = statusMessage;
+        this.timestamp = timestamp;
+    }
+
     /**
      * Set status and current timestamp
      * @param status SENDED, RECEIVED or ERROR
@@ -48,12 +62,15 @@ public class Status {
         this.status = status;
     }
 
+
+
     /**
      * Set message for ERROR status
      * @param statusMessage e.message
      */
     public void setStatusMessage(String statusMessage){
-        this.setStatusMessage(statusMessage);
+        this.statusMessage = statusMessage;
+//        this.setStatusMessage(statusMessage);
     }
 
     /**
@@ -78,9 +95,17 @@ public class Status {
      * Status object as csv line
      * @return
      */
+    public String toStringCSV() {
+        String line = messageId + ";" + from + ";" + route + ";" + userId + ";" + status + ";\"" + statusMessage +"\";" + String.valueOf(timestamp);
+        return line;
+    }
+
+    @SneakyThrows
     @Override
     public String toString() {
-        String line = messageId + ";" + from + ";" + route + ";" + userId + ";" + status + ";\"" + statusMessage +"\";" + String.valueOf(timestamp);
+        ObjectMapper objectMapper = new ObjectMapper();
+        String line;
+        line = objectMapper.writeValueAsString(this);
         return line;
     }
 }

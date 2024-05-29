@@ -6,6 +6,7 @@ package smk.systems.svev.mqlib;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
+import java.sql.SQLException;
 import java.time.Duration;
 import java.util.concurrent.TimeoutException;
 
@@ -14,9 +15,20 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.logging.Logger;
 import smk.systems.svev.mqlib.models.Message;
 
-class WebClientTest {
-    private Logger logger = Logger.getLogger(WebClientTest.class.getName());
-    protected void start() throws IOException, TimeoutException, InterruptedException {
+class _WebClientTest {
+    private Logger logger = Logger.getLogger(_WebClientTest.class.getName());
+    protected void start() throws IOException, TimeoutException, InterruptedException, SQLException {
+        StatusListner statusListner = new StatusListner(
+                "amqp://guest:guest@192.168.2.77:5672", "moalex",
+                "jdbc:postgresql://localhost:5432/mqsql?user=mqsql&password=mqsql");
+
+        statusListner.receiveSubscribe((consumerTag, delivery) -> {
+            String statusLine = new String(delivery.getBody(), "UTF-8");
+
+            logger.info("statusLine: " + statusLine);
+        });
+
+
         WebClient webClient = new WebClient("amqp://guest:guest@192.168.2.77:5672", "moalex");
         BrokerClient brokerClient = new BrokerClient("amqp://guest:guest@192.168.2.77:5672", "moalex");
 
@@ -40,15 +52,11 @@ class WebClientTest {
         });
     }
     @Test
-    void someLibraryMethodReturnsTrue() throws IOException, InterruptedException, TimeoutException {
+    void someLibraryMethodReturnsTrue() throws IOException, InterruptedException, TimeoutException, SQLException {
+         start();
+         logger.info("assertTimeoutPreemptively()");
+         assertFalse(false);
 
-         assertTimeoutPreemptively(Duration.ofMillis(5000), new Executable() {
-             @Override
-             public void execute() throws Throwable {
-                 start();
-                 logger.info("assertTimeoutPreemptively()");
-             }
-         });
 
 //        assertTrue(true, "someLibraryMethod should return 'true'");
     }

@@ -15,18 +15,9 @@ import java.util.concurrent.TimeoutException;
 public class WebClient extends Client {
     Logger logger = Logger.getLogger(WebClient.class.getName());
 
-    public WebClient() throws IOException, TimeoutException {
-        super();
-    }
-
     public WebClient(String url_, String prefix_) throws IOException, TimeoutException {
         super(url_, prefix_);
     }
-
-    public WebClient(String url_) throws IOException, TimeoutException {
-        super(url_);
-    }
-
 
     @Override
     public void declare() throws IOException {

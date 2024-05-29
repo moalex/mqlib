@@ -1,26 +1,43 @@
 package smk.systems.svev.mqlib;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rabbitmq.client.*;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.sql.SQLException;
 import java.util.concurrent.TimeoutException;
+import smk.systems.svev.mqlib.common.Database;
 import smk.systems.svev.mqlib.models.Status;
 
+import javax.sql.DataSource;
+
 public class StatusListner extends Client {
-    public StatusListner() throws IOException, TimeoutException {
-        super();
-    }
+    private DeliverCallback deliverCallbackForSubscribe;
+    private Database database;
+    private DataSource dataSource;
 
-    public StatusListner(String url_, String prefix_) throws IOException, TimeoutException {
-        super(url_, prefix_);
-    }
 
-    public StatusListner(String url_) throws IOException, TimeoutException {
-        super(url_);
+    /**
+     * Deflare exchange, queuies, bind routes for RabbitMQ connection
+     * and connect to database
+     * @param url_ Url for RabbitMQ connection
+     *             Example "amqp://guest:guest@192.168.2.77:5672"
+     * @param prefix_ Prefix for queues and exchange
+     * @param databaseUrl_ Url for RabbitMQ connection
+     *                     Example "jdbc:postgresql://localhost:5432/mqsqldb?user=mqsqluser&password=password"
+     * @throws IOException
+     * @throws TimeoutException
+     */
+    public StatusListner(String url_, String prefix_, String databaseUrl_) throws IOException, TimeoutException, SQLException {
+            super(url_, prefix_);
+            this.database = new Database(databaseUrl_);
+            database.createTable();
+//            database.cleanTable();
     }
-
 
     @Override
     public void declare() throws IOException {
@@ -38,6 +55,7 @@ public class StatusListner extends Client {
                 if (body.length > 0) {
                     String statusLine = new String(body, "UTF-8");
                     String statusLogFileName = "mqlib-status.csv";
+
                     File file = new File(statusLogFileName);
                     if (!file.exists())
                         writeToCSV(statusLogFileName, Status.toStringGetHeaderLine());
@@ -49,5 +67,53 @@ public class StatusListner extends Client {
             }
         };
         channel.basicConsume(configuration.getStatusWebQueueName(), true, consumer);
+    }
+
+
+    public void receiveThread() throws IOException, InterruptedException {
+        DeliverCallback deliverCallback = this.deliverCallbackForSubscribe;
+        Consumer consumer = new DefaultConsumer(channel) {
+            @Override
+            public void handleDelivery(String consumerTag, Envelope envelope,
+                                       AMQP.BasicProperties properties, byte[] body) throws IOException {
+//                String data = new String(body, "UTF-8");
+                if (body.length > 0) {
+                    String statusLine = new String(body, "UTF-8");
+                    ObjectMapper objectMapper = new ObjectMapper();
+                    Status status = objectMapper.readValue(statusLine, Status.class);
+                    try {
+                        database.pushLine(status);
+                    } catch (SQLException e) {
+                        throw new RuntimeException(e);
+                    }
+
+                }
+                deliverCallback.handle(consumerTag, new Delivery(envelope, properties, body));
+            }
+        };
+
+        while (true) {
+            Thread.sleep(1000);
+
+            channel.basicConsume(configuration.getStatusWebQueueName(), true, consumer);
+        }
+    }
+
+    public void receiveSubscribe(DeliverCallback deliverCallback){
+        this.deliverCallbackForSubscribe = deliverCallback;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    System.out.println("receiveThread: receiveThread");
+                    receiveThread();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        }).start();
+
     }
 }

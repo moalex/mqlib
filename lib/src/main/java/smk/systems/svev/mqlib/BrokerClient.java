@@ -9,18 +9,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeoutException;
 
 public class BrokerClient extends Client {
-    public BrokerClient() throws IOException, TimeoutException {
-        super();
-    }
-
     public BrokerClient(String url_, String prefix_) throws IOException, TimeoutException {
         super(url_, prefix_);
     }
-
-    public BrokerClient(String url_) throws IOException, TimeoutException {
-        super(url_);
-    }
-
 
     @Override
     public void declare() throws IOException {

@@ -8,18 +8,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeoutException;
 
 public class XmlClient extends Client {
-    public XmlClient() throws IOException, TimeoutException {
-        super();
-    }
-
     public XmlClient(String url_, String prefix_) throws IOException, TimeoutException {
         super(url_, prefix_);
     }
-
-    public XmlClient(String url_) throws IOException, TimeoutException {
-        super(url_);
-    }
-
 
     @Override
     public void declare() throws IOException {
