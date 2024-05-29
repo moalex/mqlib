@@ -52,7 +52,7 @@ public class Client {
 
     public void writeToCSV(String fileName, String statusLine) throws IOException {
             FileOutputStream writeUser = new FileOutputStream(fileName, true);
-            logger.info("statusLine: " + statusLine);
+//            logger.info("statusLine: " + statusLine);
             writeUser.write(statusLine.getBytes());
             writeUser.write("\n".getBytes());
             writeUser.close();
@@ -60,9 +60,10 @@ public class Client {
 
 
     public Message jsonDecode(String input) throws JsonProcessingException, UnsupportedEncodingException {
-        logger.info("jsonDecode: " + input);
-                ObjectMapper mapper = new ObjectMapper();
+//        logger.info("jsonDecode: " + input);
+        ObjectMapper mapper = new ObjectMapper();
         JsonNode root = mapper.readTree(input);
+
         Iterator<Map.Entry<String, JsonNode>> fields = root.fields();
 
         Map<String, Object> receiveMap = new HashMap<>();

@@ -25,13 +25,12 @@ class _WebClientTest {
         statusListner.receiveSubscribe((consumerTag, delivery) -> {
             String statusLine = new String(delivery.getBody(), "UTF-8");
 
-            logger.info("statusLine: " + statusLine);
+            logger.info("statusListner: " + statusLine);
         });
 
 
         WebClient webClient = new WebClient("amqp://guest:guest@192.168.2.77:5672", "moalex");
         BrokerClient brokerClient = new BrokerClient("amqp://guest:guest@192.168.2.77:5672", "moalex");
-
 
 
         webClient.sendToBroker("user1", "message1");
@@ -54,7 +53,7 @@ class _WebClientTest {
     @Test
     void someLibraryMethodReturnsTrue() throws IOException, InterruptedException, TimeoutException, SQLException {
          start();
-         logger.info("assertTimeoutPreemptively()");
+//         logger.info("assertTimeoutPreemptively()");
          assertFalse(false);
 
 
