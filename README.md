@@ -38,7 +38,7 @@ dependencies {
 ```
 
 
-Using
+Usage
 =====
 
 ### [ClientTest.java](https://git.smk-systems.ru/smk-systems/rosreestr/svev/mqlib/-/blob/main/lib/src/test/java/smk/systems/svev/mqlib/ClientTest.java)
