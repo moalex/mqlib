@@ -73,26 +73,6 @@ import smk.systems.svev.mqlib.models.Message;
 ```
 
 
-### BrokerClient
-
-```java
-import smk.systems.svev.mqlib.BrokerClient;
-import smk.systems.svev.mqlib.models.Message;
-
-    public static void main(String[] args) throws IOException, InterruptedException {
-        BrokerClient brokerClient = new BrokerClient("amqp://guest:guest@192.168.2.77:5672", "max"); 
-        
-        
-        Thread brokerThread = brokerClient.receiveAsync((consumerTag, delivery) -> {
-            Message messageBroker = brokerClient.jsonDecode(new String(delivery.getBody(), "UTF-8"));
-
-            System.out.println("broker from: " + messageBroker.getFrom());
-            brokerClient.sendToWeb(messageBroker);
-        });
-    }
-```
-
-
 ### StatusListener
 
 ```java
@@ -113,6 +93,29 @@ import smk.systems.svev.mqlib.models.Status;
         });
     }
 ```
+
+* * *
+
+
+### BrokerClient
+
+```java
+import smk.systems.svev.mqlib.BrokerClient;
+import smk.systems.svev.mqlib.models.Message;
+
+    public static void main(String[] args) throws IOException, InterruptedException {
+        BrokerClient brokerClient = new BrokerClient("amqp://guest:guest@192.168.2.77:5672", "max"); 
+        
+        
+        Thread brokerThread = brokerClient.receiveAsync((consumerTag, delivery) -> {
+            Message messageBroker = brokerClient.jsonDecode(new String(delivery.getBody(), "UTF-8"));
+
+            System.out.println("broker from: " + messageBroker.getFrom());
+            brokerClient.sendToWeb(messageBroker);
+        });
+    }
+```
+
 
 
 [@]: https://git.smk-systems.ru/smk-systems/rosreestr/svev/mqlib
