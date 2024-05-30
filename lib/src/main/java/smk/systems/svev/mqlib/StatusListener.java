@@ -15,11 +15,8 @@ import smk.systems.svev.mqlib.models.Status;
 
 import javax.sql.DataSource;
 
-public class StatusListner extends Client {
-    private DeliverCallback deliverCallbackForSubscribe;
+public class StatusListener extends Client {
     private Database database;
-    private DataSource dataSource;
-
 
     /**
      * Deflare exchange, queuies, bind routes for RabbitMQ connection
@@ -32,7 +29,7 @@ public class StatusListner extends Client {
      * @throws IOException
      * @throws TimeoutException
      */
-    public StatusListner(String url_, String prefix_, String databaseUrl_) throws IOException, TimeoutException, SQLException {
+    public StatusListener(String url_, String prefix_, String databaseUrl_) throws IOException, TimeoutException, SQLException {
             super(url_, prefix_);
             this.database = new Database(databaseUrl_);
             database.createTable();
@@ -40,7 +37,7 @@ public class StatusListner extends Client {
     }
 
     @Override
-    public void declare() throws IOException {
+    protected void declare() throws IOException {
         channel.exchangeDeclare(configuration.getExchangeName(), BuiltinExchangeType.TOPIC, true);
         channel.queueDeclare(configuration.getStatusWebQueueName(), true, false, false, null);
         channel.queueBind(configuration.getStatusWebQueueName(), configuration.getExchangeName(), configuration.getStatusWebRoutingKey());
@@ -70,7 +67,7 @@ public class StatusListner extends Client {
     }
 
 
-    public void receiveThread() throws IOException, InterruptedException {
+    protected void receiveWhile() throws IOException, InterruptedException {
         DeliverCallback deliverCallback = this.deliverCallbackForSubscribe;
             Consumer consumer = new DefaultConsumer(channel) {
                 @Override
@@ -92,18 +89,18 @@ public class StatusListner extends Client {
                 }
             };
             while (true) {
+                Thread.sleep(1000);
                 channel.basicConsume(configuration.getStatusWebQueueName(), true, consumer);
             }
     }
 
-    public void receiveSubscribe(DeliverCallback deliverCallback){
+    public Thread receiveAsync(DeliverCallback deliverCallback) throws InterruptedException {
         this.deliverCallbackForSubscribe = deliverCallback;
-        Thread thread = new Thread(new Runnable() {
+        this.receiveThread = new Thread(new Runnable() {
             @Override
             public void run() {
                 try {
-
-                        receiveThread();
+                    receiveWhile();
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 } catch (InterruptedException e) {
@@ -111,7 +108,8 @@ public class StatusListner extends Client {
                 }
             }
         });
-        thread.setDaemon(true);
-        thread.start();
+//        this.receiveThread.setDaemon(true);
+        this.receiveThread.start();
+        return this.receiveThread;
     }
 }

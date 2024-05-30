@@ -13,7 +13,7 @@ public class XmlClient extends Client {
     }
 
     @Override
-    public void declare() throws IOException {
+    protected void declare() throws IOException {
         channel.exchangeDeclare(configuration.getExchangeName(), BuiltinExchangeType.TOPIC, true);
 
         channel.queueDeclare(configuration.getWebQueueName(), true, false, false, null);
@@ -34,7 +34,7 @@ public class XmlClient extends Client {
     }
 
 
-    protected void sendToBroker(Message message) throws IOException {
+    public void sendToBroker(Message message) throws IOException {
 //        Message message = new Message();
         message.setFrom("xml");
         String data = jsonEncode(message);

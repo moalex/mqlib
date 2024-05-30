@@ -20,7 +20,8 @@ public class Client {
     protected ObjectMapper objectMapper;
     protected Channel channel = null;
     protected Configuration configuration = null;
-
+    protected DeliverCallback deliverCallbackForSubscribe;
+    protected Thread receiveThread;
 
     protected Client(String url_, String prefix_) throws IOException, TimeoutException {
         objectMapper = new ObjectMapper();
@@ -38,6 +39,14 @@ public class Client {
     protected void declare() throws IOException {
 //        logger.info("exchangeName: " + configuration.getExchangeName());
 //        channel.exchangeDeclare(configuration.getExchangeName(), BuiltinExchangeType.TOPIC, true);
+    }
+
+    public Thread getReceiveThread(){
+        return this.receiveThread;
+    }
+
+    protected void setReceiveThread(Thread thread) {
+        this.receiveThread = thread;
     }
 
     public String jsonEncode(Message message) throws RuntimeException, JsonProcessingException {

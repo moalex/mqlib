@@ -58,4 +58,47 @@ public class BrokerClient extends Client {
         };
         channel.basicConsume(configuration.getXmlQueueName(), true, consumer);
     }
+
+
+    public void receiveWhile() throws IOException, InterruptedException {
+        DeliverCallback deliverCallback = this.deliverCallbackForSubscribe;
+            Consumer consumer = new DefaultConsumer(channel) {
+                @Override
+                public void handleDelivery(String consumerTag, Envelope envelope,
+                                           AMQP.BasicProperties properties, byte[] body) throws IOException {
+                    if (body.length > 0) {
+                        Message message = jsonDecode(new String(body, "UTF-8"));
+                        Status status = new Status(channel, configuration, message.getFrom(), message.getMessageId());
+                        status.setStatus("RECEIVED");
+                        status.send();
+                    }
+                    deliverCallback.handle(consumerTag, new Delivery(envelope, properties, body));
+                }
+            };
+            while (true) {
+                Thread.sleep(1000);
+                channel.basicConsume(configuration.getXmlQueueName(), true, consumer);
+            }
+    }
+
+
+    public Thread receiveAsync(DeliverCallback deliverCallback) throws InterruptedException {
+        this.deliverCallbackForSubscribe = deliverCallback;
+        this.receiveThread = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+
+                        receiveWhile();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        });
+//        thread.setDaemon(true);
+        this.receiveThread.start();
+        return this.receiveThread;
+    }
 }

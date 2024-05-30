@@ -31,7 +31,7 @@ cp -f ./libs/build/libs/lib.jar $YOUR_PROJECT/mqlib/libs/
 
 ```groovy
 dependencies {
-    implementation 'org.postgresql:postgresql:42.7.3'
+    implementation 'org.postgresql:postgresql:42.7.3' // Only for StatusListener
     implementation 'com.rabbitmq:amqp-client:5.20.0'
     implementation files("mqlib/libs/lib.jar")
 }
@@ -41,21 +41,11 @@ dependencies {
 Using
 =====
 
-### [_WebClientTest.java](https://git.smk-systems.ru/smk-systems/rosreestr/svev/mqlib/-/blob/main/lib/src/test/java/smk/systems/svev/mqlib/_WebClientTest.java)
+### [ClientTest.java](https://git.smk-systems.ru/smk-systems/rosreestr/svev/mqlib/-/blob/main/lib/src/test/java/smk/systems/svev/mqlib/ClientTest.java)
 
 
-Init Connection
----------------
-
-### BrokerClient
-
-```java
-import smk.systems.svev.mqlib.BrokerClient;
-import smk.systems.svev.mqlib.models.Message;
-
-WebClient webClient = new WebClient("amqp://guest:guest@192.168.2.77:5672", "max");
-```
-
+Connection
+----------
 
 ### WebClient
 
@@ -63,35 +53,65 @@ WebClient webClient = new WebClient("amqp://guest:guest@192.168.2.77:5672", "max
 import smk.systems.svev.mqlib.WebClient;
 import smk.systems.svev.mqlib.models.Message;
 
-WebClient webClient = new WebClient("amqp://guest:guest@192.168.2.77:5672", "max");
+    public static void main(String[] args) throws IOException, InterruptedException {
+        WebClient webClient = new WebClient("amqp://guest:guest@192.168.2.77:5672", "max");
+        
+        
+        Message message = new Message();
+        message.setClientId("user1");
+        message.setData("message1");
+        
+        webClient.sendToBroker(message);
+
+        
+        Thread webThread = webClient.receiveAsync((consumerTag, delivery) -> {
+            Message messageWeb = webClient.jsonDecode(new String(delivery.getBody(), "UTF-8"));
+
+            System.out.println("web from: " + messageWeb.getFrom());
+        });
+    }
 ```
 
 
-### StatusListner
+### BrokerClient
 
 ```java
-import smk.systems.svev.mqlib.StatusListner;
-import smk.systems.svev.mqlib.models.Status;
-
-StatusListner statusListner = new StatusListner(
-        "amqp://guest:guest@192.168.2.77:5672", "max",
-        "jdbc:postgresql://localhost:5432/mqsql?user=mqsql&password=mqsql");
-
-statusListner.receiveSubscribe((consumerTag, delivery) -> {
-    String statusLine = new String(delivery.getBody(), "UTF-8");
-
-    logger.info("statusListner: " + statusLine);
-});
-```
-
-
-### XmlClient
-
-```java
-import smk.systems.svev.mqlib.XmlClient;
+import smk.systems.svev.mqlib.BrokerClient;
 import smk.systems.svev.mqlib.models.Message;
 
-XmlClient xmlClient = new XmlClient("amqp://guest:guest@192.168.2.77:5672", "max");
+    public static void main(String[] args) throws IOException, InterruptedException {
+        BrokerClient brokerClient = new BrokerClient("amqp://guest:guest@192.168.2.77:5672", "max"); 
+        
+        
+        Thread brokerThread = brokerClient.receiveAsync((consumerTag, delivery) -> {
+            Message messageBroker = brokerClient.jsonDecode(new String(delivery.getBody(), "UTF-8"));
+
+            System.out.println("broker from: " + messageBroker.getFrom());
+            brokerClient.sendToWeb(messageBroker);
+        });
+    }
+```
+
+
+### StatusListener
+
+```java
+import smk.systems.svev.mqlib.StatusListener;
+import smk.systems.svev.mqlib.models.Status;
+
+    public static void main(String[] args) throws SQLException, IOException, InterruptedException {
+        StatusListener statusListener = new StatusListener(
+                "amqp://guest:guest@192.168.2.77:5672", "max",
+                "jdbc:postgresql://localhost:5432/mqsql?user=mqsql&password=mqsql"
+        );
+    
+        
+        Thread statusThread = statusListener.receiveAsync((consumerTag, delivery) -> {
+            String statusLine = new String(delivery.getBody(), "UTF-8");
+
+            System.out.println("statusListener: " + statusLine);
+        });
+    }
 ```
 
 
