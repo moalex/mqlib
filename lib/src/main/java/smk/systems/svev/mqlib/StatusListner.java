@@ -72,48 +72,46 @@ public class StatusListner extends Client {
 
     public void receiveThread() throws IOException, InterruptedException {
         DeliverCallback deliverCallback = this.deliverCallbackForSubscribe;
-        Consumer consumer = new DefaultConsumer(channel) {
-            @Override
-            public void handleDelivery(String consumerTag, Envelope envelope,
-                                       AMQP.BasicProperties properties, byte[] body) throws IOException {
-//                String data = new String(body, "UTF-8");
-                if (body.length > 0) {
-                    String statusLine = new String(body, "UTF-8");
-                    ObjectMapper objectMapper = new ObjectMapper();
-                    Status status = objectMapper.readValue(statusLine, Status.class);
-                    try {
-                        database.pushLine(status);
-                    } catch (SQLException e) {
-                        throw new RuntimeException(e);
+            Consumer consumer = new DefaultConsumer(channel) {
+                @Override
+                public void handleDelivery(String consumerTag, Envelope envelope,
+                                           AMQP.BasicProperties properties, byte[] body) throws IOException {
+    //                String data = new String(body, "UTF-8");
+                    if (body.length > 0) {
+                        String statusLine = new String(body, "UTF-8");
+                        ObjectMapper objectMapper = new ObjectMapper();
+                        Status status = objectMapper.readValue(statusLine, Status.class);
+                        try {
+                            database.pushLine(status);
+                        } catch (SQLException e) {
+                            throw new RuntimeException(e);
+                        }
+
                     }
-
+                    deliverCallback.handle(consumerTag, new Delivery(envelope, properties, body));
                 }
-                deliverCallback.handle(consumerTag, new Delivery(envelope, properties, body));
+            };
+            while (true) {
+                channel.basicConsume(configuration.getStatusWebQueueName(), true, consumer);
             }
-        };
-
-        while (true) {
-            Thread.sleep(1000);
-
-            channel.basicConsume(configuration.getStatusWebQueueName(), true, consumer);
-        }
     }
 
     public void receiveSubscribe(DeliverCallback deliverCallback){
         this.deliverCallbackForSubscribe = deliverCallback;
-        new Thread(new Runnable() {
+        Thread thread = new Thread(new Runnable() {
             @Override
             public void run() {
                 try {
-                    System.out.println("receiveThread: receiveThread");
-                    receiveThread();
+
+                        receiveThread();
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 } catch (InterruptedException e) {
                     throw new RuntimeException(e);
                 }
             }
-        }).start();
-
+        });
+        thread.setDaemon(true);
+        thread.start();
     }
 }

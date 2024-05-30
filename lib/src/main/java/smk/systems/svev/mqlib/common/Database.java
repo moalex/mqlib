@@ -8,7 +8,12 @@ import javax.sql.DataSource;
 import org.postgresql.ds.PGSimpleDataSource;
 import smk.systems.svev.mqlib.models.Status;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.sql.PreparedStatement;
@@ -32,9 +37,17 @@ public class Database {
         this.connection = this.dataSource.getConnection();
     }
 
-    public void createTable() throws IOException, SQLException {
+    public void createTable() throws IOException, SQLException, FileSystemException {
+        ClassLoader classloader = Thread.currentThread().getContextClassLoader();
+        InputStream inputStream = (InputStream) classloader.getResourceAsStream("database-ddl.sql");
+        InputStreamReader streamReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
+        BufferedReader reader = new BufferedReader(streamReader);
+        String ddl = "";
+        for (String line; (line = reader.readLine()) != null;) {
+            ddl = ddl + line + "\n";
+        }
         PreparedStatement preparedStatementDDL = connection.prepareStatement(
-                new String(Files.readAllBytes(Paths.get("database-ddl.sql")))
+                ddl
         );
         preparedStatementDDL.executeUpdate();
     }

@@ -31,6 +31,7 @@ cp -f ./libs/build/libs/lib.jar $YOUR_PROJECT/mqlib/libs/
 
 ```groovy
 dependencies {
+    implementation 'org.postgresql:postgresql:42.7.3'
     implementation 'com.rabbitmq:amqp-client:5.20.0'
     implementation files("mqlib/libs/lib.jar")
 }

@@ -52,10 +52,17 @@ class _WebClientTest {
     }
     @Test
     void someLibraryMethodReturnsTrue() throws IOException, InterruptedException, TimeoutException, SQLException {
-         start();
-//         logger.info("assertTimeoutPreemptively()");
-         assertFalse(false);
+        assertTimeoutPreemptively(Duration.ofMillis(5000), new Executable() {
+            @Override
+            public void execute() throws Throwable {
 
+                start();
+                         logger.info("assertTimeoutPreemptively()");
+                assertFalse(false);
+
+            }
+
+        });
 
 //        assertTrue(true, "someLibraryMethod should return 'true'");
     }

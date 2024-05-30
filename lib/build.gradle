@@ -55,10 +55,10 @@ testing {
     }
 }
 
-// Apply a specific Java toolchain to ease working on different environments.
+// Apply a specific Java toolchain to ease working on different environme   nts.
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(17)
     }
     withSourcesJar()
 }
