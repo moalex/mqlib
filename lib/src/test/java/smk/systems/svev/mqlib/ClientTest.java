@@ -33,7 +33,7 @@ class ClientTest {
         WebClient webClient = new WebClient("amqp://guest:guest@192.168.2.77:5672", "moalex");
 
         Message message = new Message();
-        message.setClientId("user1");
+        message.setUserId("user1");
         message.setData("message1");
         webClient.sendToBroker(message);
 

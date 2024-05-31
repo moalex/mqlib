@@ -26,14 +26,14 @@ public class WebClient extends Client {
         channel.queueBind(configuration.getBrokerQueueName(), configuration.getExchangeName(), configuration.getBrokerRoutingKey());
     }
 
-    protected void sendToXml(String clientId, String massageData) throws IOException {
-        this.sendToXml(clientId, massageData, false);
+    protected void sendToXml(String userId, String massageData) throws IOException {
+        this.sendToXml(userId, massageData, false);
     }
 
-    protected void sendToXml(String clientId, String massageData, Boolean viaBroker) throws IOException {
+    protected void sendToXml(String userId, String massageData, Boolean viaBroker) throws IOException {
         Message message = new Message();
         message.setFrom("web");
-        message.setClientId(clientId);
+        message.setUserId(userId);
         message.setViaBroker(viaBroker);
 //        message.setRoutingKey(messageRoutingKey);
         message.setData(massageData);
@@ -50,9 +50,9 @@ public class WebClient extends Client {
         );
     }
 
-    public void sendToBroker(String clientId, String massageData) throws IOException {
+    public void sendToBroker(String userId, String massageData) throws IOException {
         Message message = new Message();
-        message.setClientId(clientId);
+        message.setUserId(userId);
 //        message.setRoutingKey(messageRoutingKey);
         message.setData(massageData);
         this.sendToBroker(message);

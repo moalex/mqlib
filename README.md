@@ -64,7 +64,7 @@ import smk.systems.svev.mqlib.models.Message;
         
         
         Message message = new Message();
-        message.setClientId("user1");
+        message.setUserId("user1");
         message.setData("message1");
         
         webClient.sendToBroker(message);

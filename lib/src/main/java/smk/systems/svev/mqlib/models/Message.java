@@ -16,7 +16,7 @@ public class Message {
     @JsonIgnore
     private Logger logger = Logger.getLogger(Message.class.getSimpleName());
     private String messageId;
-    private String clientId;
+    private String userId;
     private String from;
     private String data;
     private String exchangeName;
@@ -29,16 +29,16 @@ public class Message {
     /**
      * All args constructor for demarshalling
      * @param messageId
-     * @param clientId
+     * @param userId
      * @param from
      * @param data
      * @param exchangeName
      * @param routingKey
      * @param viaBroker
      */
-    public Message(String messageId, String clientId, String from, String data, String exchangeName, String routingKey, Boolean viaBroker) {
+    public Message(String messageId, String userId, String from, String data, String exchangeName, String routingKey, Boolean viaBroker) {
         this.messageId = messageId;
-        this.clientId = clientId;
+        this.userId = userId;
         this.from = from;
         this.data = data;
         this.exchangeName = exchangeName;
@@ -47,8 +47,8 @@ public class Message {
     }
 
 
-/*    public Message(String clientId, String from, String data) {
-        this.clientId = clientId;
+/*    public Message(String userId, String from, String data) {
+        this.userId = userId;
         this.from = from;
         this.data = data;
         this.zip = null;

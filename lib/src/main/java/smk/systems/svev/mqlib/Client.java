@@ -91,7 +91,7 @@ public class Client {
 
         Message receiveMessage = new Message(
                 (String) receiveMap.get("messageId"),
-                (String) receiveMap.get("clientId"),
+                (String) receiveMap.get("userId"),
                 (String) receiveMap.get("from"),
                 (String) receiveMap.get("data"),
                 (String) receiveMap.get("exchangeName"),
