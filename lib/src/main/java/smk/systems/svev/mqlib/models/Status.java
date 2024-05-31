@@ -23,7 +23,7 @@ public class Status {
     private String userId;
     private String status;
     private String statusMessage;
-    private Integer timestamp = null;
+    private Long timestamp = null;
     @JsonIgnore
     private Channel channel;
     @JsonIgnore
@@ -43,7 +43,7 @@ public class Status {
         this.messageId = messageId;
     }
 
-    public Status(String messageId, String from, String route, String userId, String status, String statusMessage, Integer timestamp) {
+    public Status(String messageId, String from, String route, String userId, String status, String statusMessage, Long timestamp) {
         this.messageId = messageId;
         this.from = from;
         this.route = route;
@@ -58,7 +58,7 @@ public class Status {
      * @param status SENDED, RECEIVED or ERROR
      */
     public void setStatus(String status) {
-        this.timestamp = Math.toIntExact(Instant.now().getEpochSecond());
+        this.timestamp = Instant.now().getEpochSecond();
         this.status = status;
     }
 

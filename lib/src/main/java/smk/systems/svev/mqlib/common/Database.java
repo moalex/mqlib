@@ -18,6 +18,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 
 @Getter
 @Setter
@@ -90,7 +91,7 @@ public class Database {
         preparedStatementInsert.setString(4, status.getUserId());
         preparedStatementInsert.setString(5, status.getStatus());
         preparedStatementInsert.setString(6, status.getStatusMessage());
-        preparedStatementInsert.setInt(7, status.getTimestamp());
+        preparedStatementInsert.setTimestamp(7, new Timestamp(status.getTimestamp() * 1000));
         preparedStatementInsert.executeUpdate();
     }
 }

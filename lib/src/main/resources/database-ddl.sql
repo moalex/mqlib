@@ -1,7 +1,7 @@
 create schema if not exists mqlib;
 SET search_path TO mqlib;
 
-create sequence if not exists  mqlib."mqlib_status_id_seq"
+create sequence if not exists "mqlib_status_id_seq"
 	INCREMENT BY 1
 	MINVALUE 1
 	MAXVALUE 9223372036854775807
@@ -17,5 +17,5 @@ create table if not exists  "mqlib_status" (
 	"userId" varchar NULL,
 	"status" varchar NOT NULL,
 	"statusMessage" varchar NULL,
-	"timestamp" int8 NOT NULL
+	"timestamp" timestamp NOT NULL
 );
