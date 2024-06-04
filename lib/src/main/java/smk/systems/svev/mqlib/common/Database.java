@@ -38,6 +38,19 @@ public class Database {
         this.connection = this.dataSource.getConnection();
     }
 
+    /**
+     * Datasource factory
+     * @param uri "jdbc:postgresql://localhost:5432/mqsqldb?user=mqsqluser&password=mqsqluserpassword"
+     * @return
+     */
+    private static DataSource createDataSource(String uri) {
+        final String url = uri;
+        final PGSimpleDataSource dataSource = new PGSimpleDataSource();
+        dataSource.setUrl(url);
+        return dataSource;
+    }
+
+
     public void createTable() throws IOException, SQLException, FileSystemException {
         ClassLoader classloader = Thread.currentThread().getContextClassLoader();
         InputStream inputStream = (InputStream) classloader.getResourceAsStream("database-ddl.sql");
@@ -62,36 +75,4 @@ public class Database {
         createTable();
     }
 
-    /**
-     * Datasource factory
-     * @param uri "jdbc:postgresql://localhost:5432/mqsqldb?user=mqsqluser&password=mqsqluserpassword"
-     * @return
-     */
-    private static DataSource createDataSource(String uri) {
-        final String url = uri;
-        final PGSimpleDataSource dataSource = new PGSimpleDataSource();
-        dataSource.setUrl(url);
-        return dataSource;
-    }
-
-    /**
-     * Write status line to Database
-     * @param status Status class object
-     * @throws SQLException
-     */
-    public void pushLine(Status status) throws SQLException {
-        PreparedStatement preparedStatementInsert = connection.prepareStatement(
-                    "INSERT INTO mqlib.mqlib_status"
-                        +"(\"messageId\",\"from\",\"route\",\"userId\",\"status\",\"statusMessage\",\"timestamp\")"
-                        +" VALUES (?, ?, ?, ?, ?, ?, ?)"
-        );
-        preparedStatementInsert.setString(1, status.getMessageId());
-        preparedStatementInsert.setString(2, status.getFrom());
-        preparedStatementInsert.setString(3, status.getRoute());
-        preparedStatementInsert.setString(4, status.getUserId());
-        preparedStatementInsert.setString(5, status.getStatus());
-        preparedStatementInsert.setString(6, status.getStatusMessage());
-        preparedStatementInsert.setTimestamp(7, new Timestamp(status.getTimestamp() * 1000));
-        preparedStatementInsert.executeUpdate();
-    }
 }

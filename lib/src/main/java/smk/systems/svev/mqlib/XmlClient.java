@@ -10,6 +10,8 @@ import java.util.concurrent.TimeoutException;
 public class XmlClient extends Client {
     public XmlClient(String url_, String prefix_) throws IOException, TimeoutException {
         super(url_, prefix_);
+        this.moduleName = "web";
+        this.modulePosition = 1;
     }
 
     @Override
@@ -24,12 +26,12 @@ public class XmlClient extends Client {
     public void sendToWeb(Message message) throws IOException {
 //        Message message = new Message();
         message.setFrom("xml");
-        String data = jsonEncode(message);
+        String messageData = message.toString();
         channel.basicPublish(
                 configuration.getExchangeName(),
                 configuration.getBrokerRoutingKey(),
                 null,
-                data.getBytes("UTF-8")
+                messageData.getBytes("UTF-8")
         );
     }
 
@@ -37,20 +39,22 @@ public class XmlClient extends Client {
     public void sendToBroker(Message message) throws IOException {
 //        Message message = new Message();
         message.setFrom("xml");
-        String data = jsonEncode(message);
+        String messageData = message.toString();
         channel.basicPublish(
                 configuration.getExchangeName(),
                 configuration.getXmlRoutingKey(),
                 null,
-                data.getBytes("UTF-8")
+                messageData.getBytes("UTF-8")
         );
     }
 
+/*
     public void send(Message message) throws IOException {
         if ((Boolean) message.getViaBroker())
             sendToBroker(message);
         else sendToWeb(message);
     }
+*/
 
     public void receive(DeliverCallback deliverCallback) throws IOException {
         Consumer consumer = new DefaultConsumer(channel) {

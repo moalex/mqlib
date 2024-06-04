@@ -1,7 +1,7 @@
 create schema if not exists mqlib;
 SET search_path TO mqlib;
 
-create sequence if not exists "mqlib_status_id_seq"
+create sequence if not exists "mqlib_status_sequence_id"
 	INCREMENT BY 1
 	MINVALUE 1
 	MAXVALUE 9223372036854775807
@@ -9,13 +9,24 @@ create sequence if not exists "mqlib_status_id_seq"
 	CACHE 1
 	NO CYCLE;
 
-create table if not exists  "mqlib_status" (
-	"id" int8 DEFAULT nextval('mqlib_status_id_seq'::regclass) NOT NULL,
-	"messageId" varchar NOT NULL,
-	"from" varchar NOT NULL,
-	"route" varchar NULL,
-	"userId" varchar NULL,
+create table if not exists "mqlib_status" (
+	"id" int8 DEFAULT nextval('mqlib_status_sequence_id'::regclass) NOT NULL,
+	"message_id" UUID NOT NULL,
+    "module_position" int4 NOT NULL,
+	"module_name" varchar NOT NULL,
 	"status" varchar NOT NULL,
-	"statusMessage" varchar NULL,
-	"timestamp" timestamp NOT NULL
+    "status_message" varchar NULL,
+	"timestamp" timestamp NOT NULL,
+    PRIMARY KEY(id)
 );
+
+
+COMMENT ON TABLE "mqlib_status" IS 'Статусы состояний';
+COMMENT ON COLUMN mqlib_status.id IS 'Primary Uniq Key';
+COMMENT ON COLUMN mqlib_status.message_id IS 'Идентификатор сообщения';
+COMMENT ON COLUMN mqlib_status.module_position IS 'Номер модуля';
+COMMENT ON COLUMN mqlib_status.module_name IS 'Имя модуля';
+COMMENT ON COLUMN mqlib_status.status IS 'Статус сообщения: SENDED, RECEIVED & ERROR';
+COMMENT ON COLUMN mqlib_status.status_message IS 'Сообщение об ошибке для ERROR';
+COMMENT ON COLUMN mqlib_status.timestamp IS 'Время присвоения статуса';
+

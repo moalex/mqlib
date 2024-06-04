@@ -48,19 +48,17 @@ public class StatusListener extends Client {
             @Override
             public void handleDelivery(String consumerTag, Envelope envelope,
                                        AMQP.BasicProperties properties, byte[] body) throws IOException {
-//                String data = new String(body, "UTF-8");
                 if (body.length > 0) {
                     String statusLine = new String(body, "UTF-8");
-                    String statusLogFileName = "mqlib-status.csv";
+                    Status status = Status.fromString(statusLine);
+                    try {
+                        status.insertToDB(database.getConnection());
+                    } catch (SQLException e) {
+                        throw new RuntimeException(e);
+                    }
 
-                    File file = new File(statusLogFileName);
-                    if (!file.exists())
-                        writeToCSV(statusLogFileName, Status.toStringGetHeaderLine());
-
-                    writeToCSV(statusLogFileName, statusLine);
                 }
                 deliverCallback.handle(consumerTag, new Delivery(envelope, properties, body));
-//                System.out.println(" [x] Received '" + envelope.getRoutingKey() + "':'" + message + "'");
             }
         };
         channel.basicConsume(configuration.getStatusWebQueueName(), true, consumer);
@@ -73,13 +71,11 @@ public class StatusListener extends Client {
                 @Override
                 public void handleDelivery(String consumerTag, Envelope envelope,
                                            AMQP.BasicProperties properties, byte[] body) throws IOException {
-    //                String data = new String(body, "UTF-8");
                     if (body.length > 0) {
                         String statusLine = new String(body, "UTF-8");
-                        ObjectMapper objectMapper = new ObjectMapper();
-                        Status status = objectMapper.readValue(statusLine, Status.class);
+                        Status status = Status.fromString(statusLine);
                         try {
-                            database.pushLine(status);
+                            status.insertToDB(database.getConnection());
                         } catch (SQLException e) {
                             throw new RuntimeException(e);
                         }
@@ -108,7 +104,6 @@ public class StatusListener extends Client {
                 }
             }
         });
-//        this.receiveThread.setDaemon(true);
         this.receiveThread.start();
         return this.receiveThread;
     }

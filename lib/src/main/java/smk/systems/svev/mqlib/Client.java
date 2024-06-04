@@ -17,6 +17,8 @@ import smk.systems.svev.mqlib.models.Message;
 
 public class Client {
     protected Logger logger = Logger.getLogger(Client.class.getName());
+    public String moduleName;
+    public Integer modulePosition;
     protected ObjectMapper objectMapper;
     protected Channel channel = null;
     protected Configuration configuration = null;
@@ -49,7 +51,7 @@ public class Client {
         this.receiveThread = thread;
     }
 
-    public String jsonEncode(Message message) throws RuntimeException, JsonProcessingException {
+/*    public String jsonEncode(Message message) throws RuntimeException, JsonProcessingException {
 
         if (message.getViaBroker().equals(true))
             message.setViaBroker("true");
@@ -57,7 +59,7 @@ public class Client {
             message.setViaBroker("false");
 
         return objectMapper.writeValueAsString(message);
-    }
+    }*/
 
     public void writeToCSV(String fileName, String statusLine) throws IOException {
             FileOutputStream writeUser = new FileOutputStream(fileName, true);
@@ -67,7 +69,7 @@ public class Client {
             writeUser.close();
 }
 
-
+/*
     public Message jsonDecode(String input) throws JsonProcessingException, UnsupportedEncodingException {
 //        logger.info("jsonDecode: " + input);
         ObjectMapper mapper = new ObjectMapper();
@@ -99,5 +101,5 @@ public class Client {
                 viaBroker
         );
         return receiveMessage;
-    }
+    }*/
 }

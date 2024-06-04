@@ -12,45 +12,46 @@ import java.io.IOException;
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.logging.Logger;
 import smk.systems.svev.mqlib.models.Message;
+import smk.systems.svev.mqlib.models.Status;
 
 class ClientTest {
     private Logger logger = Logger.getLogger(ClientTest.class.getName());
     protected void start() throws IOException, TimeoutException, InterruptedException, SQLException {
         StatusListener statusListener = new StatusListener(
                 "amqp://guest:guest@192.168.2.77:5672", "moalex",
-                "jdbc:postgresql://localhost:5432/mqsql?user=mqsql&password=mqsql"
+                "jdbc:postgresql://192.168.2.164:5432/mqsql?user=mqsql&password=mqsql"
         );
 
-        Thread statusThread = statusListener.receiveAsync((consumerTag, delivery) -> {
-            String statusLine = new String(delivery.getBody(), "UTF-8");
+        statusListener.receiveAsync((consumerTag, delivery) -> {
+            Status statusLine = Status.fromString(new String(delivery.getBody(), "UTF-8"));
 
-            System.out.println("statusListener: " + statusLine);
+            System.out.println("statusListener: " + statusLine.toString());
         });
-
-
 
 
         WebClient webClient = new WebClient("amqp://guest:guest@192.168.2.77:5672", "moalex");
 
         Message message = new Message();
         message.setUserId("user1");
-        message.setData("message1");
+        message.setBody("message1");
         webClient.sendToBroker(message);
 
-        Thread webThread = webClient.receiveAsync((consumerTag, delivery) -> {
-            Message messageWeb = webClient.jsonDecode(new String(delivery.getBody(), "UTF-8"));
+        webClient.receiveAsync((consumerTag, delivery) -> {
+            Message messageWeb = Message.fromString(new String(delivery.getBody(), "UTF-8"));
 
             System.out.println("web from: " + messageWeb.getFrom());
+//            System.out.println("messageWeb: " + messageWeb.toString());
         });
 
 
 
         BrokerClient brokerClient = new BrokerClient("amqp://guest:guest@192.168.2.77:5672", "moalex");
 
-        Thread brokerThread = brokerClient.receiveAsync((consumerTag, delivery) -> {
-            Message messageBroker = brokerClient.jsonDecode(new String(delivery.getBody(), "UTF-8"));
+        brokerClient.receiveAsync((consumerTag, delivery) -> {
+            Message messageBroker = Message.fromString(new String(delivery.getBody(), "UTF-8"));
 
             System.out.println("broker from: " + messageBroker.getFrom());
+//            System.out.println("messageBroker: " + messageBroker.toString());
             brokerClient.sendToWeb(messageBroker);
         });
 
@@ -58,9 +59,6 @@ class ClientTest {
 
         System.out.println("Thread.sleep(300000)");
         Thread.sleep(300000);
-        statusThread.join();
-        webThread.join();
-        brokerThread.join();
     }
     @Test
     void someLibraryMethodReturnsTrue() throws IOException, InterruptedException, TimeoutException, SQLException {
@@ -69,7 +67,7 @@ class ClientTest {
             public void execute() throws Throwable {
 
                 start();
-                         logger.info("assertTimeoutPreemptively()");
+                         logger.info("assertTimseoutPreemptively()");
                 assertFalse(false);
 
             }

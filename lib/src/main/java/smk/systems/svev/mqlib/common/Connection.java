@@ -12,10 +12,6 @@ import java.util.concurrent.TimeoutException;
 import io.micrometer.common.util.StringUtils;
 
 public class Connection {
-	Properties env;
-	/*public RabbitConnection(){
-		env = System.getProperties();
-	}*/
 	protected Configuration configuration = null;
 	protected com.rabbitmq.client.Connection connection = null;
 	private ConnectionFactory factory = null;

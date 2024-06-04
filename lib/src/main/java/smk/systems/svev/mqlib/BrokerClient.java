@@ -5,12 +5,13 @@ import smk.systems.svev.mqlib.models.Message;
 import smk.systems.svev.mqlib.models.Status;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeoutException;
 
 public class BrokerClient extends Client {
     public BrokerClient(String url_, String prefix_) throws IOException, TimeoutException {
         super(url_, prefix_);
+        this.moduleName = "broker";
+        this.modulePosition = 1;
     }
 
     @Override
@@ -24,8 +25,8 @@ public class BrokerClient extends Client {
 
     public void sendToWeb(Message message) throws IOException {
         message.setFrom("broker");
-        String messageData = jsonEncode(message);
-        Status status = new Status(channel, configuration, message.getFrom(), message.getMessageId());
+        String messageData = message.toString();
+        Status status = new Status(channel, configuration, moduleName, message.getMessageId());
         try {
             channel.basicPublish(
                     configuration.getExchangeName(),
@@ -48,8 +49,9 @@ public class BrokerClient extends Client {
             public void handleDelivery(String consumerTag, Envelope envelope,
                                        AMQP.BasicProperties properties, byte[] body) throws IOException {
                 if (body.length > 0) {
-                    Message message = jsonDecode(new String(body, "UTF-8"));
-                    Status status = new Status(channel, configuration, message.getFrom(), message.getMessageId());
+                    String messageJson = new String(body, "UTF-8");
+                    Message message = Message.fromString(messageJson);
+                    Status status = new Status(channel, configuration, moduleName, message.getMessageId());
                     status.setStatus("RECEIVED");
                     status.send();
                 }
@@ -67,8 +69,9 @@ public class BrokerClient extends Client {
                 public void handleDelivery(String consumerTag, Envelope envelope,
                                            AMQP.BasicProperties properties, byte[] body) throws IOException {
                     if (body.length > 0) {
-                        Message message = jsonDecode(new String(body, "UTF-8"));
-                        Status status = new Status(channel, configuration, message.getFrom(), message.getMessageId());
+                        String messageJson = new String(body, "UTF-8");
+                        Message message = Message.fromString(messageJson);
+                        Status status = new Status(channel, configuration, moduleName, message.getMessageId());
                         status.setStatus("RECEIVED");
                         status.send();
                     }
@@ -88,7 +91,6 @@ public class BrokerClient extends Client {
             @Override
             public void run() {
                 try {
-
                         receiveWhile();
                 } catch (IOException e) {
                     throw new RuntimeException(e);
@@ -97,7 +99,6 @@ public class BrokerClient extends Client {
                 }
             }
         });
-//        thread.setDaemon(true);
         this.receiveThread.start();
         return this.receiveThread;
     }

@@ -4,10 +4,14 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rabbitmq.client.Channel;
 import lombok.*;
+import java.sql.Timestamp;
 
 import java.io.IOException;
 import java.io.StringReader;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.time.Instant;
+import java.util.UUID;
 
 import smk.systems.svev.mqlib.common.Configuration;
 
@@ -17,10 +21,9 @@ import smk.systems.svev.mqlib.common.Configuration;
 public class Status {
     @JsonIgnore
     private Integer id;
-    private String messageId;
-    private String from;
-    private String route;
-    private String userId;
+    private UUID messageId;
+    private String moduleName;
+    private Integer modulePosition;
     private String status;
     private String statusMessage;
     private Long timestamp = null;
@@ -33,24 +36,14 @@ public class Status {
      * Init Status with params
      * @param channel RabbitMQ Channel
      * @param configuration common Configuration
-     * @param from flild form Message from
      * @param messageId message id from Message messageId
      */
-    public Status(Channel channel, Configuration configuration, String from, String messageId) {
+    public Status(Channel channel, Configuration configuration, String moduleName, UUID messageId) {
         this.channel = channel;
         this.configuration = configuration;
-        this.from = from;
+        this.moduleName = moduleName;
+        this.modulePosition = 1;
         this.messageId = messageId;
-    }
-
-    public Status(String messageId, String from, String route, String userId, String status, String statusMessage, Long timestamp) {
-        this.messageId = messageId;
-        this.from = from;
-        this.route = route;
-        this.userId = userId;
-        this.status = status;
-        this.statusMessage = statusMessage;
-        this.timestamp = timestamp;
     }
 
     /**
@@ -60,17 +53,6 @@ public class Status {
     public void setStatus(String status) {
         this.timestamp = Instant.now().getEpochSecond();
         this.status = status;
-    }
-
-
-
-    /**
-     * Set message for ERROR status
-     * @param statusMessage e.message
-     */
-    public void setStatusMessage(String statusMessage){
-        this.statusMessage = statusMessage;
-//        this.setStatusMessage(statusMessage);
     }
 
     /**
@@ -86,20 +68,23 @@ public class Status {
         );
     }
 
-
-    public static String toStringGetHeaderLine(){
-        String line = "messageId;from;route;userId;status;statusMessage;timestamp";
-        return line;
-    }
     /**
-     * Status object as csv line
-     * @return
+     *
+     * @param input
+     * @return new Status object
      */
-    public String toStringCSV() {
-        String line = messageId + ";" + from + ";" + route + ";" + userId + ";" + status + ";\"" + statusMessage +"\";" + String.valueOf(timestamp);
-        return line;
+    @SneakyThrows
+    public static Status fromString(String input){
+        ObjectMapper objectMapper = new ObjectMapper();
+        Status status = objectMapper.readValue(input, Status.class);
+        return status;
     }
 
+
+    /**
+     * Status to json String
+     * @return json String
+     */
     @SneakyThrows
     @Override
     public String toString() {
@@ -107,5 +92,26 @@ public class Status {
         String line;
         line = objectMapper.writeValueAsString(this);
         return line;
+    }
+
+
+    /**
+     * Write status line to Database
+     * @param connection PosrgeSQL connection
+     * @throws SQLException
+     */
+    public void insertToDB(java.sql.Connection connection) throws SQLException {
+        PreparedStatement preparedStatementInsert = connection.prepareStatement(
+                    "INSERT INTO mqlib.mqlib_status"
+                        +"(\"message_id\",\"module_name\",\"module_position\",\"status\",\"status_message\",\"timestamp\")"
+                        +" VALUES (?, ?, ?, ?, ?, ?)"
+        );
+        preparedStatementInsert.setObject(1, this.getMessageId());
+        preparedStatementInsert.setString(2, this.getModuleName());
+        preparedStatementInsert.setInt(3, this.getModulePosition());
+        preparedStatementInsert.setString(4, this.getStatus());
+        preparedStatementInsert.setString(5, this.getStatusMessage());
+        preparedStatementInsert.setTimestamp(6, new Timestamp(this.getTimestamp() * 1000));
+        preparedStatementInsert.executeUpdate();
     }
 }

@@ -1,13 +1,11 @@
 package smk.systems.svev.mqlib;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.rabbitmq.client.*;
 import smk.systems.svev.mqlib.models.Message;
 import smk.systems.svev.mqlib.models.Status;
 
 import java.util.logging.Logger;
 import java.io.IOException;
-import java.io.UnsupportedEncodingException;
 import java.util.concurrent.TimeoutException;
 
 
@@ -17,6 +15,8 @@ public class WebClient extends Client {
 
     public WebClient(String url_, String prefix_) throws IOException, TimeoutException {
         super(url_, prefix_);
+        this.moduleName = "web";
+        this.modulePosition = 1;
     }
 
     @Override
@@ -26,43 +26,10 @@ public class WebClient extends Client {
         channel.queueBind(configuration.getBrokerQueueName(), configuration.getExchangeName(), configuration.getBrokerRoutingKey());
     }
 
-    protected void sendToXml(String userId, String massageData) throws IOException {
-        this.sendToXml(userId, massageData, false);
-    }
-
-    protected void sendToXml(String userId, String massageData, Boolean viaBroker) throws IOException {
-        Message message = new Message();
-        message.setFrom("web");
-        message.setUserId(userId);
-        message.setViaBroker(viaBroker);
-//        message.setRoutingKey(messageRoutingKey);
-        message.setData(massageData);
-        this.sendToXml(message);
-    }
-
-    protected void sendToXml(Message message) throws IOException {
-        String data = jsonEncode(message);
-        channel.basicPublish(
-                configuration.getExchangeName(),
-                configuration.getWebRoutingKey(),
-                null,
-                data.getBytes("UTF-8")
-        );
-    }
-
-    public void sendToBroker(String userId, String massageData) throws IOException {
-        Message message = new Message();
-        message.setUserId(userId);
-//        message.setRoutingKey(messageRoutingKey);
-        message.setData(massageData);
-        this.sendToBroker(message);
-    }
-
     public void sendToBroker(Message message) throws IOException {
         message.setFrom("web");
-        message.setViaBroker(false);
-        String messageData = jsonEncode(message);
-        Status status = new Status(channel, configuration, message.getFrom(), message.getMessageId());
+        String messageData = message.toString();
+        Status status = new Status(channel, configuration, moduleName, message.getMessageId());
         try {
             channel.basicPublish(
                     configuration.getExchangeName(),
@@ -86,8 +53,9 @@ public class WebClient extends Client {
             public void handleDelivery(String consumerTag, Envelope envelope,
                                        AMQP.BasicProperties properties, byte[] body) throws IOException {
                 if (body.length > 0) {
-                    Message message = jsonDecode(new String(body, "UTF-8"));
-                    Status status = new Status(channel, configuration, message.getFrom(), message.getMessageId());
+                    String messageJson = new String(body, "UTF-8");
+                    Message message = Message.fromString(messageJson);
+                    Status status = new Status(channel, configuration, moduleName, message.getMessageId());
                     status.setStatus("RECEIVED");
                     status.send();
                 }
@@ -105,8 +73,9 @@ public class WebClient extends Client {
                 public void handleDelivery(String consumerTag, Envelope envelope,
                                            AMQP.BasicProperties properties, byte[] body) throws IOException {
                     if (body.length > 0) {
-                        Message message = jsonDecode(new String(body, "UTF-8"));
-                        Status status = new Status(channel, configuration, message.getFrom(), message.getMessageId());
+                        String messageJson = new String(body, "UTF-8");
+                        Message message = Message.fromString(messageJson);
+                        Status status = new Status(channel, configuration, moduleName, message.getMessageId());
                         status.setStatus("RECEIVED");
                         status.send();
                     }
