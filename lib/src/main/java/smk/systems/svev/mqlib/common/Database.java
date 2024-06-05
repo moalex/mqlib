@@ -38,11 +38,6 @@ public class Database {
         this.connection = this.dataSource.getConnection();
     }
 
-    /**
-     * Datasource factory
-     * @param uri "jdbc:postgresql://localhost:5432/mqsqldb?user=mqsqluser&password=mqsqluserpassword"
-     * @return
-     */
     private static DataSource createDataSource(String uri) {
         final String url = uri;
         final PGSimpleDataSource dataSource = new PGSimpleDataSource();

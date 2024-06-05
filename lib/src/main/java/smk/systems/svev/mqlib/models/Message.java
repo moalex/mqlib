@@ -12,6 +12,7 @@ public class Message {
     private UUID messageId;
     private String userId;
     private String from;
+    private String to;
     private String body;
     @JsonIgnore
     private Byte[] data;

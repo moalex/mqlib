@@ -1,46 +1,103 @@
 package smk.systems.svev.mqlib;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.rabbitmq.client.*;
 
-import java.io.FileOutputStream;
-import java.io.UnsupportedEncodingException;
-import java.util.*;
 import java.util.logging.Logger;
 import java.io.IOException;
 import java.util.concurrent.TimeoutException;
-import com.fasterxml.jackson.core.JsonProcessingException;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
-import smk.systems.svev.mqlib.common.Configuration;
-import smk.systems.svev.mqlib.common.Connection;
+import smk.systems.svev.mqlib.common.Condition;
+import smk.systems.svev.mqlib.common.ConditionFactory;
+import smk.systems.svev.mqlib.common.RabbitConnection;
+import smk.systems.svev.mqlib.models.Status;
 import smk.systems.svev.mqlib.models.Message;
 
 public class Client {
     protected Logger logger = Logger.getLogger(Client.class.getName());
-    public String moduleName;
-    public Integer modulePosition;
+    protected RabbitConnection rabbitConnection;
+    protected String moduleName;
+    protected Integer modulePosition;
+    protected ConditionFactory conditionFactory;
+    protected Condition statusCondition;
+    protected ConsumerFactory consumerFactory;
     protected ObjectMapper objectMapper;
     protected Channel channel = null;
-    protected Configuration configuration = null;
     protected DeliverCallback deliverCallbackForSubscribe;
     protected Thread receiveThread;
 
-    protected Client(String url_, String prefix_) throws IOException, TimeoutException {
-        objectMapper = new ObjectMapper();
-        this.configuration = new Configuration();
-        this.configuration.setPrefix(prefix_);
-        this.connect(url_);
-        this.declare();
+    protected Client(String moduleName,  String prefix_, String url_) throws IOException, TimeoutException {
+        this.moduleName = moduleName;
+
+        this.objectMapper = new ObjectMapper();
+
+        this.rabbitConnection = new RabbitConnection();
+        this.channel = this.rabbitConnection.connectChannel(url_);
+
+        this.conditionFactory = new ConditionFactory(this.moduleName, prefix_);
+        this.conditionFactory.getCondition().declareAndBind(this.channel);
+
+        this.statusCondition = this.conditionFactory.newCondition("status");
+        this.consumerFactory = new ConsumerFactory(this.channel, this.statusCondition);
     }
 
-    protected void connect(String url_) throws IOException, TimeoutException {
-        smk.systems.svev.mqlib.common.Connection rabbitConnection = new Connection();
-        this.channel = rabbitConnection.connect(url_);
+    public void send(String toModuleName, Message message) throws IOException {
+        message.setTo(toModuleName);
+        this.send(message);
+    }
+    public void send(Message message) throws IOException {
+        message.setFrom(moduleName);
+        String messageData = message.toString();
+        Condition publishCondition = conditionFactory.newCondition(message.getTo());
+        Status status = new Status(channel, statusCondition, moduleName, message.getMessageId());
+        try {
+            channel.basicPublish(
+                    publishCondition.getExchangeName(),
+                    publishCondition.getRouteName(),
+                    null,
+                    messageData.getBytes("UTF-8")
+            );
+            status.setStatus("SENDED");
+            status.send();
+        } catch (IOException e) {
+            status.setStatus("ERROR");
+            status.setStatusMessage(e.getMessage());
+            status.send();
+        }
     }
 
-    protected void declare() throws IOException {
-//        logger.info("exchangeName: " + configuration.getExchangeName());
-//        channel.exchangeDeclare(configuration.getExchangeName(), BuiltinExchangeType.TOPIC, true);
+    public void receive(DeliverCallback deliverCallback) throws IOException {
+        Consumer consumer = consumerFactory.newConsumer(moduleName, deliverCallback);
+
+        channel.basicConsume(conditionFactory.getQueueName(), true, consumer);
+    }
+
+
+    public void receiveWhile(DeliverCallback deliverCallback) throws IOException, InterruptedException {
+            Consumer consumer = consumerFactory.newConsumer(moduleName, deliverCallback);
+
+            while (true) {
+                Thread.sleep(1000);
+                channel.basicConsume(conditionFactory.getQueueName(), true, consumer);
+            }
+    }
+
+
+    public Thread receiveAsync(DeliverCallback deliverCallback) throws InterruptedException {
+        this.receiveThread = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                        receiveWhile(deliverCallback);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        });
+        this.receiveThread.start();
+        return this.receiveThread;
     }
 
     public Thread getReceiveThread(){
@@ -50,56 +107,4 @@ public class Client {
     protected void setReceiveThread(Thread thread) {
         this.receiveThread = thread;
     }
-
-/*    public String jsonEncode(Message message) throws RuntimeException, JsonProcessingException {
-
-        if (message.getViaBroker().equals(true))
-            message.setViaBroker("true");
-        else
-            message.setViaBroker("false");
-
-        return objectMapper.writeValueAsString(message);
-    }*/
-
-    public void writeToCSV(String fileName, String statusLine) throws IOException {
-            FileOutputStream writeUser = new FileOutputStream(fileName, true);
-//            logger.info("statusLine: " + statusLine);
-            writeUser.write(statusLine.getBytes());
-            writeUser.write("\n".getBytes());
-            writeUser.close();
-}
-
-/*
-    public Message jsonDecode(String input) throws JsonProcessingException, UnsupportedEncodingException {
-//        logger.info("jsonDecode: " + input);
-        ObjectMapper mapper = new ObjectMapper();
-        JsonNode root = mapper.readTree(input);
-
-        Iterator<Map.Entry<String, JsonNode>> fields = root.fields();
-
-        Map<String, Object> receiveMap = new HashMap<>();
-
-        while(fields.hasNext()) {
-            Map.Entry<String, JsonNode> field = fields.next();
-            String   fieldName  = field.getKey();
-            String fieldValue = field.getValue().asText();
-            receiveMap.put(fieldName, fieldValue);
-//                    System.out.println(fieldName + " = " + fieldValue);
-        }
-        Boolean viaBroker = false;
-
-        if (receiveMap.get("viaBroker").equals("true"))
-            viaBroker = true;
-
-        Message receiveMessage = new Message(
-                (String) receiveMap.get("messageId"),
-                (String) receiveMap.get("userId"),
-                (String) receiveMap.get("from"),
-                (String) receiveMap.get("data"),
-                (String) receiveMap.get("exchangeName"),
-                (String) receiveMap.get("routingKey"),
-                viaBroker
-        );
-        return receiveMessage;
-    }*/
 }

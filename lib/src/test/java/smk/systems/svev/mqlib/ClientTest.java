@@ -11,6 +11,7 @@ import java.util.concurrent.TimeoutException;
 import java.io.IOException;
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.logging.Logger;
+import smk.systems.svev.mqlib.ModuleClient;
 import smk.systems.svev.mqlib.models.Message;
 import smk.systems.svev.mqlib.models.Status;
 
@@ -29,12 +30,14 @@ class ClientTest {
         });
 
 
-        WebClient webClient = new WebClient("amqp://guest:guest@192.168.2.77:5672", "moalex");
+        ModuleClient webClient = new ModuleClient("amqp://guest:guest@192.168.2.77:5672", "moalex", "web");
 
         Message message = new Message();
         message.setUserId("user1");
         message.setBody("message1");
-        webClient.sendToBroker(message);
+        message.setTo("broker");
+
+        webClient.send(message);
 
         webClient.receiveAsync((consumerTag, delivery) -> {
             Message messageWeb = Message.fromString(new String(delivery.getBody(), "UTF-8"));
@@ -45,14 +48,18 @@ class ClientTest {
 
 
 
-        BrokerClient brokerClient = new BrokerClient("amqp://guest:guest@192.168.2.77:5672", "moalex");
+        ModuleClient brokerClient = new ModuleClient(
+                "broker", "moalex",
+                "amqp://guest:guest@192.168.2.77:5672"
+        );
 
         brokerClient.receiveAsync((consumerTag, delivery) -> {
             Message messageBroker = Message.fromString(new String(delivery.getBody(), "UTF-8"));
-
             System.out.println("broker from: " + messageBroker.getFrom());
 //            System.out.println("messageBroker: " + messageBroker.toString());
-            brokerClient.sendToWeb(messageBroker);
+
+            messageBroker.setTo("web");
+            brokerClient.send(messageBroker);
         });
 
 

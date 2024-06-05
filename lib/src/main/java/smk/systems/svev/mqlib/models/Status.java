@@ -13,6 +13,7 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.util.UUID;
 
+import smk.systems.svev.mqlib.common.Condition;
 import smk.systems.svev.mqlib.common.Configuration;
 
 @Getter
@@ -30,7 +31,7 @@ public class Status {
     @JsonIgnore
     private Channel channel;
     @JsonIgnore
-    private Configuration configuration;
+    private Condition statusCondition;
 
     /**
      * Init Status with params
@@ -38,9 +39,9 @@ public class Status {
      * @param configuration common Configuration
      * @param messageId message id from Message messageId
      */
-    public Status(Channel channel, Configuration configuration, String moduleName, UUID messageId) {
+    public Status(Channel channel, Condition statusCondition, String moduleName, UUID messageId) {
         this.channel = channel;
-        this.configuration = configuration;
+        this.statusCondition = statusCondition;
         this.moduleName = moduleName;
         this.modulePosition = 1;
         this.messageId = messageId;
@@ -61,8 +62,8 @@ public class Status {
      */
     public void send() throws IOException {
         channel.basicPublish(
-                configuration.getExchangeName(),
-                configuration.getStatusWebRoutingKey(),
+                statusCondition.getExchangeName(),
+                statusCondition.getRouteName(),
                 null,
                 this.toString().getBytes("UTF-8")
         );
