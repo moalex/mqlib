@@ -26,6 +26,14 @@ public class Client {
     protected DeliverCallback deliverCallbackForSubscribe;
     protected Thread receiveThread;
 
+    /**
+     *
+     * @param moduleName
+     * @param prefix_
+     * @param url_
+     * @throws IOException
+     * @throws TimeoutException
+     */
     protected Client(String moduleName,  String prefix_, String url_) throws IOException, TimeoutException {
         this.moduleName = moduleName;
 
@@ -73,7 +81,7 @@ public class Client {
     }
 
 
-    public void receiveWhile(DeliverCallback deliverCallback) throws IOException, InterruptedException {
+    protected void receiveWhile(DeliverCallback deliverCallback) throws IOException, InterruptedException {
             Consumer consumer = consumerFactory.newConsumer(moduleName, deliverCallback);
 
             while (true) {
@@ -88,7 +96,7 @@ public class Client {
             @Override
             public void run() {
                 try {
-                        receiveWhile(deliverCallback);
+                    receiveWhile(deliverCallback);
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 } catch (InterruptedException e) {
@@ -98,13 +106,5 @@ public class Client {
         });
         this.receiveThread.start();
         return this.receiveThread;
-    }
-
-    public Thread getReceiveThread(){
-        return this.receiveThread;
-    }
-
-    protected void setReceiveThread(Thread thread) {
-        this.receiveThread = thread;
     }
 }

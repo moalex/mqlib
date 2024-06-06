@@ -18,19 +18,37 @@ import smk.systems.svev.mqlib.models.Status;
 class ClientTest {
     private Logger logger = Logger.getLogger(ClientTest.class.getName());
     protected void start() throws IOException, TimeoutException, InterruptedException, SQLException {
-        StatusListener statusListener = new StatusListener(
-                "amqp://guest:guest@192.168.2.77:5672", "moalex",
-                "jdbc:postgresql://192.168.2.164:5432/mqsql?user=mqsql&password=mqsql"
+        StatusClient statusClient = new StatusClient(
+            "moalex", "amqp://guest:guest@192.168.2.77:5672",
+            "jdbc:postgresql://192.168.2.164:5432/mqsql?user=mqsql&password=mqsql"
         );
 
-        statusListener.receiveAsync((consumerTag, delivery) -> {
+        statusClient.receiveAsync((consumerTag, delivery) -> {
             Status statusLine = Status.fromString(new String(delivery.getBody(), "UTF-8"));
 
-            System.out.println("statusListener: " + statusLine.toString());
+            System.out.println("statusClient: " + statusLine.toString());
         });
 
 
-        ModuleClient webClient = new ModuleClient("amqp://guest:guest@192.168.2.77:5672", "moalex", "web");
+                ModuleClient brokerClient = new ModuleClient(
+                "broker", "moalex",
+                "amqp://guest:guest@192.168.2.77:5672"
+        );
+
+        brokerClient.receiveAsync((consumerTag, delivery) -> {
+            Message messageBroker = Message.fromString(new String(delivery.getBody(), "UTF-8"));
+            System.out.println("broker from: " + messageBroker.getFrom());
+//            System.out.println("messageBroker: " + messageBroker.toString());
+
+            messageBroker.setTo("web");
+            brokerClient.send(messageBroker);
+        });
+
+
+        ModuleClient webClient = new ModuleClient(
+            "web", "moalex",
+            "amqp://guest:guest@192.168.2.77:5672"
+        );
 
         Message message = new Message();
         message.setUserId("user1");
@@ -45,23 +63,6 @@ class ClientTest {
             System.out.println("web from: " + messageWeb.getFrom());
 //            System.out.println("messageWeb: " + messageWeb.toString());
         });
-
-
-
-        ModuleClient brokerClient = new ModuleClient(
-                "broker", "moalex",
-                "amqp://guest:guest@192.168.2.77:5672"
-        );
-
-        brokerClient.receiveAsync((consumerTag, delivery) -> {
-            Message messageBroker = Message.fromString(new String(delivery.getBody(), "UTF-8"));
-            System.out.println("broker from: " + messageBroker.getFrom());
-//            System.out.println("messageBroker: " + messageBroker.toString());
-
-            messageBroker.setTo("web");
-            brokerClient.send(messageBroker);
-        });
-
 
 
         System.out.println("Thread.sleep(300000)");

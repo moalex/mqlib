@@ -36,7 +36,9 @@ public class Status {
     /**
      * Init Status with params
      * @param channel RabbitMQ Channel
-     * @param configuration common Configuration
+     * @param statusCondition Condition for status module,
+     *                        conditionFactory.newCondition("status");
+     * @param moduleName name of module, where the story takes place
      * @param messageId message id from Message messageId
      */
     public Status(Channel channel, Condition statusCondition, String moduleName, UUID messageId) {

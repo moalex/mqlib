@@ -43,12 +43,8 @@ public class ConditionFactory {
      * @return
      */
     public Condition newCondition(String moduleName) {
-        ConditionFactory tempFactory = new ConditionFactory(this.prefix, moduleName);
+        ConditionFactory tempFactory = new ConditionFactory(moduleName, this.prefix);
         return tempFactory.newCondition();
-    }
-
-    protected void declare(){
-
     }
 }
 

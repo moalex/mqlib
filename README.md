@@ -16,7 +16,7 @@ Links
 
 ### [database-clean.sql](https://git.smk-systems.ru/smk-systems/rosreestr/svev/mqlib/-/blob/main/lib/src/main/resources/database-clean.sql)
 
-### [README-FULLTEST.md](https://git.smk-systems.ru/smk-systems/rosreestr/svev/mqlib/-/blob/main/README-FULLTEST.md)
+### [fulltest.md](https://git.smk-systems.ru/smk-systems/rosreestr/svev/mqlib/-/blob/main/fulltest.md)
 
 ### [ClientTest.java](https://git.smk-systems.ru/smk-systems/rosreestr/svev/mqlib/-/blob/main/lib/src/test/java/smk/systems/svev/mqlib/ClientTest.java)
 
@@ -53,19 +53,22 @@ Connection
 ### WebClient
 
 ```java
-import smk.systems.svev.mqlib.WebClient;
+import smk.systems.svev.mqlib.ModuleClient;
 import smk.systems.svev.mqlib.models.Message;
 
     public static void main(String[] args) throws IOException, InterruptedException {
-        WebClient webClient = new WebClient("amqp://guest:guest@192.168.2.77:5672", "max");
+        ModuleClient webClient = new ModuleClient(
+            "web", "fulltest",
+            "amqp://guest:guest@192.168.2.77:5672"
+        );
 
-        
         Message message = new Message();
         message.setUserId("user1");
         message.setBody("message1");
-        webClient.sendToBroker(message);
+        message.setTo("broker");
 
-        
+        webClient.send(message);
+
         webClient.receiveAsync((consumerTag, delivery) -> {
             Message messageWeb = Message.fromString(new String(delivery.getBody(), "UTF-8"));
 
@@ -79,19 +82,19 @@ import smk.systems.svev.mqlib.models.Message;
 ### StatusListener
 
 ```java
-import smk.systems.svev.mqlib.StatusListener;
+import smk.systems.svev.mqlib.StatusClient;
 import smk.systems.svev.mqlib.models.Status;
 
     public static void main(String[] args) throws SQLException, IOException, InterruptedException {
-        StatusListener statusListener = new StatusListener(
-                "amqp://guest:guest@192.168.2.77:5672", "moalex",
-                "jdbc:postgresql://192.168.2.164:5432/mqsql?user=mqsql&password=mqsql"
+        StatusClient statusClient = new StatusClient(
+            "fulltest", "amqp://guest:guest@192.168.2.77:5672",
+            "jdbc:postgresql://192.168.2.164:5432/mqsql?user=mqsql&password=mqsql"
         );
 
-        statusListener.receiveAsync((consumerTag, delivery) -> {
+        statusClient.receiveAsync((consumerTag, delivery) -> {
             Status statusLine = Status.fromString(new String(delivery.getBody(), "UTF-8"));
 
-            System.out.println("statusListener: " + statusLine.toString());
+            System.out.println("statusClient: " + statusLine.toString());
         });
     }
 ```
@@ -102,18 +105,46 @@ import smk.systems.svev.mqlib.models.Status;
 ### BrokerClient
 
 ```java
-import smk.systems.svev.mqlib.BrokerClient;
+import smk.systems.svev.mqlib.ModuleClient;
 import smk.systems.svev.mqlib.models.Message;
 
     public static void main(String[] args) throws IOException, InterruptedException {
-        BrokerClient brokerClient = new BrokerClient("amqp://guest:guest@192.168.2.77:5672", "max");
+        ModuleClient brokerClient = new ModuleClient(
+                "broker", "fulltest",
+                "amqp://guest:guest@192.168.2.77:5672"
+        );
 
         brokerClient.receiveAsync((consumerTag, delivery) -> {
             Message messageBroker = Message.fromString(new String(delivery.getBody(), "UTF-8"));
-
             System.out.println("broker from: " + messageBroker.getFrom());
 //            System.out.println("messageBroker: " + messageBroker.toString());
-            brokerClient.sendToWeb(messageBroker);
+
+            messageBroker.setTo("web");
+            brokerClient.send(messageBroker);
+        });
+    }
+```
+
+
+### XmlClient
+
+```java
+import smk.systems.svev.mqlib.ModuleClient;
+import smk.systems.svev.mqlib.models.Message;
+
+    public static void main(String[] args) throws IOException, InterruptedException {
+        ModuleClient xmlClient = new ModuleClient(
+                "xml", "fulltest",
+                "amqp://guest:guest@192.168.2.77:5672"
+        );
+
+        xmlClient.receiveAsync((consumerTag, delivery) -> {
+            Message messageXml = Message.fromString(new String(delivery.getBody(), "UTF-8"));
+            System.out.println("xml from: " + messageXml.getFrom());
+//            System.out.println("messageXml: " + messageXml.toString());
+
+            messageXml.setTo("broker");
+            xmlClient.send(messageXml);
         });
     }
 ```
