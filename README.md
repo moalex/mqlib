@@ -58,7 +58,7 @@ import smk.systems.svev.mqlib.models.Message;
 
     public static void main(String[] args) throws IOException, InterruptedException {
         ModuleClient webClient = new ModuleClient(
-            "web", "fulltest",
+            "web", "max",
             "amqp://guest:guest@192.168.2.77:5672"
         );
 
@@ -87,7 +87,7 @@ import smk.systems.svev.mqlib.models.Status;
 
     public static void main(String[] args) throws SQLException, IOException, InterruptedException {
         StatusClient statusClient = new StatusClient(
-            "fulltest", "amqp://guest:guest@192.168.2.77:5672",
+            "max", "amqp://guest:guest@192.168.2.77:5672",
             "jdbc:postgresql://192.168.2.164:5432/mqsql?user=mqsql&password=mqsql"
         );
 
@@ -110,7 +110,7 @@ import smk.systems.svev.mqlib.models.Message;
 
     public static void main(String[] args) throws IOException, InterruptedException {
         ModuleClient brokerClient = new ModuleClient(
-                "broker", "fulltest",
+                "broker", "max",
                 "amqp://guest:guest@192.168.2.77:5672"
         );
 
@@ -134,7 +134,7 @@ import smk.systems.svev.mqlib.models.Message;
 
     public static void main(String[] args) throws IOException, InterruptedException {
         ModuleClient xmlClient = new ModuleClient(
-                "xml", "fulltest",
+                "xml", "max",
                 "amqp://guest:guest@192.168.2.77:5672"
         );
 
