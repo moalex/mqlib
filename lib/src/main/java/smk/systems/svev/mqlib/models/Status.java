@@ -14,7 +14,6 @@ import java.time.Instant;
 import java.util.UUID;
 
 import smk.systems.svev.mqlib.common.Condition;
-import smk.systems.svev.mqlib.common.Configuration;
 
 @Getter
 @Setter
