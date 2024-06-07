@@ -21,7 +21,7 @@ create table if not exists "mqlib_status" (
 );
 
 
-COMMENT ON TABLE "mqlib_status" IS 'Статусы состояний';
+COMMENT ON TABLE "mqlib_status" IS 'Статусы сообщений';
 COMMENT ON COLUMN mqlib_status.id IS 'Primary Uniq Key';
 COMMENT ON COLUMN mqlib_status.message_id IS 'Идентификатор сообщения';
 COMMENT ON COLUMN mqlib_status.module_position IS 'Номер модуля';
