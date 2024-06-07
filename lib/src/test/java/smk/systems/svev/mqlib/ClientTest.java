@@ -5,7 +5,6 @@ package smk.systems.svev.mqlib;
 
 import org.junit.jupiter.api.Test;
 
-import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.concurrent.TimeoutException;
 
@@ -15,20 +14,17 @@ import java.util.logging.Logger;
 import smk.systems.svev.mqlib.ModuleClient;
 import smk.systems.svev.mqlib.models.Message;
 import smk.systems.svev.mqlib.models.Status;
-import com.rabbitmq.client.*;
 
 class ClientTest {
     private Logger logger = Logger.getLogger(ClientTest.class.getName());
     protected void start() throws IOException, TimeoutException, InterruptedException, SQLException {
-
-
         StatusClient statusClient = new StatusClient(
             "moalex", "amqp://guest:guest@192.168.2.77:5672",
             "jdbc:postgresql://192.168.2.164:5432/mqsql?user=mqsql&password=mqsql"
         );
 
         statusClient.receiveAsync((consumerTag, delivery) -> {
-            Status statusLine = Status.fromString(new String(delivery.getBody(), StandardCharsets.UTF_8));
+            Status statusLine = Status.fromString(new String(delivery.getBody(), "UTF-8"));
 
             System.out.println("statusClient: " + statusLine.toString());
         });
@@ -40,12 +36,10 @@ class ClientTest {
         );
 
         brokerClient.receiveAsync((consumerTag, delivery) -> {
-            Message messageBroker = Message.fromString(new String(delivery.getBody(), StandardCharsets.UTF_8));
+            Message messageBroker = Message.fromString(new String(delivery.getBody(), "UTF-8"));
             System.out.println("broker from: " + messageBroker.getFrom());
 //            System.out.println("messageBroker: " + messageBroker.toString());
-            byte[] testByte = ModuleClient.testBinaryData();
-            messageBroker.setData(testByte);
-            System.out.println("testByte: " + testByte.length);
+
             messageBroker.setTo("web");
             brokerClient.send(messageBroker);
         });
@@ -64,11 +58,10 @@ class ClientTest {
         webClient.send(message);
 
         webClient.receiveAsync((consumerTag, delivery) -> {
-            Message messageWeb = Message.fromString(new String(delivery.getBody(), StandardCharsets.UTF_8));
+            Message messageWeb = Message.fromString(new String(delivery.getBody(), "UTF-8"));
 
             System.out.println("web from: " + messageWeb.getFrom());
-            System.out.println("\t\t" + messageWeb.getData().length);
-            System.out.println("messageWeb: " + messageWeb.toString());
+//            System.out.println("messageWeb: " + messageWeb.toString());
         });
 
 
