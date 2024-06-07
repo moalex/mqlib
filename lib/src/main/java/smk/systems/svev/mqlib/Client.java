@@ -2,6 +2,7 @@ package smk.systems.svev.mqlib;
 
 import com.rabbitmq.client.*;
 
+import java.nio.charset.StandardCharsets;
 import java.util.logging.Logger;
 import java.io.IOException;
 import java.util.concurrent.TimeoutException;
@@ -20,6 +21,8 @@ public class Client {
     protected Integer modulePosition;
     protected ConditionFactory conditionFactory;
     protected Condition statusCondition;
+
+    protected AMQP.BasicProperties basicProperties;
     protected ConsumerFactory consumerFactory;
     protected ObjectMapper objectMapper;
     protected Channel channel = null;
@@ -45,6 +48,10 @@ public class Client {
         this.conditionFactory = new ConditionFactory(this.moduleName, prefix_);
         this.conditionFactory.getCondition().declareAndBind(this.channel);
 
+        AMQP.BasicProperties.Builder basicPropertiesBuilder = new AMQP.BasicProperties.Builder();
+        basicPropertiesBuilder.contentType("application/json");
+        this.basicProperties = basicPropertiesBuilder.build();
+
         this.statusCondition = this.conditionFactory.newCondition("status");
         this.consumerFactory = new ConsumerFactory(this.channel, this.statusCondition);
     }
@@ -55,15 +62,15 @@ public class Client {
     }
     public void send(Message message) throws IOException {
         message.setFrom(moduleName);
-        String messageData = message.toString();
+//        String messageData = message.toString();
         Condition publishCondition = conditionFactory.newCondition(message.getTo());
         Status status = new Status(channel, statusCondition, moduleName, message.getMessageId());
         try {
             channel.basicPublish(
                     publishCondition.getExchangeName(),
                     publishCondition.getRouteName(),
-                    null,
-                    messageData.getBytes("UTF-8")
+                    basicProperties,
+                    message.toString().getBytes(StandardCharsets.UTF_8)
             );
             status.setStatus("SENDED");
             status.send();

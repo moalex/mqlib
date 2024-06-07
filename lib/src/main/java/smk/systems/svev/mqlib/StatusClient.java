@@ -2,6 +2,7 @@ package smk.systems.svev.mqlib;
 
 import com.rabbitmq.client.*;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.concurrent.TimeoutException;
 import smk.systems.svev.mqlib.common.Database;
@@ -25,7 +26,7 @@ public class StatusClient extends Client  {
             public void handleDelivery(String consumerTag, Envelope envelope,
                                        AMQP.BasicProperties properties, byte[] body) throws IOException {
                 if (body.length > 0) {
-                    String statusLine = new String(body, "UTF-8");
+                    String statusLine = new String(body, StandardCharsets.UTF_8);
                     Status status = Status.fromString(statusLine);
                     try {
                         status.insertToDB(database.getConnection());
@@ -46,7 +47,7 @@ public class StatusClient extends Client  {
                 public void handleDelivery(String consumerTag, Envelope envelope,
                                            AMQP.BasicProperties properties, byte[] body) throws IOException {
                     if (body.length > 0) {
-                        String statusLine = new String(body, "UTF-8");
+                        String statusLine = new String(body, StandardCharsets.UTF_8);
                         Status status = Status.fromString(statusLine);
                         try {
                             status.insertToDB(database.getConnection());

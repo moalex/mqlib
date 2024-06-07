@@ -6,6 +6,7 @@ import smk.systems.svev.mqlib.models.Message;
 import smk.systems.svev.mqlib.models.Status;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 public class ConsumerFactory {
     private Channel channel;
@@ -22,7 +23,7 @@ public class ConsumerFactory {
             public void handleDelivery(String consumerTag, Envelope envelope,
                                        AMQP.BasicProperties properties, byte[] body) throws IOException {
                 if (body.length > 0) {
-                    String messageJson = new String(body, "UTF-8");
+                    String messageJson = new String(body, StandardCharsets.UTF_8);
                     Message message = Message.fromString(messageJson);
                     Status status = new Status(channel, statusCondition, moduleName, message.getMessageId());
                     status.setStatus("RECEIVED");

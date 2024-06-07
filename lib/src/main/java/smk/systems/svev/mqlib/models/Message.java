@@ -14,8 +14,8 @@ public class Message {
     private String from;
     private String to;
     private String body;
-    @JsonIgnore
-    private Byte[] data;
+//    @JsonIgnore
+    private byte[] data;
 
     public Message(){
         this.messageId = UUID.randomUUID();
