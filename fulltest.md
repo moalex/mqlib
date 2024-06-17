@@ -28,8 +28,8 @@ import smk.systems.svev.mqlib.models.Status;
         String result = "";
 
         StatusClient statusClient = new StatusClient(
-            "fulltest", "amqp://guest:guest@192.168.2.77:5672",
-            "jdbc:postgresql://192.168.2.164:5432/mqsql?user=mqsql&password=mqsql"
+            "fulltest", "amqp://guest:guest@fisndv.smk-systems.ru:5672",
+            "jdbc:postgresql://192.168.2.239:5432/mqsql?user=mqsql&password=mqsql"
         );
 
         statusClient.receiveAsync((consumerTag, delivery) -> {
@@ -41,7 +41,7 @@ import smk.systems.svev.mqlib.models.Status;
 
         ModuleClient brokerClient = new ModuleClient(
                 "broker", "fulltest",
-                "amqp://guest:guest@192.168.2.77:5672"
+                "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 
         brokerClient.receiveAsync((consumerTag, delivery) -> {
@@ -56,7 +56,7 @@ import smk.systems.svev.mqlib.models.Status;
 
         ModuleClient webClient = new ModuleClient(
             "web", "fulltest",
-            "amqp://guest:guest@192.168.2.77:5672"
+            "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 
         Message message = new Message();

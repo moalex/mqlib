@@ -59,7 +59,7 @@ import smk.systems.svev.mqlib.models.Message;
     public static void main(String[] args) throws IOException, InterruptedException {
         ModuleClient webClient = new ModuleClient(
             "web", "max",
-            "amqp://guest:guest@192.168.2.77:5672"
+            "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 
         Message message = new Message();
@@ -87,8 +87,8 @@ import smk.systems.svev.mqlib.models.Status;
 
     public static void main(String[] args) throws SQLException, IOException, InterruptedException {
         StatusClient statusClient = new StatusClient(
-            "max", "amqp://guest:guest@192.168.2.77:5672",
-            "jdbc:postgresql://192.168.2.164:5432/mqsql?user=mqsql&password=mqsql"
+            "max", "amqp://guest:guest@fisndv.smk-systems.ru:5672",
+            "jdbc:postgresql://192.168.2.239:5432/mqsql?user=mqsql&password=mqsql"
         );
 
         statusClient.receiveAsync((consumerTag, delivery) -> {
@@ -111,7 +111,7 @@ import smk.systems.svev.mqlib.models.Message;
     public static void main(String[] args) throws IOException, InterruptedException {
         ModuleClient brokerClient = new ModuleClient(
                 "broker", "max",
-                "amqp://guest:guest@192.168.2.77:5672"
+                "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 
         brokerClient.receiveAsync((consumerTag, delivery) -> {
@@ -135,7 +135,7 @@ import smk.systems.svev.mqlib.models.Message;
     public static void main(String[] args) throws IOException, InterruptedException {
         ModuleClient xmlClient = new ModuleClient(
                 "xml", "max",
-                "amqp://guest:guest@192.168.2.77:5672"
+                "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 
         xmlClient.receiveAsync((consumerTag, delivery) -> {

@@ -19,8 +19,8 @@ class ClientTest {
     private Logger logger = Logger.getLogger(ClientTest.class.getName());
     protected void start() throws IOException, TimeoutException, InterruptedException, SQLException {
         StatusClient statusClient = new StatusClient(
-            "moalex", "amqp://guest:guest@192.168.2.77:5672",
-            "jdbc:postgresql://192.168.2.164:5432/mqsql?user=mqsql&password=mqsql"
+            "moalex", "amqp://guest:guest@fisndv.smk-systems.ru:5672",
+            "jdbc:postgresql://192.168.2.239:5432/mqsql?user=mqsql&password=mqsql"
         );
 
         statusClient.receiveAsync((consumerTag, delivery) -> {
@@ -32,7 +32,7 @@ class ClientTest {
 
         ModuleClient brokerClient = new ModuleClient(
                 "broker", "moalex",
-                "amqp://guest:guest@192.168.2.77:5672"
+                "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 
         brokerClient.receiveAsync((consumerTag, delivery) -> {
@@ -47,7 +47,7 @@ class ClientTest {
 
         ModuleClient webClient = new ModuleClient(
             "web", "moalex",
-            "amqp://guest:guest@192.168.2.77:5672"
+            "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 
         Message message = new Message();
