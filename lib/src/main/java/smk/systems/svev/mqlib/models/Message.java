@@ -11,9 +11,11 @@ public class Message {
     private Long id;
     private UUID messageId;
     private String userId;
+    private String createdBy;
     private String from;
     private String to;
     private String body;
+    private SmevRequest smevRequest;
 //    @JsonIgnore
     private byte[] data;
 

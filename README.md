@@ -16,8 +16,6 @@ Links
 
 ### [database-clean.sql](https://git.smk-systems.ru/smk-systems/rosreestr/svev/mqlib/-/blob/main/lib/src/main/resources/database-clean.sql)
 
-### [fulltest.md](https://git.smk-systems.ru/smk-systems/rosreestr/svev/mqlib/-/blob/main/fulltest.md)
-
 ### [ClientTest.java](https://git.smk-systems.ru/smk-systems/rosreestr/svev/mqlib/-/blob/main/lib/src/test/java/smk/systems/svev/mqlib/ClientTest.java)
 
 
@@ -55,24 +53,44 @@ Connection
 ```java
 import smk.systems.svev.mqlib.ModuleClient;
 import smk.systems.svev.mqlib.models.Message;
+import smk.systems.svev.mqlib.models.SmevFile;
+import smk.systems.svev.mqlib.models.SmevRequest;
 
     public static void main(String[] args) throws IOException, InterruptedException {
-        ModuleClient webClient = new ModuleClient(
+                ModuleClient webClient = new ModuleClient(
             "web", "max",
             "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 
         Message message = new Message();
+        message.setCreatedBy(webClient.getModuleName());
         message.setUserId("user1");
         message.setBody("message1");
         message.setTo("broker");
+        message.setMessageId(UUID.randomUUID());
+
+        message.setSmevRequest(
+            new SmevRequest(message.getMessageId(), Arrays.asList(new SmevFile(
+                "file1",
+                "type1",
+                "name1",
+                "text/plain",
+                "data1".getBytes(StandardCharsets.UTF_8)
+            ), new SmevFile(
+                "file2",
+                "type2",
+                "name2",
+                "text/plain",
+                "data2".getBytes(StandardCharsets.UTF_8)
+        )), null, null, null, null, null,
+                    null, null, null, true));
 
         webClient.send(message);
 
         webClient.receiveAsync((consumerTag, delivery) -> {
             Message messageWeb = Message.fromString(new String(delivery.getBody(), "UTF-8"));
 
-            System.out.println("web from: " + messageWeb.getFrom());
+            System.out.println(webClient.getModuleName() +" <-- " + messageWeb.getFrom());
 //            System.out.println("messageWeb: " + messageWeb.toString());
         });
     }
@@ -107,6 +125,8 @@ import smk.systems.svev.mqlib.models.Status;
 ```java
 import smk.systems.svev.mqlib.ModuleClient;
 import smk.systems.svev.mqlib.models.Message;
+import smk.systems.svev.mqlib.models.SmevFile;
+import smk.systems.svev.mqlib.models.SmevRequest;
 
     public static void main(String[] args) throws IOException, InterruptedException {
         ModuleClient brokerClient = new ModuleClient(
@@ -116,35 +136,12 @@ import smk.systems.svev.mqlib.models.Message;
 
         brokerClient.receiveAsync((consumerTag, delivery) -> {
             Message messageBroker = Message.fromString(new String(delivery.getBody(), "UTF-8"));
-            System.out.println("broker from: " + messageBroker.getFrom());
-//            System.out.println("messageBroker: " + messageBroker.toString());
+            System.out.println(brokerClient.getModuleName() +" <-- " + messageBroker.getFrom() + " createdBy: " + messageBroker.getCreatedBy());
 
-            messageBroker.setTo("web");
+            SmevRequest smevRequest = messageBroker.getSmevRequest();
+
+            messageBroker.setTo(messageBroker.getCreatedBy());
             brokerClient.send(messageBroker);
-        });
-    }
-```
-
-
-### XmlClient
-
-```java
-import smk.systems.svev.mqlib.ModuleClient;
-import smk.systems.svev.mqlib.models.Message;
-
-    public static void main(String[] args) throws IOException, InterruptedException {
-        ModuleClient xmlClient = new ModuleClient(
-                "xml", "max",
-                "amqp://guest:guest@fisndv.smk-systems.ru:5672"
-        );
-
-        xmlClient.receiveAsync((consumerTag, delivery) -> {
-            Message messageXml = Message.fromString(new String(delivery.getBody(), "UTF-8"));
-            System.out.println("xml from: " + messageXml.getFrom());
-//            System.out.println("messageXml: " + messageXml.toString());
-
-            messageXml.setTo("broker");
-            xmlClient.send(messageXml);
         });
     }
 ```

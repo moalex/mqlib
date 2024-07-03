@@ -5,7 +5,12 @@ package smk.systems.svev.mqlib;
 
 import org.junit.jupiter.api.Test;
 
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.TimeoutException;
 
 import java.io.IOException;
@@ -13,6 +18,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.logging.Logger;
 import smk.systems.svev.mqlib.ModuleClient;
 import smk.systems.svev.mqlib.models.Message;
+import smk.systems.svev.mqlib.models.SmevFile;
+import smk.systems.svev.mqlib.models.SmevRequest;
 import smk.systems.svev.mqlib.models.Status;
 
 class ClientTest {
@@ -20,7 +27,7 @@ class ClientTest {
     protected void start() throws IOException, TimeoutException, InterruptedException, SQLException {
         StatusClient statusClient = new StatusClient(
             "moalex", "amqp://guest:guest@fisndv.smk-systems.ru:5672",
-            "jdbc:postgresql://192.168.2.239:5432/mqsql?user=mqsql&password=mqsql"
+            "jdbc:postgresql://localhost:5432/mqsql?user=mqsql&password=mqsql"
         );
 
         statusClient.receiveAsync((consumerTag, delivery) -> {
@@ -37,10 +44,11 @@ class ClientTest {
 
         brokerClient.receiveAsync((consumerTag, delivery) -> {
             Message messageBroker = Message.fromString(new String(delivery.getBody(), "UTF-8"));
-            System.out.println("broker from: " + messageBroker.getFrom());
-//            System.out.println("messageBroker: " + messageBroker.toString());
+            System.out.println(brokerClient.getModuleName() +" <-- " + messageBroker.getFrom() + " createdBy: " + messageBroker.getCreatedBy());
 
-            messageBroker.setTo("web");
+            SmevRequest smevRequest = messageBroker.getSmevRequest();
+
+            messageBroker.setTo(messageBroker.getCreatedBy());
             brokerClient.send(messageBroker);
         });
 
@@ -51,16 +59,35 @@ class ClientTest {
         );
 
         Message message = new Message();
+        message.setCreatedBy(webClient.getModuleName());
         message.setUserId("user1");
         message.setBody("message1");
         message.setTo("broker");
+        message.setMessageId(UUID.randomUUID());
+
+        message.setSmevRequest(
+            new SmevRequest(message.getMessageId(), Arrays.asList(new SmevFile(
+                "file1",
+                "type1",
+                "name1",
+                "text/plain",
+                "data1".getBytes(StandardCharsets.UTF_8)
+            ), new SmevFile(
+                "file2",
+                "type2",
+                "name2",
+                "text/plain",
+                "data2".getBytes(StandardCharsets.UTF_8)
+        )), null, null, null, null, null,
+                    null, null, null, true));
+
 
         webClient.send(message);
 
         webClient.receiveAsync((consumerTag, delivery) -> {
             Message messageWeb = Message.fromString(new String(delivery.getBody(), "UTF-8"));
 
-            System.out.println("web from: " + messageWeb.getFrom());
+            System.out.println(webClient.getModuleName() +" <-- " + messageWeb.getFrom());
 //            System.out.println("messageWeb: " + messageWeb.toString());
         });
 

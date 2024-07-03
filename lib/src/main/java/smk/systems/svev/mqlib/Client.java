@@ -114,4 +114,8 @@ public class Client {
         this.receiveThread.start();
         return this.receiveThread;
     }
+
+    public String getModuleName(){
+        return this.moduleName;
+    }
 }
