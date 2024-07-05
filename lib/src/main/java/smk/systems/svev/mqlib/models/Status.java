@@ -23,6 +23,7 @@ public class Status {
     private Integer id;
     private UUID messageId;
     private String moduleName;
+    private String moduleNameAuthor;
     private Integer modulePosition;
     private String status;
     private String statusMessage;
@@ -40,10 +41,11 @@ public class Status {
      * @param moduleName name of module, where the story takes place
      * @param messageId message id from Message messageId
      */
-    public Status(Channel channel, Condition statusCondition, String moduleName, UUID messageId) {
+    public Status(Channel channel, Condition statusCondition, String moduleName, UUID messageId, String moduleNameAuthor) {
         this.channel = channel;
         this.statusCondition = statusCondition;
         this.moduleName = moduleName;
+        this.moduleNameAuthor = moduleNameAuthor;
         this.modulePosition = 1;
         this.messageId = messageId;
     }
@@ -105,15 +107,16 @@ public class Status {
     public void insertToDB(java.sql.Connection connection) throws SQLException {
         PreparedStatement preparedStatementInsert = connection.prepareStatement(
                     "INSERT INTO mqlib.mqlib_status"
-                        +"(\"message_id\",\"module_name\",\"module_position\",\"status\",\"status_message\",\"timestamp\")"
-                        +" VALUES (?, ?, ?, ?, ?, ?)"
+                        +"(\"message_id\",\"module_name_author\",\"module_name\",\"module_position\",\"status\",\"status_message\",\"timestamp\")"
+                        +" VALUES (?, ?, ?, ?, ?, ?, ?)"
         );
         preparedStatementInsert.setObject(1, this.getMessageId());
-        preparedStatementInsert.setString(2, this.getModuleName());
-        preparedStatementInsert.setInt(3, this.getModulePosition());
-        preparedStatementInsert.setString(4, this.getStatus());
-        preparedStatementInsert.setString(5, this.getStatusMessage());
-        preparedStatementInsert.setTimestamp(6, new Timestamp(this.getTimestamp() * 1000));
+        preparedStatementInsert.setString(2, this.getModuleNameAuthor());
+        preparedStatementInsert.setString(3, this.getModuleName());
+        preparedStatementInsert.setInt(4, this.getModulePosition());
+        preparedStatementInsert.setString(5, this.getStatus());
+        preparedStatementInsert.setString(6, this.getStatusMessage());
+        preparedStatementInsert.setTimestamp(7, new Timestamp(this.getTimestamp() * 1000));
         preparedStatementInsert.executeUpdate();
     }
 }

@@ -4,7 +4,7 @@ import com.rabbitmq.client.*;
 import smk.systems.svev.mqlib.common.Condition;
 import smk.systems.svev.mqlib.models.Message;
 import smk.systems.svev.mqlib.models.Status;
-
+import smk.systems.svev.mqlib.models.ModuleName;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
@@ -22,14 +22,22 @@ public class ConsumerFactory {
             @Override
             public void handleDelivery(String consumerTag, Envelope envelope,
                                        AMQP.BasicProperties properties, byte[] body) throws IOException {
+                Message message = null;
                 if (body.length > 0) {
                     String messageJson = new String(body, StandardCharsets.UTF_8);
-                    Message message = Message.fromString(messageJson);
-                    Status status = new Status(channel, statusCondition, moduleName, message.getMessageId());
+                    message = Message.fromString(messageJson);
+                    Status status = new Status(channel, statusCondition, moduleName, message.getMessageId(), message.getFrom().getLast());
                     status.setStatus("RECEIVED");
                     status.send();
+
+                    ModuleName toModuleName = message.getTo();
+
+                    toModuleName.shift();
+
+                    message.setTo(toModuleName);
                 }
-                deliverCallback.handle(consumerTag, new Delivery(envelope, properties, body));
+
+                deliverCallback.handle(consumerTag, new Delivery(envelope, properties, message.toString().getBytes(StandardCharsets.UTF_8)));
             }
         };
 

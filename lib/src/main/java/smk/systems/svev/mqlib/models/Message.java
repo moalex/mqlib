@@ -11,9 +11,8 @@ public class Message {
     private Long id;
     private UUID messageId;
     private String userId;
-    private String createdBy;
-    private String from;
-    private String to;
+    private ModuleName from;
+    private ModuleName to;
     private String body;
     private SmevRequest smevRequest;
 //    @JsonIgnore
@@ -23,21 +22,17 @@ public class Message {
         this.messageId = UUID.randomUUID();
     }
 
-    public Message(UUID messageId){
-        this.messageId = messageId;
-    }
-
-    public Message(UUID messageId, String userId, String body) {
-        this.messageId = messageId;
-        this.userId = userId;
-        this.body = body;
-    }
-
-    public Message(String userId, String body) {
+    public Message(String moduleName){
         this.messageId = UUID.randomUUID();
-        this.userId = userId;
-        this.body = body;
+        this.setFrom(new ModuleName(moduleName));
     }
+
+    public Message(ModuleName moduleName){
+        this.messageId = UUID.randomUUID();
+        this.setFrom(moduleName);
+    }
+
+
 
     @SneakyThrows
     public static Message fromString(String input){

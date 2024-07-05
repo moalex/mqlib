@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.concurrent.TimeoutException;
 import smk.systems.svev.mqlib.common.Database;
+import smk.systems.svev.mqlib.models.ModuleName;
 import smk.systems.svev.mqlib.models.Status;
 
 
@@ -13,7 +14,7 @@ public class StatusClient extends Client  {
     private Database database;
 
     public StatusClient(String prefix, String url, String databaseUrl) throws IOException, TimeoutException, SQLException {
-            super("status", prefix, url);
+            super(new ModuleName("status"), prefix, url);
             this.database = new Database(databaseUrl);
             database.createTable();
 //            database.cleanTable();

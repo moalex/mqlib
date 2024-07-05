@@ -17,14 +17,23 @@ import java.io.IOException;
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.logging.Logger;
 import smk.systems.svev.mqlib.ModuleClient;
-import smk.systems.svev.mqlib.models.Message;
-import smk.systems.svev.mqlib.models.SmevFile;
-import smk.systems.svev.mqlib.models.SmevRequest;
-import smk.systems.svev.mqlib.models.Status;
+import smk.systems.svev.mqlib.models.*;
 
 class ClientTest {
     private Logger logger = Logger.getLogger(ClientTest.class.getName());
     protected void start() throws IOException, TimeoutException, InterruptedException, SQLException {
+        ModuleClient xmlClient = new ModuleClient(
+                new ModuleName("xml"), "moalex",
+                "amqp://guest:guest@fisndv.smk-systems.ru:5672"
+        );
+
+        xmlClient.receiveAsync((consumerTag, delivery) -> {
+            Message messageXml= Message.fromString(new String(delivery.getBody(), "UTF-8"));
+
+            System.out.println(xmlClient.getModuleName() +" <-- " + messageXml.getFrom().getFirst());
+            xmlClient.send(messageXml);
+        });
+
         StatusClient statusClient = new StatusClient(
             "moalex", "amqp://guest:guest@fisndv.smk-systems.ru:5672",
             "jdbc:postgresql://localhost:5432/mqsql?user=mqsql&password=mqsql"
@@ -37,36 +46,37 @@ class ClientTest {
         });
 
 
-        ModuleClient brokerClient = new ModuleClient(
-                "broker", "moalex",
+        ModuleClient brokerClient = new ModuleClient(new ModuleName("broker"), "moalex",
                 "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 
         brokerClient.receiveAsync((consumerTag, delivery) -> {
             Message messageBroker = Message.fromString(new String(delivery.getBody(), "UTF-8"));
-            System.out.println(brokerClient.getModuleName() +" <-- " + messageBroker.getFrom() + " createdBy: " + messageBroker.getCreatedBy());
+            System.out.println(brokerClient.getModuleName()
+                    + " <-- " + messageBroker.getFrom().getFirst()
+                    + " createdBy: " + messageBroker.getFrom().getLast()
+            );
 
             SmevRequest smevRequest = messageBroker.getSmevRequest();
 
-            messageBroker.setTo(messageBroker.getCreatedBy());
             brokerClient.send(messageBroker);
         });
 
 
-        ModuleClient webClient = new ModuleClient(
-            "web", "moalex",
+        ModuleClient webClient = new ModuleClient(new ModuleName("web"), "moalex",
             "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 
-        Message message = new Message();
-        message.setCreatedBy(webClient.getModuleName());
-        message.setUserId("user1");
-        message.setBody("message1");
-        message.setTo("broker");
-        message.setMessageId(UUID.randomUUID());
+        Message newMessage = new Message(webClient.getModuleName());
+        newMessage.setUserId("user1");
+        newMessage.setBody("message1");
+        newMessage.setTo(new ModuleName(Arrays.asList(
+                "xml", "broker", webClient.getModuleName()
+        )));
+        newMessage.setMessageId(UUID.randomUUID());
 
-        message.setSmevRequest(
-            new SmevRequest(message.getMessageId(), Arrays.asList(new SmevFile(
+        newMessage.setSmevRequest(
+            new SmevRequest(newMessage.getMessageId(), Arrays.asList(new SmevFile(
                 "file1",
                 "type1",
                 "name1",
@@ -82,12 +92,12 @@ class ClientTest {
                     null, null, null, true));
 
 
-        webClient.send(message);
+        webClient.send(newMessage);
 
         webClient.receiveAsync((consumerTag, delivery) -> {
             Message messageWeb = Message.fromString(new String(delivery.getBody(), "UTF-8"));
 
-            System.out.println(webClient.getModuleName() +" <-- " + messageWeb.getFrom());
+            System.out.println(webClient.getModuleName() +" <-- " + messageWeb.getFrom().getFirst());
 //            System.out.println("messageWeb: " + messageWeb.toString());
         });
 

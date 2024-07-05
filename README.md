@@ -10,11 +10,7 @@ git clone "ssh://git@git.smk-systems.ru:2224/smk-systems/rosreestr/svev/mqlib.gi
 Links
 =====
 
-### [RabbitMQ Management](http://192.168.2.77:15672/)
-
-`guest:guest`
-
-### [database-clean.sql](https://git.smk-systems.ru/smk-systems/rosreestr/svev/mqlib/-/blob/main/lib/src/main/resources/database-clean.sql)
+### [RabbitMQ Management](http://192.168.2.77:15672/) `guest:guest`
 
 ### [ClientTest.java](https://git.smk-systems.ru/smk-systems/rosreestr/svev/mqlib/-/blob/main/lib/src/test/java/smk/systems/svev/mqlib/ClientTest.java)
 
@@ -52,25 +48,27 @@ Connection
 
 ```java
 import smk.systems.svev.mqlib.ModuleClient;
+import smk.systems.svev.mqlib.models.ModuleName;
 import smk.systems.svev.mqlib.models.Message;
 import smk.systems.svev.mqlib.models.SmevFile;
 import smk.systems.svev.mqlib.models.SmevRequest;
 
     public static void main(String[] args) throws IOException, InterruptedException {
-                ModuleClient webClient = new ModuleClient(
-            "web", "max",
-            "amqp://guest:guest@fisndv.smk-systems.ru:5672"
+        ModuleClient webClient = new ModuleClient(
+                new ModuleName("web"), "test-prefix-07",
+                "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 
-        Message message = new Message();
-        message.setCreatedBy(webClient.getModuleName());
-        message.setUserId("user1");
-        message.setBody("message1");
-        message.setTo("broker");
-        message.setMessageId(UUID.randomUUID());
+        Message newMessage = new Message(webClient.getModuleName());
+        newMessage.setUserId("user1");
+        newMessage.setBody("message1");
+        newMessage.setTo(new ModuleName(Arrays.asList(
+                "xml", "broker", webClient.getModuleName()
+        )));
+        newMessage.setMessageId(UUID.randomUUID());
 
-        message.setSmevRequest(
-            new SmevRequest(message.getMessageId(), Arrays.asList(new SmevFile(
+        newMessage.setSmevRequest(
+            new SmevRequest(newMessage.getMessageId(), Arrays.asList(new SmevFile(
                 "file1",
                 "type1",
                 "name1",
@@ -85,12 +83,13 @@ import smk.systems.svev.mqlib.models.SmevRequest;
         )), null, null, null, null, null,
                     null, null, null, true));
 
-        webClient.send(message);
+
+        webClient.send(newMessage);
 
         webClient.receiveAsync((consumerTag, delivery) -> {
             Message messageWeb = Message.fromString(new String(delivery.getBody(), "UTF-8"));
 
-            System.out.println(webClient.getModuleName() +" <-- " + messageWeb.getFrom());
+            System.out.println(webClient.getModuleName() +" <-- " + messageWeb.getFrom().getFirst());
 //            System.out.println("messageWeb: " + messageWeb.toString());
         });
     }
@@ -99,14 +98,16 @@ import smk.systems.svev.mqlib.models.SmevRequest;
 
 ### StatusListener
 
+[database-clean.sql](https://git.smk-systems.ru/smk-systems/rosreestr/svev/mqlib/-/blob/main/lib/src/main/resources/database-clean.sql)
+
 ```java
 import smk.systems.svev.mqlib.StatusClient;
 import smk.systems.svev.mqlib.models.Status;
 
     public static void main(String[] args) throws SQLException, IOException, InterruptedException {
         StatusClient statusClient = new StatusClient(
-            "max", "amqp://guest:guest@fisndv.smk-systems.ru:5672",
-            "jdbc:postgresql://192.168.2.239:5432/mqsql?user=mqsql&password=mqsql"
+            "test-prefix-07", "amqp://guest:guest@fisndv.smk-systems.ru:5672",
+            "jdbc:postgresql://DESKTOP-O3FQHEJ.smk-systems.ru:5432/mqsql?user=mqsql&password=mqsql"
         );
 
         statusClient.receiveAsync((consumerTag, delivery) -> {
@@ -120,27 +121,56 @@ import smk.systems.svev.mqlib.models.Status;
 * * *
 
 
+### XmlClient
+
+```java
+import smk.systems.svev.mqlib.ModuleClient;
+import smk.systems.svev.mqlib.models.ModuleName;
+import smk.systems.svev.mqlib.models.Message;
+import smk.systems.svev.mqlib.models.SmevFile;
+import smk.systems.svev.mqlib.models.SmevRequest;
+
+    public static void main(String[] args) throws IOException, InterruptedException {
+        ModuleClient xmlClient = new ModuleClient(
+                new ModuleName("xml"), "test-prefix-07",
+                "amqp://guest:guest@fisndv.smk-systems.ru:5672"
+        );
+
+        xmlClient.receiveAsync((consumerTag, delivery) -> {
+            Message messageXml= Message.fromString(new String(delivery.getBody(), "UTF-8"));
+
+            System.out.println(xmlClient.getModuleName() +" <-- " + messageXml.getFrom().getFirst());
+            xmlClient.send(messageXml);
+        });
+    }
+```
+
+* * *
+
 ### BrokerClient
 
 ```java
 import smk.systems.svev.mqlib.ModuleClient;
+import smk.systems.svev.mqlib.models.ModuleName;
 import smk.systems.svev.mqlib.models.Message;
 import smk.systems.svev.mqlib.models.SmevFile;
 import smk.systems.svev.mqlib.models.SmevRequest;
 
     public static void main(String[] args) throws IOException, InterruptedException {
         ModuleClient brokerClient = new ModuleClient(
-                "broker", "max",
+                new ModuleName("broker"), "test-prefix-07",
                 "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 
         brokerClient.receiveAsync((consumerTag, delivery) -> {
             Message messageBroker = Message.fromString(new String(delivery.getBody(), "UTF-8"));
-            System.out.println(brokerClient.getModuleName() +" <-- " + messageBroker.getFrom() + " createdBy: " + messageBroker.getCreatedBy());
+            System.out.println(brokerClient.getModuleName()
+                    + " <-- " + messageBroker.getFrom().getFirst()
+                    + " createdBy: " + messageBroker.getFrom().getLast()
+            );
 
             SmevRequest smevRequest = messageBroker.getSmevRequest();
 
-            messageBroker.setTo(messageBroker.getCreatedBy());
             brokerClient.send(messageBroker);
         });
     }

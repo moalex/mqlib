@@ -11,13 +11,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import smk.systems.svev.mqlib.common.Condition;
 import smk.systems.svev.mqlib.common.ConditionFactory;
 import smk.systems.svev.mqlib.common.RabbitConnection;
+import smk.systems.svev.mqlib.models.ModuleName;
 import smk.systems.svev.mqlib.models.Status;
 import smk.systems.svev.mqlib.models.Message;
 
 public class Client {
     protected Logger logger = Logger.getLogger(Client.class.getName());
     protected RabbitConnection rabbitConnection;
-    protected String moduleName;
+    protected ModuleName moduleName;
     protected Integer modulePosition;
     protected ConditionFactory conditionFactory;
     protected Condition statusCondition;
@@ -37,7 +38,7 @@ public class Client {
      * @throws IOException
      * @throws TimeoutException
      */
-    protected Client(String moduleName,  String prefix_, String url_) throws IOException, TimeoutException {
+    protected Client(ModuleName moduleName, String prefix_, String url_) throws IOException, TimeoutException {
         this.moduleName = moduleName;
 
         this.objectMapper = new ObjectMapper();
@@ -45,7 +46,7 @@ public class Client {
         this.rabbitConnection = new RabbitConnection();
         this.channel = this.rabbitConnection.connectChannel(url_);
 
-        this.conditionFactory = new ConditionFactory(this.moduleName, prefix_);
+        this.conditionFactory = new ConditionFactory(getModuleName(), prefix_);
         this.conditionFactory.getCondition().declareAndBind(this.channel);
 
         AMQP.BasicProperties.Builder basicPropertiesBuilder = new AMQP.BasicProperties.Builder();
@@ -56,15 +57,13 @@ public class Client {
         this.consumerFactory = new ConsumerFactory(this.channel, this.statusCondition);
     }
 
-    public void send(String toModuleName, Message message) throws IOException {
-        message.setTo(toModuleName);
-        this.send(message);
-    }
     public void send(Message message) throws IOException {
-        message.setFrom(moduleName);
+        ModuleName fromModuleName = message.getFrom();
+        fromModuleName.prepend(getModuleName());
+        message.setFrom(fromModuleName);
 //        String messageData = message.toString();
-        Condition publishCondition = conditionFactory.newCondition(message.getTo());
-        Status status = new Status(channel, statusCondition, moduleName, message.getMessageId());
+        Condition publishCondition = conditionFactory.newCondition(message.getTo().getFirst());
+        Status status = new Status(channel, statusCondition, getModuleName(), message.getMessageId(), message.getFrom().getLast());
         try {
             channel.basicPublish(
                     publishCondition.getExchangeName(),
@@ -82,14 +81,14 @@ public class Client {
     }
 
     public void receive(DeliverCallback deliverCallback) throws IOException {
-        Consumer consumer = consumerFactory.newConsumer(moduleName, deliverCallback);
+        Consumer consumer = consumerFactory.newConsumer(getModuleName(), deliverCallback);
 
         channel.basicConsume(conditionFactory.getQueueName(), true, consumer);
     }
 
 
     protected void receiveWhile(DeliverCallback deliverCallback) throws IOException, InterruptedException {
-            Consumer consumer = consumerFactory.newConsumer(moduleName, deliverCallback);
+            Consumer consumer = consumerFactory.newConsumer(getModuleName(), deliverCallback);
 
             while (true) {
                 Thread.sleep(1000);
@@ -115,7 +114,11 @@ public class Client {
         return this.receiveThread;
     }
 
+    /**
+     * Get current ModuleName as String
+     * @return
+     */
     public String getModuleName(){
-        return this.moduleName;
+        return this.moduleName.getFirst();
     }
 }
