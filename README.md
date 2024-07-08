@@ -10,7 +10,7 @@ git clone "ssh://git@git.smk-systems.ru:2224/smk-systems/rosreestr/svev/mqlib.gi
 Links
 =====
 
-### [RabbitMQ Management](http://192.168.2.77:15672/) `guest:guest`
+### [RabbitMQ Management](http://fisndv.smk-systems.ru:15672/) `guest:guest`
 
 ### [ClientTest.java](https://git.smk-systems.ru/smk-systems/rosreestr/svev/mqlib/-/blob/main/lib/src/test/java/smk/systems/svev/mqlib/ClientTest.java)
 
