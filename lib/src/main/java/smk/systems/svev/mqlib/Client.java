@@ -63,7 +63,7 @@ public class Client {
         message.setFrom(fromModuleName);
 //        String messageData = message.toString();
         Condition publishCondition = conditionFactory.newCondition(message.getTo().getFirst());
-        Status status = new Status(channel, statusCondition, getModuleName(), message.getMessageId(), message.getFrom().getLast());
+        Status status = new Status(channel, statusCondition, getModuleName(), message.getId(), message.getFrom().getLast());
         try {
             channel.basicPublish(
                     publishCondition.getExchangeName(),

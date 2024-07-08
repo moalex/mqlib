@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.Arrays;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeoutException;
@@ -68,7 +67,7 @@ class ClientTest {
         );
 
         Message newMessage = new Message(webClient.getModuleName());
-        newMessage.setMessageId(UUID.randomUUID());
+        newMessage.setId(UUID.randomUUID());
         newMessage.setBody("message1");
 
         newMessage.setTo(new ModuleName(Arrays.asList(
@@ -102,17 +101,6 @@ class ClientTest {
     }
     @Test
     void someLibraryMethodReturnsTrue() throws IOException, InterruptedException, TimeoutException, SQLException {
-        /*assertTimeoutPreemptively(Duration.ofMillis(0), new Executable() {
-            @Override
-            public void execute() throws Throwable {
-
-                start();
-                         logger.info("assertTimseoutPreemptively()");
-                assertFalse(false);
-
-            }
-
-        });*/
         start();
         assertTrue(true, "someLibraryMethod should return 'true'");
 

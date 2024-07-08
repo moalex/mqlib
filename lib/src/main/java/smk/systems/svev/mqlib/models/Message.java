@@ -1,5 +1,4 @@
 package smk.systems.svev.mqlib.models;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.*;
 import java.util.List;
@@ -8,23 +7,23 @@ import java.util.UUID;
 @Getter
 @Setter
 public class Message {
-    private UUID messageId;
+    private UUID id;
     private ModuleName from;
     private ModuleName to;
     private String body;
     private List<MessageFile> files;
 
     public Message(){
-        this.messageId = UUID.randomUUID();
+        this.id = UUID.randomUUID();
     }
 
     public Message(String moduleName){
-        this.messageId = UUID.randomUUID();
+        this.id = UUID.randomUUID();
         this.setFrom(new ModuleName(moduleName));
     }
 
     public Message(ModuleName moduleName){
-        this.messageId = UUID.randomUUID();
+        this.id = UUID.randomUUID();
         this.setFrom(moduleName);
     }
 

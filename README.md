@@ -59,7 +59,7 @@ import smk.systems.svev.mqlib.models.MessageFile;
         );
 
         Message newMessage = new Message(webClient.getModuleName());
-        newMessage.setMessageId(UUID.randomUUID());
+        newMessage.setId(UUID.randomUUID());
         newMessage.setBody("message1");
 
         newMessage.setTo(new ModuleName(Arrays.asList(

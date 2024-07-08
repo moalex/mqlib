@@ -26,7 +26,7 @@ public class ConsumerFactory {
                 if (body.length > 0) {
                     String messageJson = new String(body, StandardCharsets.UTF_8);
                     message = Message.fromString(messageJson);
-                    Status status = new Status(channel, statusCondition, moduleName, message.getMessageId(), message.getFrom().getLast());
+                    Status status = new Status(channel, statusCondition, moduleName, message.getId(), message.getFrom().getLast());
                     status.setStatus("RECEIVED");
                     status.send();
 
