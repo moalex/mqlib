@@ -2,21 +2,17 @@ package smk.systems.svev.mqlib.models;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.*;
+import java.util.List;
 import java.util.UUID;
 
 @Getter
 @Setter
 public class Message {
-    @JsonIgnore
-    private Long id;
     private UUID messageId;
-    private String userId;
     private ModuleName from;
     private ModuleName to;
     private String body;
-    private SmevRequest smevRequest;
-//    @JsonIgnore
-    private byte[] data;
+    private List<MessageFile> files;
 
     public Message(){
         this.messageId = UUID.randomUUID();

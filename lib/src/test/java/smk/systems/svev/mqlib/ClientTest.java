@@ -7,8 +7,8 @@ import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeoutException;
@@ -16,7 +16,7 @@ import java.util.concurrent.TimeoutException;
 import java.io.IOException;
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.logging.Logger;
-import smk.systems.svev.mqlib.ModuleClient;
+
 import smk.systems.svev.mqlib.models.*;
 
 class ClientTest {
@@ -28,7 +28,7 @@ class ClientTest {
         );
 
         xmlClient.receiveAsync((consumerTag, delivery) -> {
-            Message messageXml= Message.fromString(new String(delivery.getBody(), "UTF-8"));
+            Message messageXml = Message.fromString(new String(delivery.getBody(), "UTF-8"));
 
             System.out.println(xmlClient.getModuleName() +" <-- " + messageXml.getFrom().getFirst());
             xmlClient.send(messageXml);
@@ -57,7 +57,7 @@ class ClientTest {
                     + " createdBy: " + messageBroker.getFrom().getLast()
             );
 
-            SmevRequest smevRequest = messageBroker.getSmevRequest();
+            List<MessageFile> brokerFiles = messageBroker.getFiles();
 
             brokerClient.send(messageBroker);
         });
@@ -68,29 +68,24 @@ class ClientTest {
         );
 
         Message newMessage = new Message(webClient.getModuleName());
-        newMessage.setUserId("user1");
+        newMessage.setMessageId(UUID.randomUUID());
         newMessage.setBody("message1");
+
         newMessage.setTo(new ModuleName(Arrays.asList(
                 "xml", "broker", webClient.getModuleName()
         )));
-        newMessage.setMessageId(UUID.randomUUID());
 
-        newMessage.setSmevRequest(
-            new SmevRequest(newMessage.getMessageId(), Arrays.asList(new SmevFile(
-                "file1",
-                "type1",
-                "name1",
+        newMessage.setFiles(Arrays.asList(new MessageFile(
+                "fileid1",
+                "filename1.txt",
                 "text/plain",
                 "data1".getBytes(StandardCharsets.UTF_8)
-            ), new SmevFile(
+            ), new MessageFile(
                 "file2",
-                "type2",
-                "name2",
+                "filename2.txt",
                 "text/plain",
                 "data2".getBytes(StandardCharsets.UTF_8)
-        )), null, null, null, null, null,
-                    null, null, null, true));
-
+        )));
 
         webClient.send(newMessage);
 

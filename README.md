@@ -50,8 +50,7 @@ Connection
 import smk.systems.svev.mqlib.ModuleClient;
 import smk.systems.svev.mqlib.models.ModuleName;
 import smk.systems.svev.mqlib.models.Message;
-import smk.systems.svev.mqlib.models.SmevFile;
-import smk.systems.svev.mqlib.models.SmevRequest;
+import smk.systems.svev.mqlib.models.MessageFile;
 
     public static void main(String[] args) throws IOException, InterruptedException {
         ModuleClient webClient = new ModuleClient(
@@ -60,31 +59,24 @@ import smk.systems.svev.mqlib.models.SmevRequest;
         );
 
         Message newMessage = new Message(webClient.getModuleName());
-        newMessage.setUserId("user1");
+        newMessage.setMessageId(UUID.randomUUID());
         newMessage.setBody("message1");
+
         newMessage.setTo(new ModuleName(Arrays.asList(
                 "xml", "broker", webClient.getModuleName()
         )));
-        newMessage.setMessageId(UUID.randomUUID());
 
-        newMessage.setSmevRequest(
-            new SmevRequest(newMessage.getMessageId(), Arrays.asList(new SmevFile(
-                "file1",
-                "type1",
-                "name1",
+        newMessage.setFiles(Arrays.asList(new MessageFile(
+                "fileid1",
+                "filename1.txt",
                 "text/plain",
                 "data1".getBytes(StandardCharsets.UTF_8)
-            ), new SmevFile(
+            ), new MessageFile(
                 "file2",
-                "type2",
-                "name2",
+                "filename2.txt",
                 "text/plain",
                 "data2".getBytes(StandardCharsets.UTF_8)
-        )), null, null, null, null, null,
-                    null, null, null, true));
-
-
-        webClient.send(newMessage);
+        )));
 
         webClient.receiveAsync((consumerTag, delivery) -> {
             Message messageWeb = Message.fromString(new String(delivery.getBody(), "UTF-8"));
@@ -127,8 +119,6 @@ import smk.systems.svev.mqlib.models.Status;
 import smk.systems.svev.mqlib.ModuleClient;
 import smk.systems.svev.mqlib.models.ModuleName;
 import smk.systems.svev.mqlib.models.Message;
-import smk.systems.svev.mqlib.models.SmevFile;
-import smk.systems.svev.mqlib.models.SmevRequest;
 
     public static void main(String[] args) throws IOException, InterruptedException {
         ModuleClient xmlClient = new ModuleClient(
@@ -153,8 +143,7 @@ import smk.systems.svev.mqlib.models.SmevRequest;
 import smk.systems.svev.mqlib.ModuleClient;
 import smk.systems.svev.mqlib.models.ModuleName;
 import smk.systems.svev.mqlib.models.Message;
-import smk.systems.svev.mqlib.models.SmevFile;
-import smk.systems.svev.mqlib.models.SmevRequest;
+import smk.systems.svev.mqlib.models.MessageFile;
 
     public static void main(String[] args) throws IOException, InterruptedException {
         ModuleClient brokerClient = new ModuleClient(
@@ -169,7 +158,7 @@ import smk.systems.svev.mqlib.models.SmevRequest;
                     + " createdBy: " + messageBroker.getFrom().getLast()
             );
 
-            SmevRequest smevRequest = messageBroker.getSmevRequest();
+            List<MessageFile> brokerFiles = messageBroker.getFiles();
 
             brokerClient.send(messageBroker);
         });
