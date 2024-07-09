@@ -159,7 +159,9 @@ import smk.systems.svev.mqlib.models.MessageFile;
             );
 
             List<MessageFile> brokerFiles = messageBroker.getFiles();
-
+            
+            brokerClient.sendCustomStatusError(messageBroker, "BROKER_TEST", "Broker test status message");
+            
             brokerClient.send(messageBroker);
         });
     }

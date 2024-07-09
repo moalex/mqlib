@@ -3,6 +3,7 @@ package smk.systems.svev.mqlib;
 import com.rabbitmq.client.*;
 
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import java.util.logging.Logger;
 import java.io.IOException;
 import java.util.concurrent.TimeoutException;
@@ -57,6 +58,11 @@ public class Client {
         this.consumerFactory = new ConsumerFactory(this.channel, this.statusCondition);
     }
 
+    /**
+     * Send message to message.getTo().getFirst() module
+     * @param message
+     * @throws IOException
+     */
     public void send(Message message) throws IOException {
         ModuleName fromModuleName = message.getFrom();
         fromModuleName.prepend(getModuleName());
@@ -78,6 +84,34 @@ public class Client {
             status.setStatusMessage(e.getMessage());
             status.send();
         }
+    }
+
+    /**
+     * Send custom status message to status queue, without event (error) details
+     * @param message for getting params Message.getId
+     *                  and Message.getFrom().getLast() (author)
+     * @param statusName SENDED, RECIEVED, ERROR or another one
+     * @throws IOException
+     */
+    public void sendCustomStatusError(Message message, String statusName) throws IOException {
+        sendCustomStatusError(message, statusName, null);
+    }
+
+    /**
+     * Send custom status message to status queue
+     * @param message for getting params Message.getId
+     *                  and Message.getFrom().getLast() (author)
+     * @param statusName SENDED, RECIEVED, ERROR or another one
+     * @param statusMessage Event (error) details
+     * @throws IOException
+     */
+    public void sendCustomStatusError(Message message, String statusName, String statusMessage) throws IOException {
+        Status customStatus = new Status(channel, statusCondition, getModuleName(), message.getId(), message.getFrom().getLast());
+        customStatus.setStatus(statusName);
+        if (!statusMessage.isEmpty()){
+            customStatus.setStatusMessage(statusMessage);
+        }
+        customStatus.send();
     }
 
     public void receive(DeliverCallback deliverCallback) throws IOException {

@@ -58,6 +58,8 @@ class ClientTest {
 
             List<MessageFile> brokerFiles = messageBroker.getFiles();
 
+            brokerClient.sendCustomStatusError(messageBroker, "BROKER_TEST", "Broker test status message");
+
             brokerClient.send(messageBroker);
         });
 
