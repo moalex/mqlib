@@ -70,7 +70,9 @@ class ClientTest {
 
         Message newMessage = new Message(webClient.getModuleName());
         newMessage.setId(UUID.randomUUID());
-        newMessage.setBody("message1");
+        newMessage.setBody("message1 body");
+
+        webClient.sendCustomStatusError(newMessage, "CREATED", "Message with body: " + newMessage.getBody());
 
         newMessage.setTo(new ModuleName(Arrays.asList(
                 "xml", "broker", webClient.getModuleName()
