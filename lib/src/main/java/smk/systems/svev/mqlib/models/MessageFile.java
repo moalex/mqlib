@@ -6,23 +6,19 @@ import lombok.Setter;
 
 import java.util.UUID;
 
+/**
+ * File business data
+ */
 @Getter
 @Setter
 @NoArgsConstructor
 public class MessageFile {
-    // id файла (связка с файлом в бизнес-данных сообщения)
     String id;
-    // Имя файла (связка с файлом в бизнес-данных сообщения)
     String name;
-    // Тип файла
     String mimeType;
-    // Тип хранилища   S3, FTP, NFS,...
     String storageType;
-    // Строка соединения с ФХ  Пример: "http://localhost:9000" "ftp://localhost:user:pwd"
     String storageUrl;
-    // Имя bucket в S3 ФХ, либо путь к папке хранения файла
     String storagePath;
-    // Имя файла (для S3 - путь с именем файла от бакета)
     String storageFilename;
 
 
@@ -43,7 +39,7 @@ public class MessageFile {
      * @param id id файла (связка с файлом в бизнес-данных сообщения)
      * @param name Имя файла (связка с файлом в бизнес-данных сообщения)
      * @param mimeType Тип файла
-     * @param storageType Тип хранилища   S3, FTP, NFS,...
+     * @param storageType Тип хранилища S3, FTP, NFS,...
      * @param storageUrl Строка соединения с ФХ
      *                   Пример: "http://localhost:9000" "ftp://user:password@localhost"
      * @param storagePath Имя bucket в S3 ФХ, либо путь к папке хранения файла
