@@ -33,9 +33,10 @@ public class Client {
 
     /**
      *
-     * @param moduleName
-     * @param prefix_
-     * @param url_
+     * @param moduleName ModuleName with single element
+     * @param prefix_ Exchange, queues and route names prefix
+     * @param url_ RabbitMQ Connection url,
+     *             for example: "amqp://guest:guest@fisndv.smk-systems.ru:5672"
      * @throws IOException
      * @throws TimeoutException
      */
@@ -138,6 +139,18 @@ public class Client {
     }
 
 
+    /**
+     * Async consuming messages
+     * @param deliverCallback Example:
+     *  (consumerTag, delivery) -> {
+            Message messageXml = Message.fromString(new String(delivery.getBody(), "UTF-8"));
+
+            System.out.println(xmlClient.getModuleName() +" <-- " + messageXml.getFrom().getFirst());
+            xmlClient.send(messageXml);
+        }
+     * @return Thread with consuming process
+     * @throws InterruptedException
+     */
     public Thread receiveAsync(DeliverCallback deliverCallback) throws InterruptedException {
         this.receiveThread = new Thread(new Runnable() {
             @Override

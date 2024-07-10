@@ -23,7 +23,7 @@ class ClientTest {
     protected void start() throws IOException, TimeoutException, InterruptedException, SQLException {
         StatusClient statusClient = new StatusClient(
             "moalex", "amqp://guest:guest@fisndv.smk-systems.ru:5672",
-            "jdbc:postgresql://localhost:5432/mqsql?user=mqsql&password=mqsql"
+            "jdbc:postgresql://hp-trofimov-ubuntu.smk-systems.ru:5432/mqsql?user=mqsql&password=mqsql"
         );
 
         statusClient.receiveAsync((consumerTag, delivery) -> {
@@ -35,7 +35,7 @@ class ClientTest {
 
 
 
-        ModuleClient webClient = new ModuleClient(new ModuleName("web"), "moalex",
+        ModuleClient webClient = new ModuleClient(new ModuleName("web-"), "moalex",
             "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 
