@@ -7,7 +7,9 @@ import java.sql.SQLException;
 import java.util.concurrent.TimeoutException;
 import smk.systems.svev.mqlib.common.Database;
 import smk.systems.svev.mqlib.models.ModuleName;
+import smk.systems.svev.mqlib.models.MessageReceiverCallback;
 import smk.systems.svev.mqlib.models.Status;
+import smk.systems.svev.mqlib.models.StatusReceiverCallback;
 
 
 public class StatusClient extends Client  {
@@ -20,37 +22,40 @@ public class StatusClient extends Client  {
 //            database.cleanTable();
     }
 
-    @Override
-    public void receive(DeliverCallback deliverCallback) throws IOException {
+    public void receive(StatusReceiverCallback statusReceiverCallback) throws IOException {
         Consumer consumer = new DefaultConsumer(channel) {
             @Override
             public void handleDelivery(String consumerTag, Envelope envelope,
                                        AMQP.BasicProperties properties, byte[] body) throws IOException {
+                String statusLine = null;
+                Status status = null;
                 if (body.length > 0) {
-                    String statusLine = new String(body, StandardCharsets.UTF_8);
-                    Status status = Status.fromString(statusLine);
+                    statusLine = new String(body, StandardCharsets.UTF_8);
+                    status = Status.fromString(statusLine);
                     try {
                         status.insertToDB(database.getConnection());
                     } catch (SQLException e) {
                         throw new RuntimeException(e);
                     }
                 }
-                deliverCallback.handle(consumerTag, new Delivery(envelope, properties, body));
+                statusReceiverCallback.handle(consumerTag, status);
             }
         };
         channel.basicConsume(conditionFactory.getQueueName(), true, consumer);
     }
 
 
-    @Override
-    protected void receiveThread(DeliverCallback deliverCallback) throws IOException, InterruptedException {
+
+    protected void receiveThread(StatusReceiverCallback statusReceiverCallback) throws IOException, InterruptedException {
             Consumer consumer = new DefaultConsumer(channel) {
                 @Override
                 public void handleDelivery(String consumerTag, Envelope envelope,
                                            AMQP.BasicProperties properties, byte[] body) throws IOException {
+                    String statusLine = null;
+                    Status status = null;
                     if (body.length > 0) {
-                        String statusLine = new String(body, StandardCharsets.UTF_8);
-                        Status status = Status.fromString(statusLine);
+                        statusLine = new String(body, StandardCharsets.UTF_8);
+                        status = Status.fromString(statusLine);
                         try {
                             status.insertToDB(database.getConnection());
                         } catch (SQLException e) {
@@ -58,12 +63,29 @@ public class StatusClient extends Client  {
                         }
 
                     }
-                    deliverCallback.handle(consumerTag, new Delivery(envelope, properties, body));
+                    statusReceiverCallback.handle(consumerTag, status);
                 }
             };
 //            while (true) {
                 Thread.sleep(1000);
                 channel.basicConsume(conditionFactory.getQueueName(), true, consumer);
 //            }
+    }
+
+    public Thread receiveAndWriteToDbAsync(StatusReceiverCallback statusReceiverCallback) throws InterruptedException {
+        this.receiveThread = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    receiveThread(statusReceiverCallback);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        });
+        this.receiveThread.start();
+        return this.receiveThread;
     }
 }

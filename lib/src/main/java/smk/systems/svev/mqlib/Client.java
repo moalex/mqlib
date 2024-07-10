@@ -3,7 +3,6 @@ package smk.systems.svev.mqlib;
 import com.rabbitmq.client.*;
 
 import java.nio.charset.StandardCharsets;
-import java.util.UUID;
 import java.util.logging.Logger;
 import java.io.IOException;
 import java.util.concurrent.TimeoutException;
@@ -13,6 +12,7 @@ import smk.systems.svev.mqlib.common.Condition;
 import smk.systems.svev.mqlib.common.ConditionFactory;
 import smk.systems.svev.mqlib.common.RabbitConnection;
 import smk.systems.svev.mqlib.models.ModuleName;
+import smk.systems.svev.mqlib.models.MessageReceiverCallback;
 import smk.systems.svev.mqlib.models.Status;
 import smk.systems.svev.mqlib.models.Message;
 
@@ -117,15 +117,15 @@ public class Client {
         customStatus.send();
     }
 
-    public void receive(DeliverCallback deliverCallback) throws IOException {
-        Consumer consumer = consumerFactory.newConsumer(getModuleName(), deliverCallback);
+    public void receive(MessageReceiverCallback messageReceiverCallback) throws IOException {
+        Consumer consumer = consumerFactory.newConsumer(getModuleName(), messageReceiverCallback);
 
         channel.basicConsume(conditionFactory.getQueueName(), true, consumer);
     }
 
 
-    protected void receiveWhile(DeliverCallback deliverCallback) throws IOException, InterruptedException {
-            Consumer consumer = consumerFactory.newConsumer(getModuleName(), deliverCallback);
+    protected void receiveWhile(MessageReceiverCallback messageReceiverCallback) throws IOException, InterruptedException {
+            Consumer consumer = consumerFactory.newConsumer(getModuleName(), messageReceiverCallback);
 
             while (true) {
                 Thread.sleep(1000);
@@ -133,8 +133,8 @@ public class Client {
             }
     }
 
-    protected void receiveThread(DeliverCallback deliverCallback) throws IOException, InterruptedException {
-            Consumer consumer = consumerFactory.newConsumer(getModuleName(), deliverCallback);
+    protected void receiveThread(MessageReceiverCallback messageReceiverCallback) throws IOException, InterruptedException {
+            Consumer consumer = consumerFactory.newConsumer(getModuleName(), messageReceiverCallback);
 
             Thread.sleep(1000);
             channel.basicConsume(conditionFactory.getQueueName(), true, consumer);
@@ -143,7 +143,7 @@ public class Client {
 
     /**
      * Async consuming messages
-     * @param deliverCallback Example:
+     * @param messageReceiverCallback Example:
      *  (consumerTag, delivery) -> {
             Message messageXml = Message.fromString(new String(delivery.getBody(), "UTF-8"));
 
@@ -153,12 +153,12 @@ public class Client {
      * @return Thread with consuming process
      * @throws InterruptedException
      */
-    public Thread receiveAsync(DeliverCallback deliverCallback) throws InterruptedException {
+    public Thread receiveAsync(MessageReceiverCallback messageReceiverCallback) throws InterruptedException {
         this.receiveThread = new Thread(new Runnable() {
             @Override
             public void run() {
                 try {
-                    receiveThread(deliverCallback);
+                    receiveThread(messageReceiverCallback);
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 } catch (InterruptedException e) {

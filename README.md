@@ -56,17 +56,16 @@ import smk.systems.svev.mqlib.models.MessageFile;
 
     public static void main(String[] args) throws IOException, InterruptedException {
         ModuleClient webClient = new ModuleClient(
-                new ModuleName("web"), "test-prefix-07",
-                "amqp://guest:guest@fisndv.smk-systems.ru:5672"
+            new ModuleName("web"), "test-prefix-07",
+            "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 
-        webClient.receiveAsync((consumerTag, delivery) -> {
-            Message messageWeb = Message.fromString(new String(delivery.getBody(), "UTF-8"));
-
-            System.out.println(webClient.getModuleName() +" <-- " + messageWeb.getFrom().getFirst());
+        webClient.receiveAsync((consumerTag, incomingMessage) -> {
+            System.out.println(webClient.getModuleName() +
+                " <-- " + incomingMessage.getFrom().getFirst()
+            );
         });
-        
-        
+
         Message newMessage = new Message(webClient.getModuleName());
         newMessage.setId(UUID.randomUUID());
         newMessage.setTo(new ModuleName(Arrays.asList(
@@ -74,7 +73,6 @@ import smk.systems.svev.mqlib.models.MessageFile;
         )));
 
         newMessage.setBody("`fileid1` and `fileid2` example body");
-        
         newMessage.setFiles(Arrays.asList(
             new MessageFile("fileid1", "filename1.txt", "text/plain"),
 
@@ -111,7 +109,7 @@ import smk.systems.svev.mqlib.common.ColorDump;
         statusClient.receiveAsync((consumerTag, delivery) -> {
             Status statusLine = Status.fromString(new String(delivery.getBody(), "UTF-8"));
 
-            ColorDump.println("statusClient: " + statusLine.toString(), ColorDump.ANSI_YELLOW);
+            ColorDump.println(statusLine.toString(), ColorDump.ANSI_YELLOW);
         });
     }
 ```
@@ -128,15 +126,16 @@ import smk.systems.svev.mqlib.models.Message;
 
     public static void main(String[] args) throws IOException, InterruptedException {
         ModuleClient xmlClient = new ModuleClient(
-                new ModuleName("xml"), "test-prefix-07",
-                "amqp://guest:guest@fisndv.smk-systems.ru:5672"
+            new ModuleName("xml"), "test-prefix-07",
+            "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 
-        xmlClient.receiveAsync((consumerTag, delivery) -> {
-            Message messageXml = Message.fromString(new String(delivery.getBody(), "UTF-8"));
+        xmlClient.receiveAsync((consumerTag, incomingMessage) -> {
+            System.out.println(xmlClient.getModuleName() +
+                " <-- " + incomingMessage.getFrom().getFirst()
+            );
 
-            System.out.println(xmlClient.getModuleName() + " <-- " + messageXml.getFrom().getFirst());
-            xmlClient.send(messageXml);
+            xmlClient.send(incomingMessage);
         });
     }
 ```
@@ -153,19 +152,23 @@ import smk.systems.svev.mqlib.models.MessageFile;
 
     public static void main(String[] args) throws IOException, InterruptedException {
         ModuleClient brokerClient = new ModuleClient(
-                new ModuleName("broker"), "test-prefix-07",
-                "amqp://guest:guest@fisndv.smk-systems.ru:5672"
+            new ModuleName("broker"), "test-prefix-07",
+            "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 
-        brokerClient.receiveAsync((consumerTag, delivery) -> {
-            Message messageBroker = Message.fromString(new String(delivery.getBody(), "UTF-8"));
-            System.out.println(brokerClient.getModuleName() + " <-- " + messageBroker.getFrom().getFirst() + " createdBy: " + messageBroker.getAuthor());
-            List<MessageFile> brokerFiles = messageBroker.getFiles();
+        brokerClient.receiveAsync((consumerTag, incomingMessage) -> {
+            System.out.println(brokerClient.getModuleName() +
+                " <-- " + incomingMessage.getFrom().getFirst() +
+                "\tcreatedBy: " + incomingMessage.getAuthor()
+            );
+
+            List<MessageFile> brokerFiles = incomingMessage.getFiles();
             System.out.println("messageFile: " + brokerFiles.get(0).getName());
             System.out.println("messageFile: " + brokerFiles.get(1).getStorageFilename());
-            brokerClient.sendCustomStatusError(messageBroker, "BROKER_TEST", "Broker test status message");
 
-            brokerClient.send(messageBroker);
+            brokerClient.sendCustomStatusError(incomingMessage, "BROKER_TEST", "Broker test status message");
+
+            brokerClient.send(incomingMessage);
         });
         
         // brokerClient.closeConnection();

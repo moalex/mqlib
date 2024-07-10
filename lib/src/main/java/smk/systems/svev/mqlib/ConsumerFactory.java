@@ -3,6 +3,7 @@ package smk.systems.svev.mqlib;
 import com.rabbitmq.client.*;
 import smk.systems.svev.mqlib.common.Condition;
 import smk.systems.svev.mqlib.models.Message;
+import smk.systems.svev.mqlib.models.MessageReceiverCallback;
 import smk.systems.svev.mqlib.models.Status;
 import smk.systems.svev.mqlib.models.ModuleName;
 import java.io.IOException;
@@ -17,7 +18,7 @@ public class ConsumerFactory {
         this.statusCondition = statusCondition;
     }
 
-    public Consumer newConsumer(String moduleName, DeliverCallback deliverCallback) {
+    public Consumer newConsumer(String moduleName, MessageReceiverCallback  messageReceiverCallback) {
         Consumer consumer = new DefaultConsumer(channel) {
             @Override
             public void handleDelivery(String consumerTag, Envelope envelope,
@@ -36,8 +37,7 @@ public class ConsumerFactory {
 
                     message.setTo(toModuleName);
                 }
-
-                deliverCallback.handle(consumerTag, new Delivery(envelope, properties, message.toString().getBytes(StandardCharsets.UTF_8)));
+                messageReceiverCallback.handle(consumerTag, message);
             }
         };
 
