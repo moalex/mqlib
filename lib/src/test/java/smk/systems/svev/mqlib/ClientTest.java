@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.logging.Logger;
 
 import smk.systems.svev.mqlib.models.*;
+import smk.systems.svev.mqlib.common.ColorDump;
 
 class ClientTest {
     private Logger logger = Logger.getLogger(ClientTest.class.getName());
@@ -29,13 +30,12 @@ class ClientTest {
         statusClient.receiveAsync((consumerTag, delivery) -> {
             Status statusLine = Status.fromString(new String(delivery.getBody(), "UTF-8"));
 
-            System.out.println("statusClient: " + statusLine.toString());
+            ColorDump.println("statusClient: " + statusLine.toString(), ColorDump.ANSI_YELLOW);
         });
 
 
-
-
-        ModuleClient webClient = new ModuleClient(new ModuleName("web-"), "moalex",
+        ModuleClient webClient = new ModuleClient(
+                new ModuleName("web"), "moalex",
             "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 
@@ -46,19 +46,12 @@ class ClientTest {
         webClient.sendCustomStatusError(newMessage, "CREATED", "Message with body: " + newMessage.getBody());
 
         newMessage.setTo(new ModuleName(Arrays.asList(
-                "xml", "broker", webClient.getModuleName()
+                "xml", "broker", "web"
         )));
 
-        newMessage.setFiles(Arrays.asList(new MessageFile(
-                "fileid1",
-                "filename1.txt",
-                "text/plain",
-                "data1".getBytes(StandardCharsets.UTF_8)
-            ), new MessageFile(
-                "file2",
-                "filename2.txt",
-                "text/plain",
-                "data2".getBytes(StandardCharsets.UTF_8)
+        newMessage.setFiles(Arrays.asList(
+            new MessageFile("fileid1", "filename1.txt", "text/plain", "data1".getBytes(StandardCharsets.UTF_8)),
+            new MessageFile("file2", "filename2.txt", "text/plain", "data2".getBytes(StandardCharsets.UTF_8)
         )));
 
         webClient.send(newMessage);
@@ -67,7 +60,6 @@ class ClientTest {
             Message messageWeb = Message.fromString(new String(delivery.getBody(), "UTF-8"));
 
             System.out.println(webClient.getModuleName() +" <-- " + messageWeb.getFrom().getFirst());
-//            System.out.println("messageWeb: " + messageWeb.toString());
         });
 
 
@@ -79,22 +71,20 @@ class ClientTest {
         xmlClient.receiveAsync((consumerTag, delivery) -> {
             Message messageXml = Message.fromString(new String(delivery.getBody(), "UTF-8"));
 
-            System.out.println(xmlClient.getModuleName() +" <-- " + messageXml.getFrom().getFirst());
+            System.out.println(xmlClient.getModuleName() + " <-- " + messageXml.getFrom().getFirst());
             xmlClient.send(messageXml);
         });
 
 
 
-        ModuleClient brokerClient = new ModuleClient(new ModuleName("broker"), "moalex",
+        ModuleClient brokerClient = new ModuleClient(
+                new ModuleName("broker"), "moalex",
                 "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 
         brokerClient.receiveAsync((consumerTag, delivery) -> {
             Message messageBroker = Message.fromString(new String(delivery.getBody(), "UTF-8"));
-            System.out.println(brokerClient.getModuleName()
-                    + " <-- " + messageBroker.getFrom().getFirst()
-                    + " createdBy: " + messageBroker.getFrom().getLast()
-            );
+            System.out.println(brokerClient.getModuleName() + " <-- " + messageBroker.getFrom().getFirst() + " createdBy: " + messageBroker.getFrom().getLast());
 
             List<MessageFile> brokerFiles = messageBroker.getFiles();
 
@@ -102,8 +92,6 @@ class ClientTest {
 
             brokerClient.send(messageBroker);
         });
-
-
 
 
         System.out.println("Thread.sleep(300000)");
