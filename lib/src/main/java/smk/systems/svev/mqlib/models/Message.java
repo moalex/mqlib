@@ -17,9 +17,9 @@ public class Message {
         this.id = UUID.randomUUID();
     }
 
-    public Message(String moduleName){
+    public Message(String moduleName2){
         this.id = UUID.randomUUID();
-        this.setFrom(new ModuleName(moduleName));
+        this.setFrom(new ModuleName(moduleName2));
     }
 
     public Message(ModuleName moduleName){
@@ -32,8 +32,12 @@ public class Message {
     @SneakyThrows
     public static Message fromString(String input){
         ObjectMapper objectMapper = new ObjectMapper();
-        Message message = objectMapper.readValue(input, Message.class);
-        return message;
+//        try {
+            Message message = objectMapper.readValue(input, Message.class);
+            return message;
+/*        } catch (Throwable()){
+
+        }*/
     }
 
     @SneakyThrows

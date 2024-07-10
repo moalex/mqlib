@@ -21,18 +21,6 @@ import smk.systems.svev.mqlib.models.*;
 class ClientTest {
     private Logger logger = Logger.getLogger(ClientTest.class.getName());
     protected void start() throws IOException, TimeoutException, InterruptedException, SQLException {
-        ModuleClient xmlClient = new ModuleClient(
-                new ModuleName("xml"), "moalex",
-                "amqp://guest:guest@fisndv.smk-systems.ru:5672"
-        );
-
-        xmlClient.receiveAsync((consumerTag, delivery) -> {
-            Message messageXml = Message.fromString(new String(delivery.getBody(), "UTF-8"));
-
-            System.out.println(xmlClient.getModuleName() +" <-- " + messageXml.getFrom().getFirst());
-            xmlClient.send(messageXml);
-        });
-
         StatusClient statusClient = new StatusClient(
             "moalex", "amqp://guest:guest@fisndv.smk-systems.ru:5672",
             "jdbc:postgresql://localhost:5432/mqsql?user=mqsql&password=mqsql"
@@ -45,23 +33,6 @@ class ClientTest {
         });
 
 
-        ModuleClient brokerClient = new ModuleClient(new ModuleName("broker"), "moalex",
-                "amqp://guest:guest@fisndv.smk-systems.ru:5672"
-        );
-
-        brokerClient.receiveAsync((consumerTag, delivery) -> {
-            Message messageBroker = Message.fromString(new String(delivery.getBody(), "UTF-8"));
-            System.out.println(brokerClient.getModuleName()
-                    + " <-- " + messageBroker.getFrom().getFirst()
-                    + " createdBy: " + messageBroker.getFrom().getLast()
-            );
-
-            List<MessageFile> brokerFiles = messageBroker.getFiles();
-
-            brokerClient.sendCustomStatusError(messageBroker, "BROKER_TEST", "Broker test status message");
-
-            brokerClient.send(messageBroker);
-        });
 
 
         ModuleClient webClient = new ModuleClient(new ModuleName("web"), "moalex",
@@ -98,6 +69,41 @@ class ClientTest {
             System.out.println(webClient.getModuleName() +" <-- " + messageWeb.getFrom().getFirst());
 //            System.out.println("messageWeb: " + messageWeb.toString());
         });
+
+
+        ModuleClient xmlClient = new ModuleClient(
+                new ModuleName("xml"), "moalex",
+                "amqp://guest:guest@fisndv.smk-systems.ru:5672"
+        );
+
+        xmlClient.receiveAsync((consumerTag, delivery) -> {
+            Message messageXml = Message.fromString(new String(delivery.getBody(), "UTF-8"));
+
+            System.out.println(xmlClient.getModuleName() +" <-- " + messageXml.getFrom().getFirst());
+            xmlClient.send(messageXml);
+        });
+
+
+
+        ModuleClient brokerClient = new ModuleClient(new ModuleName("broker"), "moalex",
+                "amqp://guest:guest@fisndv.smk-systems.ru:5672"
+        );
+
+        brokerClient.receiveAsync((consumerTag, delivery) -> {
+            Message messageBroker = Message.fromString(new String(delivery.getBody(), "UTF-8"));
+            System.out.println(brokerClient.getModuleName()
+                    + " <-- " + messageBroker.getFrom().getFirst()
+                    + " createdBy: " + messageBroker.getFrom().getLast()
+            );
+
+            List<MessageFile> brokerFiles = messageBroker.getFiles();
+
+            brokerClient.sendCustomStatusError(messageBroker, "BROKER_TEST", "Broker test status message");
+
+            brokerClient.send(messageBroker);
+        });
+
+
 
 
         System.out.println("Thread.sleep(300000)");

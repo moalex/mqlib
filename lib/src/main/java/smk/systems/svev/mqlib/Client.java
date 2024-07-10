@@ -130,13 +130,20 @@ public class Client {
             }
     }
 
+    protected void receiveThread(DeliverCallback deliverCallback) throws IOException, InterruptedException {
+            Consumer consumer = consumerFactory.newConsumer(getModuleName(), deliverCallback);
+
+            Thread.sleep(1000);
+            channel.basicConsume(conditionFactory.getQueueName(), true, consumer);
+    }
+
 
     public Thread receiveAsync(DeliverCallback deliverCallback) throws InterruptedException {
         this.receiveThread = new Thread(new Runnable() {
             @Override
             public void run() {
                 try {
-                    receiveWhile(deliverCallback);
+                    receiveThread(deliverCallback);
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 } catch (InterruptedException e) {

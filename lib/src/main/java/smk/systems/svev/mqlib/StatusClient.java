@@ -42,7 +42,7 @@ public class StatusClient extends Client  {
     }
 
     @Override
-    protected void receiveWhile(DeliverCallback deliverCallback) throws IOException, InterruptedException {
+    protected void receiveThread(DeliverCallback deliverCallback) throws IOException, InterruptedException {
             Consumer consumer = new DefaultConsumer(channel) {
                 @Override
                 public void handleDelivery(String consumerTag, Envelope envelope,
@@ -60,9 +60,9 @@ public class StatusClient extends Client  {
                     deliverCallback.handle(consumerTag, new Delivery(envelope, properties, body));
                 }
             };
-            while (true) {
+//            while (true) {
                 Thread.sleep(1000);
                 channel.basicConsume(conditionFactory.getQueueName(), true, consumer);
-            }
+//            }
     }
 }
