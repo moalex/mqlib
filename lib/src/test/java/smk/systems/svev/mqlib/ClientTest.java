@@ -47,18 +47,21 @@ class ClientTest {
 
         Message newMessage = new Message(webClient.getModuleName());
         newMessage.setId(UUID.randomUUID());
-        newMessage.setBody("message1 body");
-
-        webClient.sendCustomStatusError(newMessage, "CREATED", "Message with body: " + newMessage.getBody());
-
         newMessage.setTo(new ModuleName(Arrays.asList(
                 "xml", "broker", "web"
         )));
 
+        newMessage.setBody("`fileid1` and `fileid2` example body");
         newMessage.setFiles(Arrays.asList(
-            new MessageFile("fileid1", "filename1.txt", "text/plain", "data1".getBytes(StandardCharsets.UTF_8)),
-            new MessageFile("file2", "filename2.txt", "text/plain", "data2".getBytes(StandardCharsets.UTF_8)
-        )));
+            new MessageFile("fileid1", "filename1.txt", "text/plain"),
+
+            new MessageFile("fileid2", "filename2.txt", "text/plain",
+                                "ftp", "ftp://user:password@localhost",
+                                "/upload",
+                                "filename2.txt")
+        ));
+
+        webClient.sendCustomStatusError(newMessage, "CREATED", "Message with body: " + newMessage.getBody());
 
         webClient.send(newMessage);
 //        webClient.closeConnection();
@@ -87,7 +90,8 @@ class ClientTest {
             System.out.println(brokerClient.getModuleName() + " <-- " + messageBroker.getFrom().getFirst() + " createdBy: " + messageBroker.getFrom().getLast());
 
             List<MessageFile> brokerFiles = messageBroker.getFiles();
-
+            System.out.println("messageFile: " + brokerFiles.get(0).getName());
+            System.out.println("messageFile: " + brokerFiles.get(1).getStorageFilename());
             brokerClient.sendCustomStatusError(messageBroker, "BROKER_TEST", "Broker test status message");
 
             brokerClient.send(messageBroker);
