@@ -109,7 +109,7 @@ public class Client {
      * @throws IOException
      */
     public void sendCustomStatusError(Message message, String statusName, String statusMessage) throws IOException {
-        Status customStatus = new Status(channel, statusCondition, getModuleName(), message.getId(), message.getFrom().getLast());
+        Status customStatus = new Status(channel, statusCondition, getModuleName(), message.getId(), message.getAuthor());
         customStatus.setStatus(statusName);
         if (!statusMessage.isEmpty()){
             customStatus.setStatusMessage(statusMessage);

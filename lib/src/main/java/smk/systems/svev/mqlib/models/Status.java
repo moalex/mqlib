@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rabbitmq.client.Channel;
 import lombok.*;
 import java.sql.Timestamp;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import java.io.IOException;
 import java.io.StringReader;
@@ -18,6 +19,7 @@ import smk.systems.svev.mqlib.common.Condition;
 @Getter
 @Setter
 @NoArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class Status {
     @JsonIgnore
     private Integer id;
@@ -40,6 +42,7 @@ public class Status {
      *                        conditionFactory.newCondition("status");
      * @param moduleName name of module, where the story takes place
      * @param messageId message id from Message messageId
+     * @see smk.systems.svev.mqlib.Client
      */
     public Status(Channel channel, Condition statusCondition, String moduleName, UUID messageId, String moduleNameAuthor) {
         this.channel = channel;

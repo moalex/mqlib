@@ -41,6 +41,7 @@ public class StatusClient extends Client  {
         channel.basicConsume(conditionFactory.getQueueName(), true, consumer);
     }
 
+
     @Override
     protected void receiveThread(DeliverCallback deliverCallback) throws IOException, InterruptedException {
             Consumer consumer = new DefaultConsumer(channel) {

@@ -4,8 +4,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.Setter;
-
-import javax.swing.plaf.ListUI;
 import java.util.*;
 
 
@@ -28,17 +26,23 @@ public class ModuleName {
 
     /**
      * Create container by ArrayList<String> list
+     * @param moduleNameList
      */
     public ModuleName(ArrayList<String> moduleNameList){
         this.set(moduleNameList);
     }
 
+    /**
+     * Create container by List<String>
+     * @param moduleNameList
+     */
     public ModuleName(List<String> moduleNameList){
         this.set(moduleNameList);
     }
 
     /**
      * Create with single element list
+     * @param name module name
      */
     public ModuleName(String name){
         this.set(name);
@@ -47,11 +51,11 @@ public class ModuleName {
     /**
      * Set emty list
      */
-    public void set() {
+    protected void set() {
         this.shifted = new ArrayList<>();
     }
 
-    public void set(List<String> list){
+    protected void set(List<String> list){
         set();
         this.shifted.addAll(list);
     }
@@ -59,20 +63,20 @@ public class ModuleName {
     /**
      * Set ArrayList<String> list
      */
-    public void set(ArrayList<String> moduleNameList){
+    protected void set(ArrayList<String> moduleNameList){
         this.shifted = moduleNameList;
     }
 
     /**
      * Set by String[] list
      */
-    public void set(String[] moduleNames){
+    protected void set(String[] moduleNames){
         this.set((ArrayList<String>) Arrays.stream(moduleNames).toList());
     }
     /**
      * Set single element list
      */
-    public void set(String name){
+    protected void set(String name){
         this.set();
         shifted.add(name);
     }

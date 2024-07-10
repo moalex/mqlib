@@ -159,8 +159,7 @@ import smk.systems.svev.mqlib.models.MessageFile;
 
         brokerClient.receiveAsync((consumerTag, delivery) -> {
             Message messageBroker = Message.fromString(new String(delivery.getBody(), "UTF-8"));
-            System.out.println(brokerClient.getModuleName() + " <-- " + messageBroker.getFrom().getFirst() + " createdBy: " + messageBroker.getFrom().getLast());
-
+            System.out.println(brokerClient.getModuleName() + " <-- " + messageBroker.getFrom().getFirst() + " createdBy: " + messageBroker.getAuthor());
             List<MessageFile> brokerFiles = messageBroker.getFiles();
             System.out.println("messageFile: " + brokerFiles.get(0).getName());
             System.out.println("messageFile: " + brokerFiles.get(1).getStorageFilename());

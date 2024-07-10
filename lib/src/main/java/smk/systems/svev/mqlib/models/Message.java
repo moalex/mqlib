@@ -1,34 +1,65 @@
 package smk.systems.svev.mqlib.models;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.*;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * @see Message
+ * @see smk.systems.svev.mqlib.Client#send(Message)
+ */
 @Getter
 @Setter
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class Message {
     private UUID id;
     private ModuleName from;
     private ModuleName to;
     private String body;
     private List<MessageFile> files;
-
-    public Message(){
+    /**
+     * Create message with new id
+     */
+    protected Message(){
         this.id = UUID.randomUUID();
     }
 
-    public Message(String moduleName2){
+    /**
+     * Create message with String moduleName new id
+     * @param moduleName
+     */
+    public Message(String moduleName){
         this.id = UUID.randomUUID();
-        this.setFrom(new ModuleName(moduleName2));
+        this.setFrom(new ModuleName(moduleName));
     }
 
+    /**
+     * Create message with moduleName new id
+     * @param moduleName
+     * @see ModuleName
+     */
     public Message(ModuleName moduleName){
         this.id = UUID.randomUUID();
         this.setFrom(moduleName);
     }
 
+    /** Module name where construct Message
+     * @return module name
+     * @see Message#getFrom()
+     * @see ModuleName#getLast()
+     */
+    public String getAuthor(){
+        return getFrom().getLast();
+    }
 
 
+    /**
+     * Message from json string
+     * @param input json string
+     * @return
+     * @see Message
+     */
     @SneakyThrows
     public static Message fromString(String input){
         ObjectMapper objectMapper = new ObjectMapper();
@@ -40,6 +71,18 @@ public class Message {
         }*/
     }
 
+    /**
+     * @param files
+     * @see MessageFile
+     */
+    public void setFiles(List<MessageFile> files){
+        this.files = files;
+    }
+
+    /**
+     * Serialize to json
+     * @return
+     */
     @SneakyThrows
     @Override
     public String toString() {
