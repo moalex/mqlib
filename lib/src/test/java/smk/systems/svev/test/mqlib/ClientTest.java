@@ -88,7 +88,7 @@ class ClientTest {
                 " <-- " + incomingMessage.getFrom().getFirst() +
                 "\tcreatedBy: " + incomingMessage.getAuthor()
             );
-
+            incomingMessage.getFrom().shift();
             List<MessageFile> brokerFiles = incomingMessage.getFiles();
             System.out.println("messageFile: " + brokerFiles.get(0).getName());
             System.out.println("messageFile: " + brokerFiles.get(1).getStorageFilename());

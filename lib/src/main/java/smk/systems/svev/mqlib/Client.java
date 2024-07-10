@@ -11,10 +11,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import smk.systems.svev.mqlib.common.Condition;
 import smk.systems.svev.mqlib.common.ConditionFactory;
 import smk.systems.svev.mqlib.common.RabbitConnection;
-import smk.systems.svev.mqlib.models.ModuleName;
-import smk.systems.svev.mqlib.models.MessageReceiverCallback;
-import smk.systems.svev.mqlib.models.Status;
-import smk.systems.svev.mqlib.models.Message;
+import smk.systems.svev.mqlib.models.*;
 
 public class Client {
     protected Logger logger = Logger.getLogger(Client.class.getName());
@@ -27,10 +24,9 @@ public class Client {
     protected Condition statusCondition;
 
     protected AMQP.BasicProperties basicProperties;
-    protected ConsumerFactory consumerFactory;
+    protected ClientConsumerFactory clientConsumerFactory;
     protected ObjectMapper objectMapper;
     protected Channel channel = null;
-    protected DeliverCallback deliverCallbackForSubscribe;
     protected Thread receiveThread;
 
     /**
@@ -58,7 +54,7 @@ public class Client {
         this.basicProperties = basicPropertiesBuilder.build();
 
         this.statusCondition = this.conditionFactory.newCondition("status");
-        this.consumerFactory = new ConsumerFactory(this.channel, this.statusCondition);
+        this.clientConsumerFactory = new ClientConsumerFactory(this.channel, this.statusCondition);
     }
 
     /**
@@ -70,7 +66,6 @@ public class Client {
         ModuleName fromModuleName = message.getFrom();
         fromModuleName.prepend(getModuleName());
         message.setFrom(fromModuleName);
-//        String messageData = message.toString();
         Condition publishCondition = conditionFactory.newCondition(message.getTo().getFirst());
         Status status = new Status(channel, statusCondition, getModuleName(), message.getId(), message.getFrom().getLast());
         try {
@@ -118,14 +113,14 @@ public class Client {
     }
 
     public void receive(MessageReceiverCallback messageReceiverCallback) throws IOException {
-        Consumer consumer = consumerFactory.newConsumer(getModuleName(), messageReceiverCallback);
+        Consumer consumer = clientConsumerFactory.newConsumer(getModuleName(), messageReceiverCallback);
 
         channel.basicConsume(conditionFactory.getQueueName(), true, consumer);
     }
 
 
     protected void receiveWhile(MessageReceiverCallback messageReceiverCallback) throws IOException, InterruptedException {
-            Consumer consumer = consumerFactory.newConsumer(getModuleName(), messageReceiverCallback);
+            Consumer consumer = clientConsumerFactory.newConsumer(getModuleName(), messageReceiverCallback);
 
             while (true) {
                 Thread.sleep(1000);
@@ -134,7 +129,7 @@ public class Client {
     }
 
     protected void receiveThread(MessageReceiverCallback messageReceiverCallback) throws IOException, InterruptedException {
-            Consumer consumer = consumerFactory.newConsumer(getModuleName(), messageReceiverCallback);
+            Consumer consumer = clientConsumerFactory.newConsumer(getModuleName(), messageReceiverCallback);
 
             Thread.sleep(1000);
             channel.basicConsume(conditionFactory.getQueueName(), true, consumer);
@@ -154,16 +149,11 @@ public class Client {
      * @throws InterruptedException
      */
     public Thread receiveAsync(MessageReceiverCallback messageReceiverCallback) throws InterruptedException {
-        this.receiveThread = new Thread(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    receiveThread(messageReceiverCallback);
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                } catch (InterruptedException e) {
-                    throw new RuntimeException(e);
-                }
+        this.receiveThread = new Thread(() -> {
+            try {
+                receiveThread(messageReceiverCallback);
+            } catch (IOException | InterruptedException e) {
+                throw new RuntimeException(e);
             }
         });
         this.receiveThread.start();
