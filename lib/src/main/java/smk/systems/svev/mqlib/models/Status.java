@@ -1,5 +1,6 @@
 package smk.systems.svev.mqlib.models;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rabbitmq.client.Channel;
@@ -28,6 +29,7 @@ public class Status {
     private String moduleNameAuthor;
     private Integer modulePosition;
     private String status;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private String statusMessage;
     private Long timestamp = null;
     @JsonIgnore
@@ -59,7 +61,7 @@ public class Status {
      */
     public void setStatus(String status) {
         this.timestamp = Instant.now().getEpochSecond();
-        this.status = status;
+        this.status = status.toUpperCase();
     }
 
     /**

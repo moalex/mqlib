@@ -7,10 +7,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeoutException;
-
 import java.io.IOException;
 import static org.junit.jupiter.api.Assertions.*;
-
 import smk.systems.svev.mqlib.ModuleClient;
 import smk.systems.svev.mqlib.StatusClient;
 import smk.systems.svev.mqlib.models.*;

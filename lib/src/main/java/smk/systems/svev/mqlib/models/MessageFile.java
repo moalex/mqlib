@@ -1,4 +1,5 @@
 package smk.systems.svev.mqlib.models;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -20,9 +21,13 @@ public class MessageFile {
     String id;
     String name;
     String mimeType;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     String storageType;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     String storageUrl;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     String storagePath;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     String storageFilename;
 
     /**

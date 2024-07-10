@@ -130,6 +130,7 @@ import smk.systems.svev.mqlib.models.Message;
             new ModuleName("xml"), "test-prefix-07",
             "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
+        
 
         xmlClient.receiveAsync((consumerTag, incomingMessage) -> {
             System.out.println(xmlClient.getModuleName() +

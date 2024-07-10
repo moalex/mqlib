@@ -1,5 +1,6 @@
 package smk.systems.svev.mqlib.models;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.*;
 import java.util.List;
@@ -17,6 +18,7 @@ public class Message {
     private ModuleName from;
     private ModuleName to;
     private String body;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private List<MessageFile> files;
     /**
      * Create message with new id
