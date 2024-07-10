@@ -96,9 +96,7 @@ class ClientTest {
             brokerClient.send(incomingMessage);
         });
 
-
-        System.out.println("Thread.sleep(300000)");
-        Thread.sleep(300000);
+        Thread.sleep(10000);
     }
     @Test
     void someLibraryMethodReturnsTrue() throws IOException, InterruptedException, TimeoutException, SQLException {
