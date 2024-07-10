@@ -47,11 +47,11 @@ public class RabbitConnection {
 		return this.channel;
 	}
 
-	protected Connection getConnection() {
+	public Connection getConnection() {
 		return this.connection;
 	}
 
-	protected Channel getChannel(){
+	public Channel getChannel(){
 		return this.channel;
 	}
 }

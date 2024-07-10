@@ -19,6 +19,8 @@ import smk.systems.svev.mqlib.models.Message;
 public class Client {
     protected Logger logger = Logger.getLogger(Client.class.getName());
     protected RabbitConnection rabbitConnection;
+
+    protected Connection connection;
     protected ModuleName moduleName;
     protected Integer modulePosition;
     protected ConditionFactory conditionFactory;
@@ -47,7 +49,7 @@ public class Client {
 
         this.rabbitConnection = new RabbitConnection();
         this.channel = this.rabbitConnection.connectChannel(url_);
-
+        this.connection = this.rabbitConnection.getConnection();
         this.conditionFactory = new ConditionFactory(getModuleName(), prefix_);
         this.conditionFactory.getCondition().declareAndBind(this.channel);
 
@@ -174,5 +176,17 @@ public class Client {
      */
     public String getModuleName(){
         return this.moduleName.getFirst();
+    }
+
+    public void closeConnection() throws IOException, InterruptedException {
+        if (receiveThread.isAlive()) {
+            Thread.sleep(1000);
+            receiveThread.interrupt();
+        }
+        getConnection().close();
+    }
+
+    public Connection getConnection(){
+        return this.connection;
     }
 }

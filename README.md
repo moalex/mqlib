@@ -81,6 +81,8 @@ import smk.systems.svev.mqlib.models.MessageFile;
         )));
         
         webClient.send(newMessage);
+        
+        // webClient.closeConnection();
     }
 ```
 
@@ -160,7 +162,8 @@ import smk.systems.svev.mqlib.models.MessageFile;
 
             brokerClient.send(messageBroker);
         });
-
+        
+        // brokerClient.closeConnection();
     }
 ```
 

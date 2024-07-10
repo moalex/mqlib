@@ -39,6 +39,12 @@ class ClientTest {
             "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 
+        webClient.receiveAsync((consumerTag, delivery) -> {
+            Message messageWeb = Message.fromString(new String(delivery.getBody(), "UTF-8"));
+
+            System.out.println(webClient.getModuleName() +" <-- " + messageWeb.getFrom().getFirst());
+        });
+
         Message newMessage = new Message(webClient.getModuleName());
         newMessage.setId(UUID.randomUUID());
         newMessage.setBody("message1 body");
@@ -55,13 +61,7 @@ class ClientTest {
         )));
 
         webClient.send(newMessage);
-
-        webClient.receiveAsync((consumerTag, delivery) -> {
-            Message messageWeb = Message.fromString(new String(delivery.getBody(), "UTF-8"));
-
-            System.out.println(webClient.getModuleName() +" <-- " + messageWeb.getFrom().getFirst());
-        });
-
+//        webClient.closeConnection();
 
         ModuleClient xmlClient = new ModuleClient(
                 new ModuleName("xml"), "moalex",
