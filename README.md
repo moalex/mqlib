@@ -106,10 +106,11 @@ import smk.systems.svev.mqlib.common.ColorDump;
                 "jdbc:postgresql://hp-trofimov-ubuntu.smk-systems.ru:5432/mqsql?user=mqsql&password=mqsql"
         );
 
-        statusClient.receiveAsync((consumerTag, delivery) -> {
-            Status statusLine = Status.fromString(new String(delivery.getBody(), "UTF-8"));
-
-            ColorDump.println(statusLine.toString(), ColorDump.ANSI_YELLOW);
+        statusClient.receiveAndWriteToDbAsync((consumerTag, incomingStatus) -> {
+            ColorDump.println(
+                incomingStatus.toString(),
+                ColorDump.ANSI_YELLOW
+            );
         });
     }
 ```
