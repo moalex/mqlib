@@ -101,7 +101,7 @@ import smk.systems.svev.mqlib.models.Status;
     public static void main(String[] args) throws SQLException, IOException, InterruptedException {
         StatusClient statusClient = new StatusClient(
             "test-prefix-07", "amqp://guest:guest@fisndv.smk-systems.ru:5672",
-            "jdbc:postgresql://DESKTOP-O3FQHEJ.smk-systems.ru:5432/mqsql?user=mqsql&password=mqsql"
+            "jdbc:postgresql://hp-trofimov-ubuntu.smk-systems.ru:5432/mqsql?user=mqsql&password=mqsql"
         );
 
         statusClient.receiveAsync((consumerTag, delivery) -> {
