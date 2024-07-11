@@ -1,4 +1,4 @@
-package smk.systems.svev.mqlib.common;
+package smk.systems.svev.mqlib.utils;
 
 public class ColorDump {
     public static final String ANSI_RESET = "\u001B[0m";

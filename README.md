@@ -1,33 +1,31 @@
-[mqlib][@]
-==========
+mqlib
+=====
 
 Library for RabbitMQ Connection
-
-```bash
-git clone "ssh://git@git.smk-systems.ru:2224/smk-systems/rosreestr/svev/mqlib.git"
-```
 
 Links
 =====
 
-### [RabbitMQ Management](http://fisndv.smk-systems.ru:15672/) `guest:guest`
+### [RabbitMQ Management](http://fisndv.smk-systems.ru:15672/)
 
-### [ClientTest.java](https://git.smk-systems.ru/smk-systems/rosreestr/svev/mqlib/-/blob/main/lib/src/test/java/smk/systems/svev/mqlib/ClientTest.java)
+### [mqlib-storage](https://git.smk-systems.ru/smk-systems/rosreestr/svev/mqlib-storage)
+
+MinIO realisation with S3 object storage service
 
 
 Build
 =====
 
-`mqlib`
-
 ```bash
 gradle jar
-mkdir -p $YOUR_PROJECT/mqlib/libs
-cp -f ./libs/build/libs/lib.jar $YOUR_PROJECT/mqlib/libs/
+mkdir -p "$YOUR_PROJECT/mqlib/libs"; cp -f "./libs/build/libs/lib.jar" "$YOUR_PROJECT/mqlib/libs/"
 ```
 
 
-`$YOUR_PROJECT/build.gradle`
+Usage
+=====
+
+### build.gradle
 
 ```groovy
 dependencies {
@@ -38,13 +36,8 @@ dependencies {
 ```
 
 
-Usage
-=====
-
-Connection
-----------
-
-__[MessageFile](https://git.smk-systems.ru/smk-systems/rosreestr/svev/mqlib/-/blob/main/lib/src/main/java/smk/systems/svev/mqlib/models/MessageFile.java)__
+Client Examples
+---------------
 
 ### WebClient
 
@@ -56,7 +49,7 @@ import smk.systems.svev.mqlib.models.MessageFile;
 
     public static void main(String[] args) throws IOException, InterruptedException {
         ModuleClient webClient = new ModuleClient(
-            new ModuleName("web"), "test-prefix-07",
+            new ModuleName("web"), "test07",
             "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 
@@ -97,11 +90,11 @@ import smk.systems.svev.mqlib.models.MessageFile;
 ```java
 import smk.systems.svev.mqlib.StatusClient;
 import smk.systems.svev.mqlib.models.Status;
-import smk.systems.svev.mqlib.common.ColorDump;
+import smk.systems.svev.mqlib.utils.ColorDump;
 
     public static void main(String[] args) throws SQLException, IOException, InterruptedException {
         StatusClient statusClient = new StatusClient(
-                "test-prefix-07",
+                "test07",
                 "amqp://guest:guest@fisndv.smk-systems.ru:5672",
                 "jdbc:postgresql://hp-trofimov-ubuntu.smk-systems.ru:5432/mqsql?user=mqsql&password=mqsql"
         );
@@ -127,7 +120,7 @@ import smk.systems.svev.mqlib.models.Message;
 
     public static void main(String[] args) throws IOException, InterruptedException {
         ModuleClient xmlClient = new ModuleClient(
-            new ModuleName("xml"), "test-prefix-07",
+            new ModuleName("xml"), "test07",
             "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
         
@@ -154,7 +147,7 @@ import smk.systems.svev.mqlib.models.MessageFile;
 
     public static void main(String[] args) throws IOException, InterruptedException {
         ModuleClient brokerClient = new ModuleClient(
-            new ModuleName("broker"), "test-prefix-07",
+            new ModuleName("broker"), "test07",
             "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 
@@ -176,6 +169,3 @@ import smk.systems.svev.mqlib.models.MessageFile;
         // brokerClient.closeConnection();
     }
 ```
-
-
-[@]: https://git.smk-systems.ru/smk-systems/rosreestr/svev/mqlib

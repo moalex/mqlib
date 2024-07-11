@@ -12,12 +12,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import smk.systems.svev.mqlib.ModuleClient;
 import smk.systems.svev.mqlib.StatusClient;
 import smk.systems.svev.mqlib.models.*;
-import smk.systems.svev.mqlib.common.ColorDump;
+import smk.systems.svev.mqlib.utils.ColorDump;
 
 class ClientTest {
     protected void start() throws IOException, TimeoutException, InterruptedException, SQLException {
         StatusClient statusClient = new StatusClient(
-            "moalex", "amqp://guest:guest@fisndv.smk-systems.ru:5672",
+            "test07", "amqp://guest:guest@fisndv.smk-systems.ru:5672",
             "jdbc:postgresql://hp-trofimov-ubuntu.smk-systems.ru:5432/mqsql?user=mqsql&password=mqsql"
         );
 
@@ -30,7 +30,7 @@ class ClientTest {
 
 
         ModuleClient webClient = new ModuleClient(
-            new ModuleName("web"), "moalex",
+            new ModuleName("web"), "test07",
             "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 
@@ -40,12 +40,14 @@ class ClientTest {
             );
         });
 
+
+
         Message newMessage = new Message(webClient.getModuleName());
+
         newMessage.setId(UUID.randomUUID());
         newMessage.setTo(new ModuleName(Arrays.asList(
-                "xml", "broker", "web"
+            "xml", "broker", "web"
         )));
-
         newMessage.setBody("`fileid1` and `fileid2` example body");
         newMessage.setFiles(Arrays.asList(
             new MessageFile("fileid1", "filename1.txt", "text/plain"),
@@ -56,13 +58,17 @@ class ClientTest {
                                 "filename2.txt")
         ));
 
+        ColorDump.println(newMessage.getTo().get().toString(), ColorDump.ANSI_BLUE);
+
         webClient.sendCustomStatusError(newMessage, "CREATED", "Message with body: " + newMessage.getBody());
 
         webClient.send(newMessage);
 //        webClient.closeConnection();
 
+
+
         ModuleClient xmlClient = new ModuleClient(
-            new ModuleName("xml"), "moalex",
+            new ModuleName("xml"), "test07",
             "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 
@@ -77,7 +83,7 @@ class ClientTest {
 
 
         ModuleClient brokerClient = new ModuleClient(
-            new ModuleName("broker"), "moalex",
+            new ModuleName("broker"), "test07",
             "amqp://guest:guest@fisndv.smk-systems.ru:5672"
         );
 

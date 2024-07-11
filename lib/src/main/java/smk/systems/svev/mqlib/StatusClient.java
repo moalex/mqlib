@@ -19,6 +19,7 @@ public class StatusClient extends Client  {
 //            database.cleanTable();
     }
 
+    @Deprecated
     public void receive(StatusReceiverCallback statusReceiverCallback) throws IOException {
         Consumer consumer = clientConsumerFactory.newConsumer(statusReceiverCallback, database);
         channel.basicConsume(conditionFactory.getQueueName(), true, consumer);
