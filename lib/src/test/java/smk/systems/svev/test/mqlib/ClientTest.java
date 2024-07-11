@@ -11,27 +11,21 @@ import java.io.IOException;
 import static org.junit.jupiter.api.Assertions.*;
 import smk.systems.svev.mqlib.ModuleClient;
 import smk.systems.svev.mqlib.StatusClient;
+import smk.systems.svev.mqlib.common.Condition;
 import smk.systems.svev.mqlib.models.*;
 import smk.systems.svev.mqlib.utils.ColorDump;
 
 class ClientTest {
-    protected void start() throws IOException, TimeoutException, InterruptedException, SQLException {
-        StatusClient statusClient = new StatusClient(
-            "test07", "amqp://guest:guest@fisndv.smk-systems.ru:5672",
-            "jdbc:postgresql://hp-trofimov-ubuntu.smk-systems.ru:5432/mqsql?user=mqsql&password=mqsql"
-        );
+    final static protected String AMQP_CONNECTION_URL = "amqp://guest:guest@fisndv.smk-systems.ru:5672";
+    final static protected String PREFIX = "test07";
 
-        statusClient.receiveAndWriteToDbAsync((consumerTag, incomingStatus) -> {
-            ColorDump.println(
-                incomingStatus.toString(),
-                ColorDump.ANSI_YELLOW
-            );
-        });
+    protected static void testDeclareModuleName(){
 
+    }
 
+    protected static void testModulesClient() throws IOException, TimeoutException, InterruptedException, SQLException {
         ModuleClient webClient = new ModuleClient(
-            new ModuleName("web"), "test07",
-            "amqp://guest:guest@fisndv.smk-systems.ru:5672"
+            new ModuleName("web"), PREFIX, AMQP_CONNECTION_URL
         );
 
         webClient.receiveAsync((consumerTag, incomingMessage) -> {
@@ -41,13 +35,16 @@ class ClientTest {
         });
 
 
-
         Message newMessage = new Message(webClient.getModuleName());
 
         newMessage.setId(UUID.randomUUID());
+
         newMessage.setTo(new ModuleName(Arrays.asList(
             "xml", "broker", "web"
         )));
+
+        Condition.declare(webClient.getChannel(), newMessage.getTo(), PREFIX);
+
         newMessage.setBody("`fileid1` and `fileid2` example body");
         newMessage.setFiles(Arrays.asList(
             new MessageFile("fileid1", "filename1.txt", "text/plain"),
@@ -68,8 +65,7 @@ class ClientTest {
 
 
         ModuleClient xmlClient = new ModuleClient(
-            new ModuleName("xml"), "test07",
-            "amqp://guest:guest@fisndv.smk-systems.ru:5672"
+            new ModuleName("xml"), PREFIX, AMQP_CONNECTION_URL
         );
 
         xmlClient.receiveAsync((consumerTag, incomingMessage) -> {
@@ -83,8 +79,7 @@ class ClientTest {
 
 
         ModuleClient brokerClient = new ModuleClient(
-            new ModuleName("broker"), "test07",
-            "amqp://guest:guest@fisndv.smk-systems.ru:5672"
+            new ModuleName("broker"), PREFIX, AMQP_CONNECTION_URL
         );
 
         brokerClient.receiveAsync((consumerTag, incomingMessage) -> {
@@ -102,11 +97,26 @@ class ClientTest {
             brokerClient.send(incomingMessage);
         });
 
-        Thread.sleep(10000);
+    }
+
+    protected static void testStatusClient() throws SQLException, IOException, TimeoutException, InterruptedException {
+        StatusClient statusClient = new StatusClient(
+            PREFIX, AMQP_CONNECTION_URL, "jdbc:postgresql://hp-trofimov-ubuntu.smk-systems.ru:5432/mqsql?user=mqsql&password=mqsql"
+        );
+
+        statusClient.receiveAndWriteToDbAsync((consumerTag, incomingStatus) -> {
+            ColorDump.println(
+                incomingStatus.toString(),
+                ColorDump.ANSI_YELLOW
+            );
+        });
     }
     @Test
     void someLibraryMethodReturnsTrue() throws IOException, InterruptedException, TimeoutException, SQLException {
-        start();
+        testModulesClient();
+        testStatusClient();
+        Thread.sleep(20000);
+
         assertTrue(true, "someLibraryMethod should return 'true'");
 
     }

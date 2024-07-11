@@ -33,7 +33,8 @@ public class ConditionFactory {
                 this.moduleName,
                 this.exchangeName,
                 this.routeName,
-                this.queueName
+                this.queueName,
+                this.prefix
         );
     }
 
@@ -42,6 +43,10 @@ public class ConditionFactory {
      * @param moduleName
      * @return
      */
+    public static Condition newCondition(String moduleName, String newPrefix) {
+        ConditionFactory tempFactory = new ConditionFactory(moduleName, newPrefix);
+        return tempFactory.newCondition();
+    }
     public Condition newCondition(String moduleName) {
         ConditionFactory tempFactory = new ConditionFactory(moduleName, this.prefix);
         return tempFactory.newCondition();

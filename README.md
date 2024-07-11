@@ -39,6 +39,25 @@ dependencies {
 Client Examples
 ---------------
 
+### Batch Declaring
+
+Declare queues, exchange and bind routing keys
+
+```java
+import smk.systems.svev.mqlib.models.ModuleName;
+import smk.systems.svev.mqlib.common.Condition;
+
+    public static void main(String[] args) throws IOException, InterruptedException {
+        Condition.declare(
+                webClient.getChannel(),
+                new ModuleName(Arrays.asList( "xml", "broker", "web" )),
+                "test07"
+        );
+    }
+```
+
+* * *
+
 ### WebClient
 
 ```java

@@ -3,7 +3,6 @@ package smk.systems.svev.mqlib;
 import com.rabbitmq.client.*;
 
 import java.nio.charset.StandardCharsets;
-import java.util.logging.Logger;
 import java.io.IOException;
 import java.util.concurrent.TimeoutException;
 
@@ -13,10 +12,8 @@ import smk.systems.svev.mqlib.common.ConditionFactory;
 import smk.systems.svev.mqlib.common.RabbitConnection;
 import smk.systems.svev.mqlib.models.*;
 
-public class Client {
-    protected Logger logger = Logger.getLogger(Client.class.getName());
+public abstract class Client {
     protected RabbitConnection rabbitConnection;
-
     protected Connection connection;
     protected ModuleName moduleName;
     protected Integer modulePosition;
@@ -47,13 +44,13 @@ public class Client {
         this.channel = this.rabbitConnection.connectChannel(url_);
         this.connection = this.rabbitConnection.getConnection();
         this.conditionFactory = new ConditionFactory(getModuleName(), prefix_);
-        this.conditionFactory.getCondition().declareAndBind(this.channel);
+        this.conditionFactory.getCondition().declare(this.channel);
 
         AMQP.BasicProperties.Builder basicPropertiesBuilder = new AMQP.BasicProperties.Builder();
         basicPropertiesBuilder.contentType("application/json");
         this.basicProperties = basicPropertiesBuilder.build();
 
-        this.statusCondition = this.conditionFactory.newCondition("status");
+        this.statusCondition = conditionFactory.newCondition("status");
         this.clientConsumerFactory = new ClientConsumerFactory(this.channel, this.statusCondition);
     }
 
@@ -112,6 +109,7 @@ public class Client {
         customStatus.send();
     }
 
+    @Deprecated
     public void receive(MessageReceiverCallback messageReceiverCallback) throws IOException {
         Consumer consumer = clientConsumerFactory.newConsumer(getModuleName(), messageReceiverCallback);
 
@@ -119,6 +117,7 @@ public class Client {
     }
 
 
+    @Deprecated
     protected void receiveWhile(MessageReceiverCallback messageReceiverCallback) throws IOException, InterruptedException {
             Consumer consumer = clientConsumerFactory.newConsumer(getModuleName(), messageReceiverCallback);
 
@@ -178,5 +177,9 @@ public class Client {
 
     public Connection getConnection(){
         return this.connection;
+    }
+
+    public Channel getChannel(){
+        return channel;
     }
 }
