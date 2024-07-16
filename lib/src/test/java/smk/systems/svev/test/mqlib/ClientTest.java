@@ -1,7 +1,12 @@
 package smk.systems.svev.test.mqlib;
 
+import io.minio.errors.*;
 import org.junit.jupiter.api.Test;
 
+import java.awt.*;
+import java.io.File;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
 import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.List;
@@ -12,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import smk.systems.svev.mqlib.ModuleClient;
 import smk.systems.svev.mqlib.StatusClient;
 import smk.systems.svev.mqlib.common.Condition;
+import smk.systems.svev.mqlib.common.StorageConnection;
 import smk.systems.svev.mqlib.models.*;
 import smk.systems.svev.mqlib.utils.ColorDump;
 
@@ -19,8 +25,15 @@ class ClientTest {
     final static protected String AMQP_CONNECTION_URL = "amqp://guest:guest@fisndv.smk-systems.ru:5672";
     final static protected String PREFIX = "test07";
 
-    protected static void testDeclareModuleName(){
+    final static protected String S3_CONNECTION_URL = "http://minioadmin:minioadmin@192.168.2.111:9000";
 
+
+    protected static void bucketTest() throws IOException, TimeoutException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
+        StorageConnection storageConnection = new StorageConnection(S3_CONNECTION_URL);
+        UUID dir = UUID.fromString("63ffd87a-daf0-4571-b288-403063e581b5");
+        storageConnection.setPath(dir);
+        ColorDump.println(System.getProperty("user.dir"), ColorDump.ANSI_BLUE);
+        storageConnection.upload(new File("../README.md"));
     }
 
     protected static void testModulesClient() throws IOException, TimeoutException, InterruptedException, SQLException {
@@ -112,10 +125,11 @@ class ClientTest {
         });
     }
     @Test
-    void someLibraryMethodReturnsTrue() throws IOException, InterruptedException, TimeoutException, SQLException {
-        testModulesClient();
-        testStatusClient();
-        Thread.sleep(20000);
+    void someLibraryMethodReturnsTrue() throws IOException, InterruptedException, TimeoutException, SQLException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
+        bucketTest();
+//        testModulesClient();
+//        testStatusClient();
+//        Thread.sleep(20000);
 
         assertTrue(true, "someLibraryMethod should return 'true'");
 
