@@ -5,15 +5,27 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeoutException;
 
 import com.google.common.io.ByteSource;
 import io.minio.*;
 import io.minio.errors.*;
+import io.minio.messages.Item;
 import lombok.Getter;
+import org.apache.commons.io.Charsets;
+import org.apache.commons.io.IOUtils;
+import smk.systems.svev.mqlib.models.Message;
 import smk.systems.svev.mqlib.utils.ColorDump;
 
+/**
+ * Storage operations
+ * @code new StorageConnection(UUID.fromString("63ffd87a-daf0-4571-b288-403063e581b5");
+ * @see smk.systems.svev.mqlib.models.Message#setFiles(List)
+ * @see smk.systems.svev.mqlib.models.MessageFile
+ */
 @Getter
 public class StorageConnection {
 	final static private String bucket = "mqlib";
@@ -21,6 +33,25 @@ public class StorageConnection {
     private String endpoint;
 	private UUID path;
 
+	/**
+	 * Create new connection
+	 * @param url minio connection url
+	 * @code StorageConnection storage = new StorageConnection("http://minioadmin:minioadmin@hp-trofimov-ubuntu.smk-systems.ru:9000");
+	 * 		 storage.setPath(message.getId);
+	 * @see smk.systems.svev.mqlib.models.Message#setFiles(List)
+	 * @see smk.systems.svev.mqlib.models.MessageFile
+	 * @see #setPath(UUID)
+	 * @throws IOException
+	 * @throws TimeoutException
+	 * @throws ServerException
+	 * @throws InsufficientDataException
+	 * @throws ErrorResponseException
+	 * @throws NoSuchAlgorithmException
+	 * @throws InvalidKeyException
+	 * @throws InvalidResponseException
+	 * @throws XmlParserException
+	 * @throws InternalException
+	 */
 	public StorageConnection(String url) throws IOException, TimeoutException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
 		this.client = clientFactory(url);
 		createBucket(bucket, false);
@@ -78,25 +109,40 @@ public class StorageConnection {
 	}
 
 
+	/**
+	 * Set current path
+	 * @param path Message id or any UUID
+	 * @code storage.setPath(message.getId);
+	 * @code storage.setPath(UUID.fromString("63ffd87a-daf0-4571-b288-403063e581b5"));
+	 * @see	Message#getId()
+	 * @throws ServerException
+	 * @throws InsufficientDataException
+	 * @throws ErrorResponseException
+	 * @throws IOException
+	 * @throws NoSuchAlgorithmException
+	 * @throws InvalidKeyException
+	 * @throws InvalidResponseException
+	 * @throws XmlParserException
+	 * @throws InternalException
+	 */
 	public void setPath(UUID path) throws ServerException, InsufficientDataException, ErrorResponseException, IOException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
 		this.path = path;
 	}
 
-
 	public void upload(File file) throws IOException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
+		upload(file.getName(), file);
+	}
+
+	public void upload(String name, File file) throws IOException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
 		InputStream stream = new FileInputStream(file);
-		upload(file.getName(), stream);
+		upload(name, stream);
 	}
 	public void upload(String name, byte[] data) throws IOException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
 		InputStream stream = ByteSource.wrap(data).openStream();
 		upload(name, stream);
 	}
 	public void upload(String name, InputStream stream) throws IOException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
-		client.removeObject(
-				RemoveObjectArgs.builder()
-						.bucket(bucket)
-						.object(name)
-						.build());
+		delete(name);
 		client.putObject(
                 PutObjectArgs.builder()
                         .bucket(bucket)
@@ -104,7 +150,141 @@ public class StorageConnection {
                         .build());
 	}
 
-	public void cleanPath(){
+	public void delete(String name) throws ServerException, InsufficientDataException, ErrorResponseException, IOException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
+		client.removeObject(
+				RemoveObjectArgs.builder()
+						.bucket(bucket)
+						.object(path + "/" + name)
+						.build());
+	}
 
+	/**
+	 * Get list of filenames in current path
+	 * @see #setPath(UUID)
+	 * @return
+	 * @throws ServerException
+	 * @throws InsufficientDataException
+	 * @throws ErrorResponseException
+	 * @throws IOException
+	 * @throws NoSuchAlgorithmException
+	 * @throws InvalidKeyException
+	 * @throws InvalidResponseException
+	 * @throws XmlParserException
+	 * @throws InternalException
+	 */
+	public List<String> list() throws ServerException, InsufficientDataException, ErrorResponseException, IOException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
+		return list(path);
+	}
+
+	protected List<String> list(UUID path_) throws ServerException, InsufficientDataException, ErrorResponseException, IOException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
+
+
+		List<String> fileList = new ArrayList<>();
+		Integer pathLength = path_.toString().length() + 1;
+
+		Iterable<Result<Item>> results =  client.listObjects(
+                ListObjectsArgs.builder()
+					.prefix(path_ + "/")
+                    .bucket(bucket)
+                    .build());
+		for(Result<Item> r : results) {
+			Item item = r.get();
+			String fileName = item.objectName().substring(pathLength);
+			fileList.add(fileName);
+		}
+
+		return fileList;
+	}
+
+	/**
+	 * Delete all files in path
+	 * @see #setPath(UUID)
+	 * @throws ServerException
+	 * @throws InsufficientDataException
+	 * @throws ErrorResponseException
+	 * @throws IOException
+	 * @throws NoSuchAlgorithmException
+	 * @throws InvalidKeyException
+	 * @throws InvalidResponseException
+	 * @throws XmlParserException
+	 * @throws InternalException
+	 */
+	public void deletePath() throws ServerException, InsufficientDataException, ErrorResponseException, IOException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
+		deletePath(path);
+	}
+
+	protected void deletePath(UUID path_) throws ServerException, InsufficientDataException, ErrorResponseException, IOException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
+		List<String> files = list(path_);
+		for(String entry : files){
+			delete(entry);
+		}
+	}
+
+	/**
+	 * Get file as UTF-8 String, by filename in current path
+	 * @param name name
+	 * @return File text content in UTF-8
+	 * @see #setPath(UUID)
+	 * @see	Charsets#UTF_8#name()
+	 * @throws ServerException
+	 * @throws InsufficientDataException
+	 * @throws ErrorResponseException
+	 * @throws IOException
+	 * @throws NoSuchAlgorithmException
+	 * @throws InvalidKeyException
+	 * @throws InvalidResponseException
+	 * @throws XmlParserException
+	 * @throws InternalException
+	 */
+	public String getAsText(String name) throws ServerException, InsufficientDataException, ErrorResponseException, IOException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
+		return getAsText(name, Charsets.UTF_8.name());
+	}
+
+	/**
+	 * Get file as String, by filename in current path
+	 * @param name name
+	 * @param charset Charset encoding
+	 * @return File text content
+	 * @see #setPath(UUID)
+	 * @throws ServerException
+	 * @throws InsufficientDataException
+	 * @throws ErrorResponseException
+	 * @throws IOException
+	 * @throws NoSuchAlgorithmException
+	 * @throws InvalidKeyException
+	 * @throws InvalidResponseException
+	 * @throws XmlParserException
+	 * @throws InternalException
+	 */
+	public String getAsText(String name, String charset) throws ServerException, InsufficientDataException, ErrorResponseException, IOException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
+		StringWriter writer = new StringWriter();
+		IOUtils.copy(get(path, name), writer, charset);
+
+		return writer.toString();
+	}
+
+	/**
+	 * Get file as InputStream, by filename in current path
+	 * @param name filename
+	 * @return
+	 * @see #setPath(UUID)
+	 * @throws ServerException
+	 * @throws InsufficientDataException
+	 * @throws ErrorResponseException
+	 * @throws IOException
+	 * @throws NoSuchAlgorithmException
+	 * @throws InvalidKeyException
+	 * @throws InvalidResponseException
+	 * @throws XmlParserException
+	 * @throws InternalException
+	 */
+	public InputStream get(String name) throws ServerException, InsufficientDataException, ErrorResponseException, IOException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
+		return get(path, name);
+	}
+	protected InputStream get(UUID path_, String name) throws ServerException, InsufficientDataException, ErrorResponseException, IOException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
+		InputStream inputStream = client.getObject(
+              GetObjectArgs.builder().bucket(bucket).object(path_ + "/" + name).build());
+
+		return inputStream;
 	}
 }

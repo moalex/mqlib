@@ -25,15 +25,27 @@ class ClientTest {
     final static protected String AMQP_CONNECTION_URL = "amqp://guest:guest@fisndv.smk-systems.ru:5672";
     final static protected String PREFIX = "test07";
 
-    final static protected String S3_CONNECTION_URL = "http://minioadmin:minioadmin@192.168.2.111:9000";
+    final static protected String S3_CONNECTION_URL = "http://minioadmin:minioadmin@hp-trofimov-ubuntu.smk-systems.ru:9000";
 
 
     protected static void bucketTest() throws IOException, TimeoutException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
-        StorageConnection storageConnection = new StorageConnection(S3_CONNECTION_URL);
-        UUID dir = UUID.fromString("63ffd87a-daf0-4571-b288-403063e581b5");
-        storageConnection.setPath(dir);
-        ColorDump.println(System.getProperty("user.dir"), ColorDump.ANSI_BLUE);
-        storageConnection.upload(new File("../README.md"));
+        StorageConnection storage = new StorageConnection(S3_CONNECTION_URL);
+
+        storage.setPath(UUID.fromString("63ffd87a-daf0-4571-b288-403063e581b5"));
+        ColorDump.println(storage.getPath().toString(), ColorDump.ANSI_YELLOW);
+        storage.upload("README_01.txt", new File("../README.md"));
+        storage.upload("README_02.txt", new File("../README.md"));
+        storage.upload("README_03.txt", new File("../README.md"));
+        storage.upload("README_04.txt", new File("../README.md"));
+        ColorDump.println(storage.list());
+
+//        storage.deletePath();
+//        ColorDump.println("storage.deletePath()", ColorDump.ANSI_YELLOW);
+//        ColorDump.println(storage.list());
+
+
+        ColorDump.println("README_01.txt", ColorDump.ANSI_YELLOW);
+        ColorDump.println(storage.getAsText("README_01.txt"));
     }
 
     protected static void testModulesClient() throws IOException, TimeoutException, InterruptedException, SQLException {

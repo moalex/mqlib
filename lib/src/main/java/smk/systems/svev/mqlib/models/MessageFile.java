@@ -12,6 +12,7 @@ import java.util.UUID;
  * File business data
  * @code new MessageFile();
  * @see smk.systems.svev.mqlib.models.Message#setFiles(List)
+ * @see smk.systems.svev.mqlib.common.StorageConnection
  */
 @Getter
 @Setter
