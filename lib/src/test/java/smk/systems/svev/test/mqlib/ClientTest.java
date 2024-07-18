@@ -23,12 +23,13 @@ import smk.systems.svev.mqlib.utils.ColorDump;
 
 class ClientTest {
     final static protected String AMQP_CONNECTION_URL = "amqp://guest:guest@fisndv.smk-systems.ru:5672";
+    final static protected String DATABASE_CONNECTION_URL = "jdbc:postgresql://hp-trofimov-ubuntu.smk-systems.ru:5432/mqsql?user=mqsql&password=mqsql";
     final static protected String PREFIX = "test07";
 
     final static protected String S3_CONNECTION_URL = "http://minioadmin:minioadmin@hp-trofimov-ubuntu.smk-systems.ru:9000";
 
-
-    protected static void bucketTest() throws IOException, TimeoutException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
+    @Test
+    protected void bucketTest() throws IOException, TimeoutException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
         StorageConnection storage = new StorageConnection(S3_CONNECTION_URL);
 
         storage.setPath(UUID.fromString("63ffd87a-daf0-4571-b288-403063e581b5"));
@@ -40,15 +41,16 @@ class ClientTest {
         ColorDump.println(storage.list());
 
 //        storage.deletePath();
-//        ColorDump.println("storage.deletePath()", ColorDump.ANSI_YELLOW);
 //        ColorDump.println(storage.list());
 
 
         ColorDump.println("README_01.txt", ColorDump.ANSI_YELLOW);
+        ColorDump.println(storage.getLink("README_01.txt"));
         ColorDump.println(storage.getAsText("README_01.txt"));
     }
 
-    protected static void testModulesClient() throws IOException, TimeoutException, InterruptedException, SQLException {
+    @Test
+    protected void testModulesClient() throws IOException, TimeoutException, InterruptedException, SQLException {
         ModuleClient webClient = new ModuleClient(
             new ModuleName("web"), PREFIX, AMQP_CONNECTION_URL
         );
@@ -122,11 +124,13 @@ class ClientTest {
             brokerClient.send(incomingMessage);
         });
 
+        Thread.sleep(5000);
     }
 
-    protected static void testStatusClient() throws SQLException, IOException, TimeoutException, InterruptedException {
+    @Test
+    protected void testStatusClient() throws SQLException, IOException, TimeoutException, InterruptedException {
         StatusClient statusClient = new StatusClient(
-            PREFIX, AMQP_CONNECTION_URL, "jdbc:postgresql://hp-trofimov-ubuntu.smk-systems.ru:5432/mqsql?user=mqsql&password=mqsql"
+            PREFIX, AMQP_CONNECTION_URL, DATABASE_CONNECTION_URL
         );
 
         statusClient.receiveAndWriteToDbAsync((consumerTag, incomingStatus) -> {
@@ -135,15 +139,6 @@ class ClientTest {
                 ColorDump.ANSI_YELLOW
             );
         });
-    }
-    @Test
-    void someLibraryMethodReturnsTrue() throws IOException, InterruptedException, TimeoutException, SQLException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
-        bucketTest();
-//        testModulesClient();
-//        testStatusClient();
-//        Thread.sleep(20000);
-
-        assertTrue(true, "someLibraryMethod should return 'true'");
-
+        Thread.sleep(20000);
     }
 }

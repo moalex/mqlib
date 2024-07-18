@@ -65,25 +65,27 @@ import smk.systems.svev.mqlib.common.StorageConnection;
     public static void main(String[] args) {
         StorageConnection storage = new StorageConnection("http://minioadmin:minioadmin@hp-trofimov-ubuntu.smk-systems.ru:9000");
     
+        // Set current path
         storage.setPath(message.getId());
-        // or
+        //   or
         storage.setPath(UUID.fromString("63ffd87a-daf0-4571-b288-403063e581b5"));
     
+        // Upload
         storage.upload("README_01.txt", new File("../README.md"));
         storage.upload("README_02.txt", new InputStream());
         storage.upload("README_03.txt", new Byte[]{});
         
+        // Download
         List<String> filenames = storage.list();
         
         for(String name : filenames) {
+            URL link = storage.getLink(name); // like that http://hp-trofimov-ubuntu.smk-systems.ru:9000/mqlib/63ffd...
             InputStream stream = storage.get(name);
             String content = storage.getAsText(name, Charsets.UTF_8.name());
         }
         
+        // Delete
         storage.delete("README_03.txt");
-    
-        
-        // Delete all from "63ffd87a-daf0-4571-b288-403063e581b5"
         storage.deletePath();
         
         // For advanced usage

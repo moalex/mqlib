@@ -3,16 +3,17 @@ package smk.systems.svev.mqlib.common;
 import java.io.*;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.URL;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 import com.google.common.io.ByteSource;
 import io.minio.*;
 import io.minio.errors.*;
+import io.minio.http.Method;
 import io.minio.messages.Item;
 import lombok.Getter;
 import org.apache.commons.io.Charsets;
@@ -141,6 +142,7 @@ public class StorageConnection {
 		InputStream stream = ByteSource.wrap(data).openStream();
 		upload(name, stream);
 	}
+
 	public void upload(String name, InputStream stream) throws IOException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
 		delete(name);
 		client.putObject(
@@ -286,5 +288,59 @@ public class StorageConnection {
               GetObjectArgs.builder().bucket(bucket).object(path_ + "/" + name).build());
 
 		return inputStream;
+	}
+
+
+	/**
+	 * Get direct link to file, in current path (day expiry)
+	 * @see #setPath(UUID)
+	 * @see	#getLink(UUID, String, Integer)
+	 * @param name filename
+	 * @return Direct url
+	 * @throws ServerException
+	 * @throws InsufficientDataException
+	 * @throws ErrorResponseException
+	 * @throws IOException
+	 * @throws NoSuchAlgorithmException
+	 * @throws InvalidKeyException
+	 * @throws InvalidResponseException
+	 * @throws XmlParserException
+	 * @throws InternalException
+	 */
+	public URL getLink(String name) throws ServerException, InsufficientDataException, ErrorResponseException, IOException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
+		return getLink(path, name, 24);
+	}
+
+	/**
+	 * Get direct link to file
+	 * @param path_  Message id or any UUID
+	 * @see Message#getId()
+	 * @param name filename
+	 * @param expire lifetime in hours
+	 * @return Direct url
+	 * @throws ServerException
+	 * @throws InsufficientDataException
+	 * @throws ErrorResponseException
+	 * @throws IOException
+	 * @throws NoSuchAlgorithmException
+	 * @throws InvalidKeyException
+	 * @throws InvalidResponseException
+	 * @throws XmlParserException
+	 * @throws InternalException
+	 */
+	public URL getLink(UUID path_, String name, Integer expire) throws ServerException, InsufficientDataException, ErrorResponseException, IOException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
+		Map<String, String> reqParams = new HashMap<>();
+//		reqParams.put("response-content-type", "application/json");
+
+		String response = client.getPresignedObjectUrl(
+			   GetPresignedObjectUrlArgs.builder()
+				   .method(Method.GET)
+				   .bucket(bucket)
+				   .object(path_ + "/" + name)
+				   .expiry(expire, TimeUnit.HOURS)
+				   .extraQueryParams(reqParams)
+				   .build());
+
+		return new URL(response);
 	}
 }
