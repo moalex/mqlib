@@ -26,8 +26,7 @@ class ClientTest {
     final static protected String DATABASE_CONNECTION_URL = "jdbc:postgresql://hp-trofimov-ubuntu.smk-systems.ru:5432/mqsql?user=mqsql&password=mqsql";
     final static protected String PREFIX = "test07";
 
-//    final static protected String S3_CONNECTION_URL = "http://minioadmin:minioadmin@hp-trofimov-ubuntu.smk-systems.ru:9000";
-    final static protected String S3_CONNECTION_URL = "http://minio:minio123@sro3.smk-systems.ru:9000";
+    final static protected String S3_CONNECTION_URL = "http://minioadmin:minioadmin@hp-trofimov-ubuntu.smk-systems.ru:9000";
 
     @Test
     protected void bucketTest() throws IOException, TimeoutException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
