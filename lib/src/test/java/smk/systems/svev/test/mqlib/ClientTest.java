@@ -3,7 +3,6 @@ package smk.systems.svev.test.mqlib;
 import io.minio.errors.*;
 import org.junit.jupiter.api.Test;
 
-import java.awt.*;
 import java.io.File;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
@@ -13,7 +12,6 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeoutException;
 import java.io.IOException;
-import static org.junit.jupiter.api.Assertions.*;
 import smk.systems.svev.mqlib.ModuleClient;
 import smk.systems.svev.mqlib.StatusClient;
 import smk.systems.svev.mqlib.common.Condition;
@@ -84,7 +82,7 @@ class ClientTest {
 
         ColorDump.println(newMessage.getTo().get().toString(), ColorDump.ANSI_BLUE);
 
-        webClient.sendCustomStatusError(newMessage, "CREATED", "Message with body: " + newMessage.getBody());
+        webClient.sendCustomStatus(newMessage, "CREATED", "Message with body: " + newMessage.getBody());
 
         webClient.send(newMessage);
 //        webClient.closeConnection();
@@ -119,7 +117,7 @@ class ClientTest {
             System.out.println("messageFile: " + brokerFiles.get(0).getName());
             System.out.println("messageFile: " + brokerFiles.get(1).getStorageFilename());
 
-            brokerClient.sendCustomStatusError(incomingMessage, "BROKER_TEST", "Broker test status message");
+            brokerClient.sendCustomStatus(incomingMessage, "BROKER_TEST", "Broker test status message");
 
             brokerClient.send(incomingMessage);
         });

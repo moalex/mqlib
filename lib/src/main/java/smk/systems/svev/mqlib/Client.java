@@ -88,8 +88,8 @@ public abstract class Client {
      * @param statusName SENDED, RECIEVED, ERROR or another one
      * @throws IOException
      */
-    public void sendCustomStatusError(Message message, String statusName) throws IOException {
-        sendCustomStatusError(message, statusName, null);
+    public void sendCustomStatus(Message message, String statusName) throws IOException {
+        sendCustomStatus(message, statusName, null);
     }
 
     /**
@@ -100,7 +100,7 @@ public abstract class Client {
      * @param statusMessage Event (error) details
      * @throws IOException
      */
-    public void sendCustomStatusError(Message message, String statusName, String statusMessage) throws IOException {
+    public void sendCustomStatus(Message message, String statusName, String statusMessage) throws IOException {
         Status customStatus = new Status(channel, statusCondition, getModuleName(), message.getId(), message.getAuthor());
         customStatus.setStatus(statusName);
         if (!statusMessage.isEmpty()){

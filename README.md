@@ -148,7 +148,7 @@ import smk.systems.svev.mqlib.models.MessageFile;
                                 "filename2.txt")
         ));
 
-        webClient.sendCustomStatusError(newMessage, "CREATED", "Message with body: " + newMessage.getBody());
+        webClient.sendCustomStatus(newMessage, "CREATED", "Message with body: " + newMessage.getBody());
 
         webClient.send(newMessage);
 //        webClient.closeConnection();
@@ -245,7 +245,7 @@ import smk.systems.svev.mqlib.models.MessageFile;
             System.out.println("messageFile: " + brokerFiles.get(0).getName());
             System.out.println("messageFile: " + brokerFiles.get(1).getStorageFilename());
 
-            brokerClient.sendCustomStatusError(incomingMessage, "BROKER_TEST", "Broker test status message");
+            brokerClient.sendCustomStatus(incomingMessage, "BROKER_TEST", "Broker test status message");
 
             brokerClient.send(incomingMessage);
         });
