@@ -48,6 +48,19 @@ class ClientTest {
     }
 
     @Test
+    protected void testDecalare() throws IOException, TimeoutException {
+        ModuleClient webClient = new ModuleClient(
+            new ModuleName("web"), PREFIX, AMQP_CONNECTION_URL
+        );
+
+        Condition.declare(
+                webClient.getChannel(),
+                new ModuleName(Arrays.asList( "xml", "broker", "web" )),
+                "test07"
+        );
+    }
+
+    @Test
     protected void testModulesClient() throws IOException, TimeoutException, InterruptedException, SQLException {
         ModuleClient webClient = new ModuleClient(
             new ModuleName("web"), PREFIX, AMQP_CONNECTION_URL

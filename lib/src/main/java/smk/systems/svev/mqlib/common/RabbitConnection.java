@@ -6,6 +6,8 @@ import com.rabbitmq.client.Connection;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.security.KeyManagementException;
+import java.security.NoSuchAlgorithmException;
 import java.util.concurrent.TimeoutException;
 import io.micrometer.common.util.StringUtils;
 
@@ -24,15 +26,13 @@ public class RabbitConnection {
 		}
 
 		ConnectionFactory connectionFactory = new ConnectionFactory();
-		connectionFactory.setHost(url.getHost());
-		connectionFactory.setUsername(url.getUserInfo().split(":")[0]);
-		connectionFactory.setPassword(url.getUserInfo().split(":")[1]);
-		if (StringUtils.isNotBlank(url.getPath()))
-			connectionFactory.setVirtualHost(url.getPath().replace("/", ""));
+        try {
+            connectionFactory.setUri(url_);
+        } catch (URISyntaxException | NoSuchAlgorithmException | KeyManagementException e) {
+            throw new RuntimeException(e);
+        }
 		connectionFactory.setConnectionTimeout(3000);
 //		connectionFactory.setRequestedHeartBeat(30);
-		if (url.getPort() > 0)
-			connectionFactory.setPort(url.getPort());
 
 		this.factory = connectionFactory;
 		return factory.newConnection();

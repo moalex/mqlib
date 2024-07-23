@@ -52,6 +52,11 @@ public class Condition {
      * @param moduleName
      * @param prefix
      * @throws IOException
+     * @code Condition.declare(
+                webClient.getChannel(),
+                new ModuleName(Arrays.asList( "xml", "broker", "web" )),
+                "test07"
+             );
      */
     public static void declare(Channel channel, ModuleName moduleName, String prefix) throws IOException {
         Exchange.DeclareOk exchangeOk = declareExchange(channel, ConditionFactory.newCondition(moduleName.getFirst(), prefix));
