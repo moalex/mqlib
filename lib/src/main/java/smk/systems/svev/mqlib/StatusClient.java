@@ -10,7 +10,7 @@ import smk.systems.svev.mqlib.models.StatusReceiverCallback;
 
 
 public class StatusClient extends Client  {
-    private Database database;
+    private final Database database;
 
     public StatusClient(String prefix, String url, String databaseUrl) throws IOException, TimeoutException, SQLException {
             super(new ModuleName("status"), prefix, url);

@@ -4,6 +4,7 @@ import io.minio.errors.*;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
+import java.rmi.ServerException;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.sql.SQLException;
@@ -24,10 +25,11 @@ class ClientTest {
     final static protected String DATABASE_CONNECTION_URL = "jdbc:postgresql://hp-trofimov-ubuntu.smk-systems.ru:5432/mqsql?user=mqsql&password=mqsql";
     final static protected String PREFIX = "test07";
 
-    final static protected String S3_CONNECTION_URL = "http://minioadmin:minioadmin@hp-trofimov-ubuntu.smk-systems.ru:9000";
+//    final static protected String S3_CONNECTION_URL = "http://minioadmin:minioadmin@hp-trofimov-ubuntu.smk-systems.ru:9000";
+    final static protected String S3_CONNECTION_URL = "http://minio:minio123@sro3.smk-systems.ru:9000";
 
     @Test
-    protected void bucketTest() throws IOException, TimeoutException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
+    protected void bucketTest() throws IOException, TimeoutException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException, io.minio.errors.ServerException {
         StorageConnection storage = new StorageConnection(S3_CONNECTION_URL);
 
         storage.setPath(UUID.fromString("63ffd87a-daf0-4571-b288-403063e581b5"));
@@ -61,7 +63,24 @@ class ClientTest {
     }
 
     @Test
-    protected void testModulesClient() throws IOException, TimeoutException, InterruptedException, SQLException {
+    protected void testSendException() throws IOException, TimeoutException {
+        ModuleClient webClient = new ModuleClient(
+            new ModuleName("web"), PREFIX, AMQP_CONNECTION_URL
+        );
+
+        Message newMessage = new Message(webClient.getModuleName());
+        newMessage.setId(UUID.randomUUID());
+        newMessage.setTo(new ModuleName(Arrays.asList(
+            "xml"
+        )));
+        newMessage.setBody("`fileid1` and `fileid2` example body");
+        webClient.sendCustomStatus(newMessage, "CREATED", "Message with body: " + newMessage.getBody());
+
+        webClient.send(newMessage);
+    }
+
+    @Test
+    protected void testModulesClient() throws IOException, TimeoutException, InterruptedException {
         ModuleClient webClient = new ModuleClient(
             new ModuleName("web"), PREFIX, AMQP_CONNECTION_URL
         );

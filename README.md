@@ -61,7 +61,7 @@ dependencies {
 import smk.systems.svev.mqlib.common.StorageConnection;
 
     public static void main(String[] args) {
-        StorageConnection storage = new StorageConnection("http://minioadmin:minioadmin@hp-trofimov-ubuntu.smk-systems.ru:9000");
+        StorageConnection storage = new StorageConnection("http://minio:minio123@sro3.smk-systems.ru:9000");
     
         // Set current path
         storage.setPath(message.getId());
@@ -77,7 +77,7 @@ import smk.systems.svev.mqlib.common.StorageConnection;
         List<String> filenames = storage.list();
         
         for(String name : filenames) {
-            URL link = storage.getLink(name); // like that http://hp-trofimov-ubuntu.smk-systems.ru:9000/mqlib/63ffd...
+            URL link = storage.getLink(name); // like that http://minio:minio123@sro3.smk-systems.ru:9000/mqlib/63ffd...
             InputStream stream = storage.get(name);
             String content = storage.getAsText(name, Charsets.UTF_8.name());
         }

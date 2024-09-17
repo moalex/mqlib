@@ -33,7 +33,6 @@ public class RabbitConnection {
         }
 		connectionFactory.setConnectionTimeout(3000);
 //		connectionFactory.setRequestedHeartBeat(30);
-
 		this.factory = connectionFactory;
 		return factory.newConnection();
 	}

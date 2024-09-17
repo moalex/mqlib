@@ -9,17 +9,15 @@ import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-
+import org.apache.commons.io.IOUtils;
+import com.google.common.base.Charsets;
 import com.google.common.io.ByteSource;
 import io.minio.*;
 import io.minio.errors.*;
 import io.minio.http.Method;
 import io.minio.messages.Item;
 import lombok.Getter;
-import org.apache.commons.io.Charsets;
-import org.apache.commons.io.IOUtils;
 import smk.systems.svev.mqlib.models.Message;
-import smk.systems.svev.mqlib.utils.ColorDump;
 
 /**
  * Storage operations

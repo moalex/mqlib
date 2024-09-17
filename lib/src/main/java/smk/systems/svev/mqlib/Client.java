@@ -59,7 +59,7 @@ public abstract class Client {
      * @param message
      * @throws IOException
      */
-    public void send(Message message) throws IOException {
+    public void send(Message message) {
         ModuleName fromModuleName = message.getFrom();
         fromModuleName.prepend(getModuleName());
         message.setFrom(fromModuleName);
@@ -77,7 +77,12 @@ public abstract class Client {
         } catch (IOException e) {
             status.setStatus("ERROR");
             status.setStatusMessage(e.getMessage());
-            status.send();
+            try {
+                status.send();
+            } catch (IOException ex) {
+                System.err.println("Status `"+e.getMessage()+"` on Message ERROR, can't by send to Error queue");
+//                throw new RuntimeException(ex);
+            }
         }
     }
 
