@@ -21,11 +21,9 @@ import smk.systems.svev.mqlib.models.*;
 import smk.systems.svev.mqlib.utils.ColorDump;
 
 class ClientTest {
-    final static protected String AMQP_CONNECTION_URL = "amqp://guest:guest@192.168.2.249:5672";
+    final static protected String AMQP_CONNECTION_URL = "amqp://guest:guest@smev-mq.smk-systems.ru:5672";
     final static protected String DATABASE_CONNECTION_URL = "jdbc:postgresql://hp-trofimov-ubuntu.smk-systems.ru:5432/mqsql?user=mqsql&password=mqsql";
     final static protected String PREFIX = "test07";
-
-//    final static protected String S3_CONNECTION_URL = "http://minioadmin:minioadmin@hp-trofimov-ubuntu.smk-systems.ru:9000";
     final static protected String S3_CONNECTION_URL = "http://minio:minio123@smev-fs.smk-systems.ru:9000";
 
     @Test

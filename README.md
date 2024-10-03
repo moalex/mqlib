@@ -6,7 +6,7 @@ Library for RabbitMQ Connection
 Links
 =====
 
-### [RabbitMQ Management](http://fisndv.smk-systems.ru:15672/)
+### [RabbitMQ Management](http://smev-mq.smk-systems.ru:15672/)
 
 
 Build
@@ -124,7 +124,7 @@ import smk.systems.svev.mqlib.models.MessageFile;
     public static void main(String[] args) {
         ModuleClient webClient = new ModuleClient(
             new ModuleName("web"), "test07",
-            "amqp://guest:guest@fisndv.smk-systems.ru:5672"
+            "amqp://guest:guest@smev-mq.smk-systems.ru:5672"
         );
 
         webClient.receiveAsync((consumerTag, incomingMessage) -> {
@@ -180,7 +180,7 @@ import smk.systems.svev.mqlib.utils.ColorDump;
     public static void main(String[] args) {
         StatusClient statusClient = new StatusClient(
                 "test07",
-                "amqp://guest:guest@fisndv.smk-systems.ru:5672",
+                "amqp://guest:guest@smev-mq.smk-systems.ru:5672",
                 "jdbc:postgresql://hp-trofimov-ubuntu.smk-systems.ru:5432/mqsql?user=mqsql&password=mqsql"
         );
 
@@ -206,7 +206,7 @@ import smk.systems.svev.mqlib.models.Message;
     public static void main(String[] args) {
         ModuleClient xmlClient = new ModuleClient(
             new ModuleName("xml"), "test07",
-            "amqp://guest:guest@fisndv.smk-systems.ru:5672"
+            "amqp://guest:guest@smev-mq.smk-systems.ru:5672"
         );
         
 
@@ -233,7 +233,7 @@ import smk.systems.svev.mqlib.models.MessageFile;
     public static void main(String[] args) {
         ModuleClient brokerClient = new ModuleClient(
             new ModuleName("broker"), "test07",
-            "amqp://guest:guest@fisndv.smk-systems.ru:5672"
+            "amqp://guest:guest@smev-mq.smk-systems.ru:5672"
         );
 
         brokerClient.receiveAsync((consumerTag, incomingMessage) -> {
