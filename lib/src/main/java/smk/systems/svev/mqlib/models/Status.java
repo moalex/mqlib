@@ -56,11 +56,12 @@ public class Status {
     }
 
     /**
-     * Set status and current timestamp
+     * Set status and current timestamp in milliseconds
      * @param status SENDED, RECEIVED or ERROR
      */
     public void setStatus(String status) {
-        this.timestamp = Instant.now().getEpochSecond();
+        this.timestamp = Instant.now().toEpochMilli();
+//        this.timestamp  = System.currentTimeMillis();
         this.status = status.toUpperCase();
     }
 
@@ -121,7 +122,7 @@ public class Status {
         preparedStatementInsert.setInt(4, this.getModulePosition());
         preparedStatementInsert.setString(5, this.getStatus());
         preparedStatementInsert.setString(6, this.getStatusMessage());
-        preparedStatementInsert.setTimestamp(7, new Timestamp(this.getTimestamp() * 1000));
+        preparedStatementInsert.setTimestamp(7, new Timestamp(this.getTimestamp()));
         preparedStatementInsert.executeUpdate();
     }
 }

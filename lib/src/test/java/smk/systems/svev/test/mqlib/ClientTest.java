@@ -23,7 +23,7 @@ import smk.systems.svev.mqlib.utils.ColorDump;
 class ClientTest {
     final static protected String AMQP_CONNECTION_URL = "amqp://guest:guest@smev-mq.smk-systems.ru:5672";
     final static protected String DATABASE_CONNECTION_URL = "jdbc:postgresql://hp-trofimov-ubuntu.smk-systems.ru:5432/mqsql?user=mqsql&password=mqsql";
-    final static protected String PREFIX = "test07";
+    final static protected String PREFIX = "testxml";
     final static protected String S3_CONNECTION_URL = "http://minio:minio123@smev-fs.smk-systems.ru:9000";
 
     @Test
@@ -58,7 +58,7 @@ class ClientTest {
         Condition.declare(
                 webClient.getChannel(),
                 new ModuleName(Arrays.asList( "xml", "broker", "web" )),
-                "test07"
+                PREFIX
         );
     }
 
@@ -113,6 +113,7 @@ class ClientTest {
         ));
 
         ColorDump.println(newMessage.getTo().get().toString(), ColorDump.ANSI_BLUE);
+        webClient.sendCustomStatus(newMessage, "INFO", "test");
 
         webClient.sendCustomStatus(newMessage, "CREATED", "Message with body: " + newMessage.getBody());
 
