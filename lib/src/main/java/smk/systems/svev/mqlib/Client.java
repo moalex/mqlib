@@ -90,7 +90,7 @@ public abstract class Client {
      * Send custom status message to status queue, without event (error) details
      * @param message for getting params Message.getId
      *                  and Message.getFrom().getLast() (author)
-     * @param statusName SENDED, RECIEVED, ERROR or another one
+     * @param statusName SENDED, RECEIVED, ERROR or another one
      * @throws IOException
      */
     public void sendCustomStatus(Message message, String statusName) throws IOException {
@@ -101,7 +101,7 @@ public abstract class Client {
      * Send custom status message to status queue
      * @param message for getting params Message.getId
      *                  and Message.getFrom().getLast() (author)
-     * @param statusName SENDED, RECIEVED, ERROR or another one
+     * @param statusName SENDED, RECEIVED, ERROR or another one
      * @param statusMessage Event (error) details
      * @throws IOException
      */

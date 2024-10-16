@@ -5,9 +5,11 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rabbitmq.client.Channel;
 import lombok.*;
+
+import java.sql.ResultSet;
 import java.sql.Timestamp;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-
+import java.util.Date;
 import java.io.IOException;
 import java.io.StringReader;
 import java.sql.PreparedStatement;
@@ -61,7 +63,6 @@ public class Status {
      */
     public void setStatus(String status) {
         this.timestamp = Instant.now().toEpochMilli();
-//        this.timestamp  = System.currentTimeMillis();
         this.status = status.toUpperCase();
     }
 
@@ -104,6 +105,26 @@ public class Status {
         return line;
     }
 
+    private void statisticsDayIncrement(java.sql.Connection connection_, String moduleName_, String status_, Long day_) throws SQLException {
+        statisticsDayIncrement(connection_, moduleName_, status_, new java.sql.Date(day_));
+    }
+
+    private void statisticsDayIncrement(java.sql.Connection connection_, String moduleName_, String status_, Date day_) throws SQLException {
+        statisticsDayIncrement(connection_, moduleName_, status_, new java.sql.Date(day_.getTime()));
+    }
+
+    private void statisticsDayIncrement(java.sql.Connection connection_, String moduleName_, String status_, java.sql.Date day_) throws SQLException {
+        PreparedStatement preparedStatement =connection_.prepareStatement(
+                "INSERT INTO mqlib.mqlib_status_statistics (\"date\", \"module_name\",\"status\", \"count\")"
+                + " VALUES (?, ?, ?, 1)"
+                + " ON CONFLICT (\"date\", \"module_name\", \"status\")"
+                + " DO UPDATE SET \"count\" =  mqlib.mqlib_status_statistics.count + 1;"
+        );
+        preparedStatement.setDate(1,  day_);
+        preparedStatement.setString(2, moduleName_);
+        preparedStatement.setString(3, status_);
+        preparedStatement.executeUpdate();
+    }
 
     /**
      * Write status line to Database
@@ -124,5 +145,14 @@ public class Status {
         preparedStatementInsert.setString(6, this.getStatusMessage());
         preparedStatementInsert.setTimestamp(7, new Timestamp(this.getTimestamp()));
         preparedStatementInsert.executeUpdate();
+
+        switch (this.getStatus()) {
+            case "RECEIVED":
+            case "SENDED":
+            case "ERROR":
+                statisticsDayIncrement(connection, this.getModuleName(), this.getStatus(), this.getTimestamp());
+                break;
+        }
+
     }
 }
