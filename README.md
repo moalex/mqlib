@@ -159,6 +159,15 @@ import smk.systems.svev.mqlib.models.MessageFile;
 
 ### StatusListener
 
+Статусы, которые учитываюстя в таблице `mqlib_status_statistics`: 
+
+-  `CREATED`
+-  `RECEIVED`
+-  `SENDED`
+-  `ERROR`
+-  `WARNING`
+
+
 #### build.gradle
 
 ```groovy

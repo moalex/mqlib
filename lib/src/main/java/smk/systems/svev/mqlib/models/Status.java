@@ -147,9 +147,11 @@ public class Status {
         preparedStatementInsert.executeUpdate();
 
         switch (this.getStatus()) {
+            case "CREATED":
             case "RECEIVED":
             case "SENDED":
             case "ERROR":
+            case "WARNING":
                 statisticsDayIncrement(connection, this.getModuleName(), this.getStatus(), this.getTimestamp());
                 break;
         }
