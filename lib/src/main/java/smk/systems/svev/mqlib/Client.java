@@ -73,10 +73,11 @@ public abstract class Client {
                     message.toString().getBytes(StandardCharsets.UTF_8)
             );
             status.setStatus("SENDED");
+            status.setStatusMessage(message.getBody());
             status.send();
         } catch (IOException e) {
             status.setStatus("ERROR");
-            status.setStatusMessage(e.getMessage());
+            status.setStatusMessage(e.getMessage()+ "\n\n\n" + message.getBody());
             try {
                 status.send();
             } catch (IOException ex) {
