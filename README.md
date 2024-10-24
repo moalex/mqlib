@@ -218,6 +218,7 @@ import smk.systems.svev.mqlib.models.Message;
             "amqp://guest:guest@smev-mq.smk-systems.ru:5672"
         );
         
+        xmlClient.setPrefetchCount(0); // unlimited
 
         xmlClient.receiveAsync((consumerTag, incomingMessage) -> {
             System.out.println(xmlClient.getModuleName() +

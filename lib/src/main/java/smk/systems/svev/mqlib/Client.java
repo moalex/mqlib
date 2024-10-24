@@ -24,6 +24,8 @@ public abstract class Client {
     protected ClientConsumerFactory clientConsumerFactory;
     protected ObjectMapper objectMapper;
     protected Channel channel = null;
+    protected Integer prefetchCount;
+    protected Integer consumerDelay = 1000;
     protected Thread receiveThread;
 
     /**
@@ -118,7 +120,9 @@ public abstract class Client {
     @Deprecated
     public void receive(MessageReceiverCallback messageReceiverCallback) throws IOException {
         Consumer consumer = clientConsumerFactory.newConsumer(getModuleName(), messageReceiverCallback);
-
+        if (prefetchCount != null) {
+            channel.basicQos(prefetchCount);
+        }
         channel.basicConsume(conditionFactory.getQueueName(), true, consumer);
     }
 
@@ -128,7 +132,10 @@ public abstract class Client {
             Consumer consumer = clientConsumerFactory.newConsumer(getModuleName(), messageReceiverCallback);
 
             while (true) {
-                Thread.sleep(1000);
+                Thread.sleep(consumerDelay);
+                if (prefetchCount != null) {
+                    channel.basicQos(prefetchCount);
+                }
                 channel.basicConsume(conditionFactory.getQueueName(), true, consumer);
             }
     }
@@ -136,7 +143,10 @@ public abstract class Client {
     protected void receiveThread(MessageReceiverCallback messageReceiverCallback) throws IOException, InterruptedException {
             Consumer consumer = clientConsumerFactory.newConsumer(getModuleName(), messageReceiverCallback);
 
-            Thread.sleep(1000);
+            Thread.sleep(consumerDelay);
+            if (prefetchCount != null) {
+                channel.basicQos(prefetchCount);
+            }
             channel.basicConsume(conditionFactory.getQueueName(), true, consumer);
     }
 
@@ -175,10 +185,23 @@ public abstract class Client {
 
     public void closeConnection() throws IOException, InterruptedException {
         if (receiveThread.isAlive()) {
-            Thread.sleep(1000);
+            Thread.sleep(consumerDelay);
             receiveThread.interrupt();
         }
         getConnection().close();
+    }
+
+    public void setPrefetchCount(Integer prefetchCount) {
+        this.prefetchCount = prefetchCount;
+        /*try {
+            this.channel.basicQos(prefetchCount);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }*/
+    }
+
+    public void setConsumerDelay(Integer consumerDelay) {
+        this.consumerDelay = consumerDelay;
     }
 
     public Connection getConnection(){

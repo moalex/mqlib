@@ -125,6 +125,7 @@ class ClientTest {
         ModuleClient xmlClient = new ModuleClient(
             new ModuleName("xml"), PREFIX, AMQP_CONNECTION_URL
         );
+        xmlClient.setPrefetchCount(0);
 
         xmlClient.receiveAsync((consumerTag, incomingMessage) -> {
             System.out.println(xmlClient.getModuleName() +
