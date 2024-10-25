@@ -111,7 +111,8 @@ public abstract class Client {
     public void sendCustomStatus(Message message, String statusName, String statusMessage) throws IOException {
         Status customStatus = new Status(channel, statusCondition, getModuleName(), message.getId(), message.getAuthor());
         customStatus.setStatus(statusName);
-        if (!statusMessage.isEmpty()){
+
+        if (statusMessage != null) if (!statusMessage.isEmpty()) {
             customStatus.setStatusMessage(statusMessage);
         }
         customStatus.send();
