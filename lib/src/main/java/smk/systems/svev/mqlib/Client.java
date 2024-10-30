@@ -118,13 +118,26 @@ public abstract class Client {
         customStatus.send();
     }
 
-    @Deprecated
-    public void receive(MessageReceiverCallback messageReceiverCallback) throws IOException {
-        Consumer consumer = clientConsumerFactory.newConsumer(getModuleName(), messageReceiverCallback);
+    public MessageGetResponse receive() throws IOException {
         if (prefetchCount != null) {
             channel.basicQos(prefetchCount);
         }
-        channel.basicConsume(conditionFactory.getQueueName(), true, consumer);
+        GetResponse getResponse = channel.basicGet(conditionFactory.getQueueName(), true);
+        Message incomingMessage = null;
+        if (getResponse == null) return null;
+        if (getResponse.getBody().length > 0) {
+            String messageJson = new String(getResponse.getBody(), StandardCharsets.UTF_8);
+            incomingMessage = Message.fromString(messageJson);
+            Status status = new Status(channel, statusCondition, getModuleName(), incomingMessage.getId(), incomingMessage.getFrom().getLast());
+            status.setStatus("RECEIVED");
+            status.setStatusMessage(incomingMessage.getBody());
+            status.send();
+            ModuleName toModuleName = incomingMessage.getTo();
+            toModuleName.shift();
+            incomingMessage.setTo(toModuleName);
+        }
+        MessageGetResponse response = new MessageGetResponse(getResponse.getEnvelope(), getResponse.getProps(), incomingMessage, getResponse.getMessageCount());
+        return response;
     }
 
 

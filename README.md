@@ -264,3 +264,32 @@ import smk.systems.svev.mqlib.models.MessageFile;
         // brokerClient.closeConnection();
     }
 ```
+
+### Sync
+
+```java
+import smk.systems.svev.mqlib.ModuleClient;
+import smk.systems.svev.mqlib.models.ModuleName;
+import smk.systems.svev.mqlib.models.Message;
+import smk.systems.svev.mqlib.models.MessageFile;
+import smk.systems.svev.mqlib.models.MessageGetResponse;
+
+    public static void main(String[] args) {
+        ModuleClient brokerClient = new ModuleClient(
+            new ModuleName("broker"), "test07",
+            "amqp://guest:guest@smev-mq.smk-systems.ru:5672"
+        );
+        int count = 1;
+        while (count != 0) {
+            MessageGetResponse response = brokerClient.receive();
+            count = response.getMessageCount();
+            Message brokerIncomingMessage = response.getMessage();
+            System.out.println(brokerClient.getModuleName() +
+                    " <-- " + brokerIncomingMessage.getFrom().getFirst() +
+                    "\tcreatedBy: " + brokerIncomingMessage.getAuthor() + "\tmessageCount: " + response.getMessageCount()
+            );
+
+            brokerClient.send(brokerIncomingMessage);
+        }
+    }
+```

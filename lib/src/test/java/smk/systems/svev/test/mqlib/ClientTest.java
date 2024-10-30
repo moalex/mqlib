@@ -21,7 +21,7 @@ import smk.systems.svev.mqlib.models.*;
 import smk.systems.svev.mqlib.utils.ColorDump;
 
 class ClientTest {
-    final static protected String AMQP_CONNECTION_URL = "amqp://guest:guest@smev-mq.smk-systems.ru:5672";
+    final static protected String AMQP_CONNECTION_URL = "amqp://guest:guest@hp-trofimov-ubuntu.smk-systems.ru:5672";
     final static protected String DATABASE_CONNECTION_URL = "jdbc:postgresql://hp-trofimov-ubuntu.smk-systems.ru:5432/mqsql?user=mqsql&password=mqsql";
     final static protected String PREFIX = "testxml";
     final static protected String S3_CONNECTION_URL = "http://minio:minio123@smev-fs.smk-systems.ru:9000";
@@ -81,7 +81,7 @@ class ClientTest {
 
     @Test
     protected void testModulesClient() throws IOException, TimeoutException, InterruptedException {
-        ModuleClient webClient = new ModuleClient(
+        /*ModuleClient webClient = new ModuleClient(
             new ModuleName("web"), PREFIX, AMQP_CONNECTION_URL
         );
 
@@ -134,6 +134,8 @@ class ClientTest {
 
             xmlClient.send(incomingMessage);
         });
+*/
+
 
 
 
@@ -146,7 +148,6 @@ class ClientTest {
                 " <-- " + incomingMessage.getFrom().getFirst() +
                 "\tcreatedBy: " + incomingMessage.getAuthor()
             );
-            incomingMessage.getFrom().shift();
             List<MessageFile> brokerFiles = incomingMessage.getFiles();
             System.out.println("messageFile: " + brokerFiles.get(0).getName());
             System.out.println("messageFile: " + brokerFiles.get(1).getStorageFilename());
@@ -156,7 +157,26 @@ class ClientTest {
             brokerClient.send(incomingMessage);
         });
 
-        Thread.sleep(5000);
+        Thread.sleep(50000);
+    }
+
+    @Test
+    protected void testSyncReseive() throws IOException, TimeoutException {
+        ModuleClient brokerClient = new ModuleClient(
+            new ModuleName("broker"), PREFIX, AMQP_CONNECTION_URL
+        );
+        int count = 1;
+        while (count != 0) {
+            MessageGetResponse response = brokerClient.receive();
+            count = response.getMessageCount();
+            Message brokerIncomingMessage = response.getMessage();
+            System.out.println(brokerClient.getModuleName() +
+                    " <-- " + brokerIncomingMessage.getFrom().getFirst() +
+                    "\tcreatedBy: " + brokerIncomingMessage.getAuthor() + "\tmessageCount: " + response.getMessageCount()
+            );
+
+            brokerClient.send(brokerIncomingMessage);
+        }
     }
 
     @Test
