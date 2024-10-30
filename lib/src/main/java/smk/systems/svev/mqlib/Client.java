@@ -24,6 +24,8 @@ public abstract class Client {
     protected ClientConsumerFactory clientConsumerFactory;
     protected ObjectMapper objectMapper;
     protected Channel channel = null;
+    protected Integer prefetchCount;
+    protected Integer consumerDelay = 1000;
     protected Thread receiveThread;
 
     /**
@@ -73,10 +75,11 @@ public abstract class Client {
                     message.toString().getBytes(StandardCharsets.UTF_8)
             );
             status.setStatus("SENDED");
+            status.setStatusMessage(message.getBody());
             status.send();
         } catch (IOException e) {
             status.setStatus("ERROR");
-            status.setStatusMessage(e.getMessage());
+            status.setStatusMessage(e.getMessage()+ "\n\n\n" + message.getBody());
             try {
                 status.send();
             } catch (IOException ex) {
@@ -90,7 +93,7 @@ public abstract class Client {
      * Send custom status message to status queue, without event (error) details
      * @param message for getting params Message.getId
      *                  and Message.getFrom().getLast() (author)
-     * @param statusName SENDED, RECIEVED, ERROR or another one
+     * @param statusName SENDED, RECEIVED, ERROR or another one
      * @throws IOException
      */
     public void sendCustomStatus(Message message, String statusName) throws IOException {
@@ -101,24 +104,40 @@ public abstract class Client {
      * Send custom status message to status queue
      * @param message for getting params Message.getId
      *                  and Message.getFrom().getLast() (author)
-     * @param statusName SENDED, RECIEVED, ERROR or another one
+     * @param statusName SENDED, RECEIVED, ERROR or another one
      * @param statusMessage Event (error) details
      * @throws IOException
      */
     public void sendCustomStatus(Message message, String statusName, String statusMessage) throws IOException {
         Status customStatus = new Status(channel, statusCondition, getModuleName(), message.getId(), message.getAuthor());
         customStatus.setStatus(statusName);
-        if (!statusMessage.isEmpty()){
+
+        if (statusMessage != null) if (!statusMessage.isEmpty()) {
             customStatus.setStatusMessage(statusMessage);
         }
         customStatus.send();
     }
 
-    @Deprecated
-    public void receive(MessageReceiverCallback messageReceiverCallback) throws IOException {
-        Consumer consumer = clientConsumerFactory.newConsumer(getModuleName(), messageReceiverCallback);
-
-        channel.basicConsume(conditionFactory.getQueueName(), true, consumer);
+    public MessageGetResponse receive() throws IOException {
+        if (prefetchCount != null) {
+            channel.basicQos(prefetchCount);
+        }
+        GetResponse getResponse = channel.basicGet(conditionFactory.getQueueName(), true);
+        Message incomingMessage = null;
+        if (getResponse == null) return null;
+        if (getResponse.getBody().length > 0) {
+            String messageJson = new String(getResponse.getBody(), StandardCharsets.UTF_8);
+            incomingMessage = Message.fromString(messageJson);
+            Status status = new Status(channel, statusCondition, getModuleName(), incomingMessage.getId(), incomingMessage.getFrom().getLast());
+            status.setStatus("RECEIVED");
+            status.setStatusMessage(incomingMessage.getBody());
+            status.send();
+            ModuleName toModuleName = incomingMessage.getTo();
+            toModuleName.shift();
+            incomingMessage.setTo(toModuleName);
+        }
+        MessageGetResponse response = new MessageGetResponse(getResponse.getEnvelope(), getResponse.getProps(), incomingMessage, getResponse.getMessageCount());
+        return response;
     }
 
 
@@ -127,7 +146,10 @@ public abstract class Client {
             Consumer consumer = clientConsumerFactory.newConsumer(getModuleName(), messageReceiverCallback);
 
             while (true) {
-                Thread.sleep(1000);
+                Thread.sleep(consumerDelay);
+                if (prefetchCount != null) {
+                    channel.basicQos(prefetchCount);
+                }
                 channel.basicConsume(conditionFactory.getQueueName(), true, consumer);
             }
     }
@@ -135,7 +157,10 @@ public abstract class Client {
     protected void receiveThread(MessageReceiverCallback messageReceiverCallback) throws IOException, InterruptedException {
             Consumer consumer = clientConsumerFactory.newConsumer(getModuleName(), messageReceiverCallback);
 
-            Thread.sleep(1000);
+            Thread.sleep(consumerDelay);
+            if (prefetchCount != null) {
+                channel.basicQos(prefetchCount);
+            }
             channel.basicConsume(conditionFactory.getQueueName(), true, consumer);
     }
 
@@ -174,10 +199,23 @@ public abstract class Client {
 
     public void closeConnection() throws IOException, InterruptedException {
         if (receiveThread.isAlive()) {
-            Thread.sleep(1000);
+            Thread.sleep(consumerDelay);
             receiveThread.interrupt();
         }
         getConnection().close();
+    }
+
+    public void setPrefetchCount(Integer prefetchCount) {
+        this.prefetchCount = prefetchCount;
+        /*try {
+            this.channel.basicQos(prefetchCount);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }*/
+    }
+
+    public void setConsumerDelay(Integer consumerDelay) {
+        this.consumerDelay = consumerDelay;
     }
 
     public Connection getConnection(){

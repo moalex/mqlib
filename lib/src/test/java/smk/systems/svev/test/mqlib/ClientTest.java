@@ -21,11 +21,9 @@ import smk.systems.svev.mqlib.models.*;
 import smk.systems.svev.mqlib.utils.ColorDump;
 
 class ClientTest {
-    final static protected String AMQP_CONNECTION_URL = "amqp://guest:guest@192.168.2.249:5672";
+    final static protected String AMQP_CONNECTION_URL = "amqp://guest:guest@hp-trofimov-ubuntu.smk-systems.ru:5672";
     final static protected String DATABASE_CONNECTION_URL = "jdbc:postgresql://hp-trofimov-ubuntu.smk-systems.ru:5432/mqsql?user=mqsql&password=mqsql";
-    final static protected String PREFIX = "test07";
-
-//    final static protected String S3_CONNECTION_URL = "http://minioadmin:minioadmin@hp-trofimov-ubuntu.smk-systems.ru:9000";
+    final static protected String PREFIX = "testxml";
     final static protected String S3_CONNECTION_URL = "http://minio:minio123@smev-fs.smk-systems.ru:9000";
 
     @Test
@@ -60,7 +58,7 @@ class ClientTest {
         Condition.declare(
                 webClient.getChannel(),
                 new ModuleName(Arrays.asList( "xml", "broker", "web" )),
-                "test07"
+                PREFIX
         );
     }
 
@@ -115,6 +113,7 @@ class ClientTest {
         ));
 
         ColorDump.println(newMessage.getTo().get().toString(), ColorDump.ANSI_BLUE);
+        webClient.sendCustomStatus(newMessage, "INFO", "test");
 
         webClient.sendCustomStatus(newMessage, "CREATED", "Message with body: " + newMessage.getBody());
 
@@ -126,6 +125,7 @@ class ClientTest {
         ModuleClient xmlClient = new ModuleClient(
             new ModuleName("xml"), PREFIX, AMQP_CONNECTION_URL
         );
+        xmlClient.setPrefetchCount(0);
 
         xmlClient.receiveAsync((consumerTag, incomingMessage) -> {
             System.out.println(xmlClient.getModuleName() +
@@ -137,7 +137,8 @@ class ClientTest {
 
 
 
-        ModuleClient brokerClient = new ModuleClient(
+
+/*        ModuleClient brokerClient = new ModuleClient(
             new ModuleName("broker"), PREFIX, AMQP_CONNECTION_URL
         );
 
@@ -146,7 +147,6 @@ class ClientTest {
                 " <-- " + incomingMessage.getFrom().getFirst() +
                 "\tcreatedBy: " + incomingMessage.getAuthor()
             );
-            incomingMessage.getFrom().shift();
             List<MessageFile> brokerFiles = incomingMessage.getFiles();
             System.out.println("messageFile: " + brokerFiles.get(0).getName());
             System.out.println("messageFile: " + brokerFiles.get(1).getStorageFilename());
@@ -154,9 +154,31 @@ class ClientTest {
             brokerClient.sendCustomStatus(incomingMessage, "BROKER_TEST", "Broker test status message");
 
             brokerClient.send(incomingMessage);
-        });
+        });*/
 
-        Thread.sleep(5000);
+        Thread.sleep(50000);
+    }
+
+    @Test
+    protected void testSyncReseive() throws IOException, TimeoutException {
+        ModuleClient brokerClient = new ModuleClient(
+            new ModuleName("broker"), PREFIX, AMQP_CONNECTION_URL
+        );
+        while (true) {
+            MessageGetResponse response = brokerClient.receive();
+            if (response == null) break;
+
+            Message brokerIncomingMessage = response.getMessage();
+            System.out.println(brokerClient.getModuleName() +
+                    " <-- " + brokerIncomingMessage.getFrom().getFirst() +
+                    "\tcreatedBy: " + brokerIncomingMessage.getAuthor() +
+                    "\tmessageCount: " + response.getMessageCount()
+            );
+
+            brokerClient.send(brokerIncomingMessage);
+
+            if (response.getMessageCount() == 0) break;
+        }
     }
 
     @Test

@@ -29,6 +29,7 @@ public class ClientConsumerFactory {
                     message = Message.fromString(messageJson);
                     Status status = new Status(channel, statusCondition, moduleName, message.getId(), message.getFrom().getLast());
                     status.setStatus("RECEIVED");
+                    status.setStatusMessage(message.getBody());
                     status.send();
 
                     ModuleName toModuleName = message.getTo();
