@@ -1,5 +1,5 @@
 {
-	    "rabbit_url": "http://127.0.0.1:15672",
+	    "rabbit_url": "http://smev-mq.smk-systems.ru:15672",
 	        "rabbit_user": "guest",
 		    "rabbit_pass": "guest",
 		        "publish_port": "9419",
