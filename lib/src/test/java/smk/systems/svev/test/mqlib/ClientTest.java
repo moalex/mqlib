@@ -168,6 +168,8 @@ class ClientTest {
         int count = 1;
         while (count != 0) {
             MessageGetResponse response = brokerClient.receive();
+            if (response == null) continue;
+
             count = response.getMessageCount();
             Message brokerIncomingMessage = response.getMessage();
             System.out.println(brokerClient.getModuleName() +
