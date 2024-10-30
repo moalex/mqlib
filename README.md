@@ -279,18 +279,20 @@ import smk.systems.svev.mqlib.models.MessageGetResponse;
             new ModuleName("broker"), "test07",
             "amqp://guest:guest@smev-mq.smk-systems.ru:5672"
         );
-        int count = 1;
-        while (count != 0) {
+        while (true) {
             MessageGetResponse response = brokerClient.receive();
-            if (response == null) continue;
-            count = response.getMessageCount();
+            if (response == null) break;
+
             Message brokerIncomingMessage = response.getMessage();
             System.out.println(brokerClient.getModuleName() +
                     " <-- " + brokerIncomingMessage.getFrom().getFirst() +
-                    "\tcreatedBy: " + brokerIncomingMessage.getAuthor() + "\tmessageCount: " + response.getMessageCount()
+                    "\tcreatedBy: " + brokerIncomingMessage.getAuthor() + 
+                    "\tmessageCount: " + response.getMessageCount()
             );
 
             brokerClient.send(brokerIncomingMessage);
+            
+            if (response.getMessageCount() == 0) break;
         }
     }
 ```

@@ -81,7 +81,7 @@ class ClientTest {
 
     @Test
     protected void testModulesClient() throws IOException, TimeoutException, InterruptedException {
-        /*ModuleClient webClient = new ModuleClient(
+        ModuleClient webClient = new ModuleClient(
             new ModuleName("web"), PREFIX, AMQP_CONNECTION_URL
         );
 
@@ -134,12 +134,11 @@ class ClientTest {
 
             xmlClient.send(incomingMessage);
         });
-*/
 
 
 
 
-        ModuleClient brokerClient = new ModuleClient(
+/*        ModuleClient brokerClient = new ModuleClient(
             new ModuleName("broker"), PREFIX, AMQP_CONNECTION_URL
         );
 
@@ -155,7 +154,7 @@ class ClientTest {
             brokerClient.sendCustomStatus(incomingMessage, "BROKER_TEST", "Broker test status message");
 
             brokerClient.send(incomingMessage);
-        });
+        });*/
 
         Thread.sleep(50000);
     }
@@ -165,19 +164,20 @@ class ClientTest {
         ModuleClient brokerClient = new ModuleClient(
             new ModuleName("broker"), PREFIX, AMQP_CONNECTION_URL
         );
-        int count = 1;
-        while (count != 0) {
+        while (true) {
             MessageGetResponse response = brokerClient.receive();
-            if (response == null) continue;
+            if (response == null) break;
 
-            count = response.getMessageCount();
             Message brokerIncomingMessage = response.getMessage();
             System.out.println(brokerClient.getModuleName() +
                     " <-- " + brokerIncomingMessage.getFrom().getFirst() +
-                    "\tcreatedBy: " + brokerIncomingMessage.getAuthor() + "\tmessageCount: " + response.getMessageCount()
+                    "\tcreatedBy: " + brokerIncomingMessage.getAuthor() +
+                    "\tmessageCount: " + response.getMessageCount()
             );
 
             brokerClient.send(brokerIncomingMessage);
+
+            if (response.getMessageCount() == 0) break;
         }
     }
 
