@@ -6,10 +6,50 @@ services:
     container_name: rabbit_lib
     image: rabbitmq:3-management
     restart: always
+    volumes:
+      - ./rabbit/enabled_plugins:/etc/rabbitmq/enabled_plugins
+      - ./rabbit/rabbitmq-env.conf:/etc/rabbitmq/rabbitmq-env.conf
+        #      - ./rabbit/config.json:/etc/rabbitmq/config.json
+        #- ./rabbit/rabbitmq_exporter:/etc/rabbitmq/rabbitmq_exporter
+        #command: >
+        # bash -c "cd etc/rabbitmq
+        #&& chmod +x rabbitmq_exporter
+        # && ./rabbitmq_exporter -config-file config.json"
     ports:
       - "15672:15672"
       - "5672:5672"
       - "5673:5673"
+      - "5552:5552"
+      - "15692:15692"
+        #- "9419:9419"
+    networks:
+      - lib
+
+
+  rabbit_exporter:
+    container_name: exporter
+    image: rabbitmq:3-management
+    restart: always
+    volumes:
+      - ./rabbit/config.json:/etc/rabbitmq/config.json
+      - ./rabbit/rabbitmq_exporter:/etc/rabbitmq/rabbitmq_exporter
+    command: >
+      bash -c "cd etc/rabbitmq
+      && chmod +x rabbitmq_exporter
+      && ./rabbitmq_exporter -config-file config.json"
+    ports:
+      - "9419:9419"
+    networks:
+      - lib
+
+
+  prometheus:
+    image: prom/prometheus
+    restart: always
+    volumes:
+      - "./prometheus.yml:/etc/prometheus/prometheus.yml"
+    ports:
+      - "9090:9090"
     networks:
       - lib
 
