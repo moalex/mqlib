@@ -42,6 +42,15 @@ services:
     networks:
       - lib
 
+
+  prometheus:
+    image: prom/prometheus
+    restart: always
+    volumes:
+      - "prometheus.yml:/etc/prometheus/prometheus.yml"
+    ports:
+      - "9090:9090"
+
   fs:
     image: "minio/minio:RELEASE.2022-08-22T23-53-06Z.fips"
     container_name: file-storage_lib
