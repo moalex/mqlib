@@ -47,9 +47,11 @@ services:
     image: prom/prometheus
     restart: always
     volumes:
-      - "prometheus.yml:/etc/prometheus/prometheus.yml"
+      - "./prometheus.yml:/etc/prometheus/prometheus.yml"
     ports:
       - "9090:9090"
+    networks:
+      - lib
 
   fs:
     image: "minio/minio:RELEASE.2022-08-22T23-53-06Z.fips"
