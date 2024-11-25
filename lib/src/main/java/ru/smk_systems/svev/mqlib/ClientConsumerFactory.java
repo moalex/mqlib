@@ -1,9 +1,9 @@
-package smk.systems.svev.mqlib;
+package ru.smk_systems.svev.mqlib;
 
 import com.rabbitmq.client.*;
-import smk.systems.svev.mqlib.common.Condition;
-import smk.systems.svev.mqlib.common.Database;
-import smk.systems.svev.mqlib.models.*;
+import ru.smk_systems.svev.mqlib.common.Condition;
+import ru.smk_systems.svev.mqlib.common.Database;
+import ru.smk_systems.svev.mqlib.models.*;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

@@ -1,6 +1,6 @@
-package smk.systems.svev.mqlib;
+package ru.smk_systems.svev.mqlib;
 
-import smk.systems.svev.mqlib.models.ModuleName;
+import ru.smk_systems.svev.mqlib.models.ModuleName;
 
 import java.io.IOException;
 import java.util.concurrent.TimeoutException;
@@ -16,7 +16,7 @@ public class ModuleClient extends Client {
      * @see Client
      * @see ClientConsumerFactory
      * @see ModuleName
-     * @see smk.systems.svev.mqlib.common.RabbitConnection
+     * @see ru.smk_systems.svev.mqlib.common.RabbitConnection
      */
     public ModuleClient(ModuleName moduleName, String prefix, String url) throws IOException, TimeoutException {
         super(moduleName, prefix, url);

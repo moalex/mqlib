@@ -1,4 +1,4 @@
-package smk.systems.svev.mqlib.common;
+package ru.smk_systems.svev.mqlib.common;
 import lombok.*;
 
 @Getter

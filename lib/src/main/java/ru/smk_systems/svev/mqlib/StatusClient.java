@@ -1,12 +1,12 @@
-package smk.systems.svev.mqlib;
+package ru.smk_systems.svev.mqlib;
 
 import com.rabbitmq.client.*;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.concurrent.TimeoutException;
-import smk.systems.svev.mqlib.common.Database;
-import smk.systems.svev.mqlib.models.ModuleName;
-import smk.systems.svev.mqlib.models.StatusReceiverCallback;
+import ru.smk_systems.svev.mqlib.common.Database;
+import ru.smk_systems.svev.mqlib.models.ModuleName;
+import ru.smk_systems.svev.mqlib.models.StatusReceiverCallback;
 
 
 public class StatusClient extends Client  {

@@ -1,4 +1,4 @@
-package smk.systems.svev.mqlib.models;
+package ru.smk_systems.svev.mqlib.models;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -17,7 +17,7 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.util.UUID;
 
-import smk.systems.svev.mqlib.common.Condition;
+import ru.smk_systems.svev.mqlib.common.Condition;
 
 @Getter
 @Setter
@@ -46,7 +46,7 @@ public class Status {
      *                        conditionFactory.newCondition("status");
      * @param moduleName name of module, where the story takes place
      * @param messageId message id from Message messageId
-     * @see smk.systems.svev.mqlib.Client
+     * @see ru.smk_systems.svev.mqlib.Client
      */
     public Status(Channel channel, Condition statusCondition, String moduleName, UUID messageId, String moduleNameAuthor) {
         this.channel = channel;

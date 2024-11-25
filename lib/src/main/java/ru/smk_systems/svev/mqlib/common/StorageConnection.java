@@ -1,4 +1,4 @@
-package smk.systems.svev.mqlib.common;
+package ru.smk_systems.svev.mqlib.common;
 
 import java.io.*;
 import java.net.URI;
@@ -17,13 +17,13 @@ import io.minio.errors.*;
 import io.minio.http.Method;
 import io.minio.messages.Item;
 import lombok.Getter;
-import smk.systems.svev.mqlib.models.Message;
+import ru.smk_systems.svev.mqlib.models.Message;
 
 /**
  * Storage operations
  * @code new StorageConnection(UUID.fromString("63ffd87a-daf0-4571-b288-403063e581b5");
- * @see smk.systems.svev.mqlib.models.Message#setFiles(List)
- * @see smk.systems.svev.mqlib.models.MessageFile
+ * @see ru.smk_systems.svev.mqlib.models.Message#setFiles(List)
+ * @see ru.smk_systems.svev.mqlib.models.MessageFile
  */
 @Getter
 public class StorageConnection {
@@ -37,8 +37,8 @@ public class StorageConnection {
 	 * @param url minio connection url
 	 * @code StorageConnection storage = new StorageConnection("http://minioadmin:minioadmin@hp-trofimov-ubuntu.smk-systems.ru:9000");
 	 * 		 storage.setPath(message.getId);
-	 * @see smk.systems.svev.mqlib.models.Message#setFiles(List)
-	 * @see smk.systems.svev.mqlib.models.MessageFile
+	 * @see ru.smk_systems.svev.mqlib.models.Message#setFiles(List)
+	 * @see ru.smk_systems.svev.mqlib.models.MessageFile
 	 * @see #setPath(UUID)
 	 * @throws IOException
 	 * @throws TimeoutException

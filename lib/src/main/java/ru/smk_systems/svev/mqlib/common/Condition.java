@@ -1,11 +1,11 @@
-package smk.systems.svev.mqlib.common;
+package ru.smk_systems.svev.mqlib.common;
 
 import com.rabbitmq.client.BuiltinExchangeType;
 import com.rabbitmq.client.Channel;
 import lombok.Getter;
 import com.rabbitmq.client.AMQP.Queue;
 import com.rabbitmq.client.AMQP.Exchange;
-import smk.systems.svev.mqlib.models.ModuleName;
+import ru.smk_systems.svev.mqlib.models.ModuleName;
 
 import java.io.IOException;
 

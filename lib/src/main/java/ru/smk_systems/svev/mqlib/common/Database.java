@@ -1,4 +1,4 @@
-package smk.systems.svev.mqlib.common;
+package ru.smk_systems.svev.mqlib.common;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -6,7 +6,7 @@ import lombok.Setter;
 
 import javax.sql.DataSource;
 import org.postgresql.ds.PGSimpleDataSource;
-import smk.systems.svev.mqlib.models.Status;
+import ru.smk_systems.svev.mqlib.models.Status;
 
 import java.io.BufferedReader;
 import java.io.IOException;

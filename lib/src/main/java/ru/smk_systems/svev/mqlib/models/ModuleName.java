@@ -1,4 +1,4 @@
-package smk.systems.svev.mqlib.models;
+package ru.smk_systems.svev.mqlib.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
