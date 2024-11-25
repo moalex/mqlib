@@ -24,6 +24,12 @@ Usage
 ### build.gradle
 
 ```groovy
+repositories {
+    maven {
+        url "https://nexus.smk-systems.ru/repository/common-utils/"
+    }
+}
+
 dependencies {
     implementation 'com.rabbitmq:amqp-client:5.20.0'
     implementation 'org.postgresql:postgresql:42.7.3' // Only for StatusListener
