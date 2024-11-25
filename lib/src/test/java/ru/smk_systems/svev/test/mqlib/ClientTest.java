@@ -1,6 +1,7 @@
-package smk.systems.svev.test.mqlib;
+package ru.smk_systems.svev.test.mqlib;
 
 import io.minio.errors.*;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
@@ -20,6 +21,7 @@ import ru.smk_systems.svev.mqlib.common.StorageConnection;
 import ru.smk_systems.svev.mqlib.models.*;
 import ru.smk_systems.svev.mqlib.utils.ColorDump;
 
+@Disabled
 class ClientTest {
     final static protected String AMQP_CONNECTION_URL = "amqp://guest:guest@smev-mq.smk-systems.ru:5672";
     final static protected String DATABASE_CONNECTION_URL = "jdbc:postgresql://hp-trofimov-ubuntu.smk-systems.ru:5432/mqsql?user=mqsql&password=mqsql";

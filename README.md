@@ -9,15 +9,6 @@ Links
 ### [RabbitMQ Management](http://smev-mq.smk-systems.ru:15672/)
 
 
-Build
-=====
-
-```bash
-gradle jar
-mkdir -p "$YOUR_PROJECT/libs/mqlib"; cp -f "./libs/build/libs/lib.jar" "$YOUR_PROJECT/libs/mqlib/"
-```
-
-
 Usage
 =====
 

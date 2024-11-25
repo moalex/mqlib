@@ -1,4 +1,4 @@
-package smk.systems.svev.test.mqlib;
+package ru.smk_systems.svev.test.mqlib;
 
 
 import org.junit.jupiter.api.Assertions;
@@ -58,6 +58,7 @@ public class ClientContainerTest {
                     new ModuleName(Arrays.asList( "xml", "status" )),
                     PREFIX
             );
+            ColorDump.println(PREFIX);
         } catch (IOException | TimeoutException e) {
             throw new RuntimeException(e);
         }
