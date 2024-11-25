@@ -3,7 +3,7 @@ services:
   - nexus.smk-systems.ru:5000/docker:dind
 
 variables:
-  OPTS: 
+  OPTS: ""
   GIT_STRATEGY: clone
   # -- via https://java.testcontainers.org/supported_docker_environment/continuous_integration/gitlab_ci/
   # Instruct Testcontainers to use the daemon of DinD, use port 2375 for non-tls connections.
