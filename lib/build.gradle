@@ -9,6 +9,7 @@
 plugins {
     // Apply the java-library plugin for API and implementation separation.
     id 'java-library'
+    id 'maven-publish'
 }
 
 tasks.named('jar') {
@@ -55,6 +56,37 @@ testing {
         }
     }
 }
+
+publishing {
+    publications {
+        maven(MavenPublication) {
+            groupId = 'ru.smk-systems.svev'
+            artifactId = 'mqlib'
+            version = '1.0.0'
+            artifact jar
+            pom {
+                packaging = "jar"
+                name = "MQLib"
+            }
+        }
+
+    }
+    repositories {
+        def nexusUrl = project.findProperty('nexus.repository.url') ?: "https://nexus.smk-systems.ru"
+        def repoUrl = "${nexusUrl}/repository/common-utils"
+        def repoUsername = project.findProperty('nexus.repository.username') ?: ""
+        def repoPassword = project.findProperty('nexus.repository.password') ?: ""
+
+        maven {
+            url = uri(repoUrl)
+            credentials {
+                username = repoUsername
+                password = repoPassword
+            }
+        }
+    }
+}
+
 
 // Apply a specific Java toolchain to ease working on different environme   nts.
 java {

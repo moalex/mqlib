@@ -1,2 +1,7 @@
 /.gradle
 /.idea
+
+# Ignore vim files:
+*~
+*.swp
+*.swo
