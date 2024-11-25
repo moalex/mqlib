@@ -1,6 +1,6 @@
-image: nexus.smk-systems.ru:5000/docker:latest
+image: ${DOCKER_REGISTRY}/docker:latest
 services:
-  - nexus.smk-systems.ru:5000/docker:dind
+  - ${DOCKER_REGISTRY}/docker:dind
 
 variables:
   OPTS: ""
@@ -11,9 +11,8 @@ variables:
   # Instruct Docker not to start over TLS.
   DOCKER_TLS_CERTDIR: ""
   # Improve performance with overlayfs.
-  DOCKER_DRIVER: overlay2
+  DOCKER_DRIVER: "overlay2"
 
-  DOCKER_REGISTRY: nexus.smk-systems.ru:5000
 
 stages:
   - test
@@ -22,14 +21,14 @@ stages:
 
 
 test:
-  image: nexus.smk-systems.ru:5000/gradle:8.7-jdk17
+  image: ${DOCKER_REGISTRY}/docker:27.1.2
   stage: test
   before_script:
-    - export APP_VERSION=`gradle -q version`
+    - export APP_VERSION=`./gradlew -q version`
     - echo "--- TESTING mqlib_v${APP_VERSION} ---"
+    - echo "APP_VERSION=${APP_VERSION}" > .env
   script:
-    - gradle test
-    - echo "APP_VERSION=${APP_VERSION}" >> .env
+    - ./gradlew test
   artifacts:
     paths:
       - lib/build/test-results/test/**/TEST-*.xml
@@ -42,10 +41,12 @@ test:
 
 
 build:
-  image: nexus.smk-systems.ru:5000/gradle:8.7-jdk17
+  image: ${DOCKER_REGISTRY}/gradle:8.7-jdk17
   stage: build
+  dependencies:
+    - test
   script:
-    - gradle clean build ${OPTS}
+    - gradle -x test clean build ${OPTS}
   artifacts:
     paths:
       - lib/build/libs/*.jar
@@ -54,7 +55,7 @@ build:
 
 
 publish:
-  image: nexus.smk-systems.ru:5000/gradle:8.7-jdk17
+  image: ${DOCKER_REGISTRY}/gradle:8.7-jdk17
   stage: publish
   script: |-
     - gradle publish \
