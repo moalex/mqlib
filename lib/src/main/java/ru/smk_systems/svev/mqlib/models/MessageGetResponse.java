@@ -1,4 +1,4 @@
-package smk.systems.svev.mqlib.models;
+package ru.smk_systems.svev.mqlib.models;
 
 import com.rabbitmq.client.AMQP.BasicProperties;
 import com.rabbitmq.client.Envelope;

@@ -24,6 +24,12 @@ Usage
 ### build.gradle
 
 ```groovy
+repositories {
+    maven {
+        url "https://nexus.smk-systems.ru/repository/common-utils/"
+    }
+}
+
 dependencies {
     implementation 'com.rabbitmq:amqp-client:5.20.0'
     implementation 'org.postgresql:postgresql:42.7.3' // Only for StatusListener
@@ -32,7 +38,7 @@ dependencies {
     implementation 'io.micrometer:micrometer-core:1.13.0'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.1'
     
-    implementation files("libs/mqlib/lib.jar")
+    implementation 'ru.smk-systems.svev:mqlib:1.0.0'
 }
 ```
 
@@ -58,7 +64,7 @@ dependencies {
 
 
 ```java
-import smk.systems.svev.mqlib.common.StorageConnection;
+import ru.smk_systems.svev.mqlib.common.StorageConnection;
 
     public static void main(String[] args) {
         StorageConnection storage = new StorageConnection("http://minio:minio123@smev-fs.smk-systems.ru:9000");
@@ -99,8 +105,8 @@ import smk.systems.svev.mqlib.common.StorageConnection;
 Declare queues, exchange and bind routing keys
 
 ```java
-import smk.systems.svev.mqlib.models.ModuleName;
-import smk.systems.svev.mqlib.common.Condition;
+import ru.smk_systems.svev.mqlib.models.ModuleName;
+import ru.smk_systems.svev.mqlib.common.Condition;
 
     public static void main(String[] args) {
         Condition.declare(
@@ -116,10 +122,10 @@ import smk.systems.svev.mqlib.common.Condition;
 ### WebClient
 
 ```java
-import smk.systems.svev.mqlib.ModuleClient;
-import smk.systems.svev.mqlib.models.ModuleName;
-import smk.systems.svev.mqlib.models.Message;
-import smk.systems.svev.mqlib.models.MessageFile;
+import ru.smk_systems.svev.mqlib.ModuleClient;
+import ru.smk_systems.svev.mqlib.models.ModuleName;
+import ru.smk_systems.svev.mqlib.models.Message;
+import ru.smk_systems.svev.mqlib.models.MessageFile;
 
     public static void main(String[] args) {
         ModuleClient webClient = new ModuleClient(
@@ -182,9 +188,9 @@ dependencies {
 
 
 ```java
-import smk.systems.svev.mqlib.StatusClient;
-import smk.systems.svev.mqlib.models.Status;
-import smk.systems.svev.mqlib.utils.ColorDump;
+import ru.smk_systems.svev.mqlib.StatusClient;
+import ru.smk_systems.svev.mqlib.models.Status;
+import ru.smk_systems.svev.mqlib.utils.ColorDump;
 
     public static void main(String[] args) {
         StatusClient statusClient = new StatusClient(
@@ -208,9 +214,9 @@ import smk.systems.svev.mqlib.utils.ColorDump;
 ### XmlClient
 
 ```java
-import smk.systems.svev.mqlib.ModuleClient;
-import smk.systems.svev.mqlib.models.ModuleName;
-import smk.systems.svev.mqlib.models.Message;
+import ru.smk_systems.svev.mqlib.ModuleClient;
+import ru.smk_systems.svev.mqlib.models.ModuleName;
+import ru.smk_systems.svev.mqlib.models.Message;
 
     public static void main(String[] args) {
         ModuleClient xmlClient = new ModuleClient(
@@ -235,10 +241,10 @@ import smk.systems.svev.mqlib.models.Message;
 ### BrokerClient
 
 ```java
-import smk.systems.svev.mqlib.ModuleClient;
-import smk.systems.svev.mqlib.models.ModuleName;
-import smk.systems.svev.mqlib.models.Message;
-import smk.systems.svev.mqlib.models.MessageFile;
+import ru.smk_systems.svev.mqlib.ModuleClient;
+import ru.smk_systems.svev.mqlib.models.ModuleName;
+import ru.smk_systems.svev.mqlib.models.Message;
+import ru.smk_systems.svev.mqlib.models.MessageFile;
 
     public static void main(String[] args) {
         ModuleClient brokerClient = new ModuleClient(
@@ -268,11 +274,11 @@ import smk.systems.svev.mqlib.models.MessageFile;
 ### Sync
 
 ```java
-import smk.systems.svev.mqlib.ModuleClient;
-import smk.systems.svev.mqlib.models.ModuleName;
-import smk.systems.svev.mqlib.models.Message;
-import smk.systems.svev.mqlib.models.MessageFile;
-import smk.systems.svev.mqlib.models.MessageGetResponse;
+import ru.smk_systems.svev.mqlib.ModuleClient;
+import ru.smk_systems.svev.mqlib.models.ModuleName;
+import ru.smk_systems.svev.mqlib.models.Message;
+import ru.smk_systems.svev.mqlib.models.MessageFile;
+import ru.smk_systems.svev.mqlib.models.MessageGetResponse;
 
     public static void main(String[] args) {
         ModuleClient brokerClient = new ModuleClient(

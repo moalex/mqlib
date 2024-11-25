@@ -1,4 +1,4 @@
-package smk.systems.svev.mqlib.models;
+package ru.smk_systems.svev.mqlib.models;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -11,8 +11,8 @@ import java.util.UUID;
 /**
  * File business data
  * @code new MessageFile();
- * @see smk.systems.svev.mqlib.models.Message#setFiles(List)
- * @see smk.systems.svev.mqlib.common.StorageConnection
+ * @see ru.smk_systems.svev.mqlib.models.Message#setFiles(List)
+ * @see ru.smk_systems.svev.mqlib.common.StorageConnection
  */
 @Getter
 @Setter
@@ -37,7 +37,7 @@ public class MessageFile {
      * @param name Имя файла (связка с файлом в бизнес-данных сообщения)
      * @param mimeType Тип файла
      * @code    new MessageFile("fileid1", "filename1.txt", "text/plain");
-     * @see smk.systems.svev.mqlib.models.Message#setFiles(List)
+     * @see ru.smk_systems.svev.mqlib.models.Message#setFiles(List)
      */
     public MessageFile(String id, String name, String mimeType) {
         this.id = id;
@@ -59,7 +59,7 @@ public class MessageFile {
                                 "ftp", "ftp://user:password@localhost",
                                 "/upload",
                                 "filename2.txt")
-     * @see smk.systems.svev.mqlib.models.Message#setFiles(List)
+     * @see ru.smk_systems.svev.mqlib.models.Message#setFiles(List)
      */
     public MessageFile(String id, String name, String mimeType, String storageType, String storageUrl, String storagePath, String storageFilename) {
         this.id = id;

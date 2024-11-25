@@ -1,4 +1,4 @@
-package smk.systems.svev.mqlib;
+package ru.smk_systems.svev.mqlib;
 
 import com.rabbitmq.client.*;
 
@@ -7,10 +7,10 @@ import java.io.IOException;
 import java.util.concurrent.TimeoutException;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import smk.systems.svev.mqlib.common.Condition;
-import smk.systems.svev.mqlib.common.ConditionFactory;
-import smk.systems.svev.mqlib.common.RabbitConnection;
-import smk.systems.svev.mqlib.models.*;
+import ru.smk_systems.svev.mqlib.common.Condition;
+import ru.smk_systems.svev.mqlib.common.ConditionFactory;
+import ru.smk_systems.svev.mqlib.common.RabbitConnection;
+import ru.smk_systems.svev.mqlib.models.*;
 
 public abstract class Client {
     protected RabbitConnection rabbitConnection;

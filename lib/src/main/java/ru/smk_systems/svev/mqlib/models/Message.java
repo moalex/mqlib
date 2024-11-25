@@ -1,4 +1,4 @@
-package smk.systems.svev.mqlib.models;
+package ru.smk_systems.svev.mqlib.models;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -8,7 +8,7 @@ import java.util.UUID;
 
 /**
  * @see Message
- * @see smk.systems.svev.mqlib.Client#send(Message)
+ * @see ru.smk_systems.svev.mqlib.Client#send(Message)
  */
 @Getter
 @Setter

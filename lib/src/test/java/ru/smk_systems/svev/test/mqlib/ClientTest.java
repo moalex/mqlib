@@ -13,12 +13,12 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeoutException;
 import java.io.IOException;
-import smk.systems.svev.mqlib.ModuleClient;
-import smk.systems.svev.mqlib.StatusClient;
-import smk.systems.svev.mqlib.common.Condition;
-import smk.systems.svev.mqlib.common.StorageConnection;
-import smk.systems.svev.mqlib.models.*;
-import smk.systems.svev.mqlib.utils.ColorDump;
+import ru.smk_systems.svev.mqlib.ModuleClient;
+import ru.smk_systems.svev.mqlib.StatusClient;
+import ru.smk_systems.svev.mqlib.common.Condition;
+import ru.smk_systems.svev.mqlib.common.StorageConnection;
+import ru.smk_systems.svev.mqlib.models.*;
+import ru.smk_systems.svev.mqlib.utils.ColorDump;
 
 class ClientTest {
     final static protected String AMQP_CONNECTION_URL = "amqp://guest:guest@smev-mq.smk-systems.ru:5672";
