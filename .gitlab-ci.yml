@@ -1,0 +1,56 @@
+
+services:
+  - name: ${DOCKER_REGISTRY}/docker:dind
+    command: ["--tls=false"]
+
+variables:
+  OPTS: ""
+
+stages:
+  - test
+  - build
+  - publish
+
+test:
+  image: ${DOCKER_REGISTRY}/gradle:8.7-jdk17-docker
+  stage: test
+  before_script:
+    - export APP_VERSION=`./gradlew -q version`
+    - echo "--- TESTING mqlib_v${APP_VERSION} ---"
+    - echo "APP_VERSION=${APP_VERSION}" > .env
+  script:
+    - ./gradlew test
+  artifacts:
+    paths:
+      - lib/build/test-results/test/**/TEST-*.xml
+      - lib/build/reports/tests/test/*
+    reports:
+      junit: ${CI_PROJECT_DIR}/lib/build/test-results/**/*.xml
+      dotenv: .env
+    when: always
+    expire_in: 1 week
+
+
+build:
+  image: ${DOCKER_REGISTRY}/gradle:8.7-jdk17
+  stage: build
+  dependencies:
+    - test
+  script:
+    - gradle -x test clean build ${OPTS}
+  artifacts:
+    paths:
+      - lib/build/libs/*.jar
+    expire_in: 1 week
+
+
+
+publish:
+  image: ${DOCKER_REGISTRY}/gradle:8.7-jdk17
+  stage: publish
+  script: |-
+    - gradle publish \
+        -Pnexus.repository.url=${NEXUS_URL} \
+        -Pnexus.repository.username=${NEXUS_USERNAME} \
+        -Pnexus.repository.password=${NEXUS_PASSWORD} \
+        ${OPTS}
