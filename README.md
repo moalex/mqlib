@@ -29,7 +29,7 @@ dependencies {
     implementation 'io.micrometer:micrometer-core:1.13.0'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.1'
     
-    implementation 'ru.smk-systems.svev:mqlib:1.0.0'
+    implementation 'ru.smk-systems.svev:mqlib:1.0.2'
 }
 ```
 
