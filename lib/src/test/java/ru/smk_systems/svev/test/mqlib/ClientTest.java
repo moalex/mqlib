@@ -87,6 +87,8 @@ class ClientTest {
             new ModuleName("web"), PREFIX, AMQP_CONNECTION_URL
         );
 
+//        webClient.setSilent(true);
+
         webClient.receiveAsync((consumerTag, incomingMessage) -> {
             System.out.println(webClient.getModuleName() +
                 " <-- " + incomingMessage.getFrom().getFirst()
@@ -99,7 +101,7 @@ class ClientTest {
         newMessage.setId(UUID.randomUUID());
 
         newMessage.setTo(new ModuleName(Arrays.asList(
-            "xml", "broker", "web"
+            "xml", "web"
         )));
 
         Condition.declare(webClient.getChannel(), newMessage.getTo(), PREFIX);
@@ -127,6 +129,7 @@ class ClientTest {
         ModuleClient xmlClient = new ModuleClient(
             new ModuleName("xml"), PREFIX, AMQP_CONNECTION_URL
         );
+//        xmlClient.setSilent(true);
         xmlClient.setPrefetchCount(0);
 
         xmlClient.receiveAsync((consumerTag, incomingMessage) -> {

@@ -27,6 +27,7 @@ public abstract class Client {
     protected Integer prefetchCount;
     protected Integer consumerDelay = 1000;
     protected Thread receiveThread;
+    private boolean silent = false;
 
     /**
      *
@@ -74,14 +75,16 @@ public abstract class Client {
                     basicProperties,
                     message.toString().getBytes(StandardCharsets.UTF_8)
             );
-            status.setStatus("SENDED");
-            status.setStatusMessage(message.getBody());
-            status.send();
+            if (!silent) {
+                status.setStatus("SENDED");
+                status.setStatusMessage(message.getBody());
+                status.send();
+            }
         } catch (IOException e) {
             status.setStatus("ERROR");
             status.setStatusMessage(e.getMessage()+ "\n\n\n" + message.getBody());
             try {
-                status.send();
+                if (!silent) status.send();
             } catch (IOException ex) {
                 System.err.println("Status `"+e.getMessage()+"` on Message ERROR, can't by send to Error queue");
 //                throw new RuntimeException(ex);
@@ -97,6 +100,7 @@ public abstract class Client {
      * @throws IOException
      */
     public void sendCustomStatus(Message message, String statusName) throws IOException {
+        if (silent) return;
         sendCustomStatus(message, statusName, null);
     }
 
@@ -109,6 +113,8 @@ public abstract class Client {
      * @throws IOException
      */
     public void sendCustomStatus(Message message, String statusName, String statusMessage) throws IOException {
+        if (silent) return;
+
         Status customStatus = new Status(channel, statusCondition, getModuleName(), message.getId(), message.getAuthor());
         customStatus.setStatus(statusName);
 
@@ -128,10 +134,12 @@ public abstract class Client {
         if (getResponse.getBody().length > 0) {
             String messageJson = new String(getResponse.getBody(), StandardCharsets.UTF_8);
             incomingMessage = Message.fromString(messageJson);
-            Status status = new Status(channel, statusCondition, getModuleName(), incomingMessage.getId(), incomingMessage.getFrom().getLast());
-            status.setStatus("RECEIVED");
-            status.setStatusMessage(incomingMessage.getBody());
-            status.send();
+            if (!silent) {
+                Status status = new Status(channel, statusCondition, getModuleName(), incomingMessage.getId(), incomingMessage.getFrom().getLast());
+                status.setStatus("RECEIVED");
+                status.setStatusMessage(incomingMessage.getBody());
+                status.send();
+            }
             ModuleName toModuleName = incomingMessage.getTo();
             toModuleName.shift();
             incomingMessage.setTo(toModuleName);
@@ -143,7 +151,7 @@ public abstract class Client {
 
     @Deprecated
     protected void receiveWhile(MessageReceiverCallback messageReceiverCallback) throws IOException, InterruptedException {
-            Consumer consumer = clientConsumerFactory.newConsumer(getModuleName(), messageReceiverCallback);
+            Consumer consumer = clientConsumerFactory.newConsumer(getModuleName(), messageReceiverCallback, silent);
 
             while (true) {
                 Thread.sleep(consumerDelay);
@@ -155,7 +163,7 @@ public abstract class Client {
     }
 
     protected void receiveThread(MessageReceiverCallback messageReceiverCallback) throws IOException, InterruptedException {
-            Consumer consumer = clientConsumerFactory.newConsumer(getModuleName(), messageReceiverCallback);
+            Consumer consumer = clientConsumerFactory.newConsumer(getModuleName(), messageReceiverCallback, silent);
 
             Thread.sleep(consumerDelay);
             if (prefetchCount != null) {
@@ -224,5 +232,13 @@ public abstract class Client {
 
     public Channel getChannel(){
         return channel;
+    }
+
+    /**
+     * Disable status messages
+     * @param silent
+     */
+    public void setSilent(boolean silent) {
+        this.silent = silent;
     }
 }

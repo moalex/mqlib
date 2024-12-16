@@ -19,6 +19,10 @@ public class ClientConsumerFactory {
     }
 
     protected Consumer newConsumer(String moduleName, MessageReceiverCallback messageReceiverCallback) {
+        return newConsumer(moduleName, messageReceiverCallback, false);
+    }
+
+    protected Consumer newConsumer(String moduleName, MessageReceiverCallback messageReceiverCallback, boolean silent) {
         Consumer consumer = new DefaultConsumer(channel) {
             @Override
             public void handleDelivery(String consumerTag, Envelope envelope,
@@ -27,11 +31,12 @@ public class ClientConsumerFactory {
                 if (body.length > 0) {
                     String messageJson = new String(body, StandardCharsets.UTF_8);
                     message = Message.fromString(messageJson);
-                    Status status = new Status(channel, statusCondition, moduleName, message.getId(), message.getFrom().getLast());
-                    status.setStatus("RECEIVED");
-                    status.setStatusMessage(message.getBody());
-                    status.send();
-
+                    if (!silent) {
+                        Status status = new Status(channel, statusCondition, moduleName, message.getId(), message.getFrom().getLast());
+                        status.setStatus("RECEIVED");
+                        status.setStatusMessage(message.getBody());
+                        status.send();
+                    }
                     ModuleName toModuleName = message.getTo();
 
                     toModuleName.shift();
