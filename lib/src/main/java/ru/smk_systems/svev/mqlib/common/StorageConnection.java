@@ -4,6 +4,7 @@ import java.io.*;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
@@ -124,23 +125,60 @@ public class StorageConnection {
 	 * @throws XmlParserException
 	 * @throws InternalException
 	 */
-	public void setPath(UUID path) throws ServerException, InsufficientDataException, ErrorResponseException, IOException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
+	public void setPath(UUID path) {
 		this.path = path;
 	}
 
+	/**
+	 * Save file to minio, filename in minio storage getting from original file name
+	 * @param file content
+	 */
 	public void upload(File file) throws IOException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
 		upload(file.getName(), file);
 	}
 
+	/**
+	 * Save file to minio
+	 * @param name Filename in mimio storage, with extension (txt - recommend for text/* files)
+	 * @param file content
+	 */
 	public void upload(String name, File file) throws IOException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
 		InputStream stream = new FileInputStream(file);
 		upload(name, stream);
 	}
+
+
+	/**
+	 * Save string to minio
+	 * @param name Filename in mimio storage, with extension (txt - recommend for text/* files)
+	 * @param content String content in UTF-8
+	 */
+	public void upload(String name, String content){
+		byte[] data = content.getBytes(StandardCharsets.UTF_8);
+        try {
+            upload(name, data);
+        } catch (IOException | ServerException | InsufficientDataException | ErrorResponseException |
+                 NoSuchAlgorithmException | InvalidKeyException | InvalidResponseException | XmlParserException |
+                 InternalException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+	/**
+	 * Save to minio
+	 * @param name Filename in mimio storage, with extension (txt - recommend for text/* files)
+	 * @param data content
+	 */
 	public void upload(String name, byte[] data) throws IOException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
 		InputStream stream = ByteSource.wrap(data).openStream();
 		upload(name, stream);
 	}
 
+	/**
+	 * Save to minio
+	 * @param name Filename in mimio storage, with extension (txt - recommend for text/* files)
+	 * @param stream content
+	 */
 	public void upload(String name, InputStream stream) throws IOException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
 		delete(name);
 		client.putObject(
@@ -219,6 +257,8 @@ public class StorageConnection {
 			delete(entry);
 		}
 	}
+
+
 
 	/**
 	 * Get file as UTF-8 String, by filename in current path

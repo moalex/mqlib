@@ -5,6 +5,9 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.rmi.ServerException;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
@@ -36,7 +39,9 @@ class ClientTest {
         storage.setPath(UUID.fromString("63ffd87a-daf0-4571-b288-403063e581b5"));
 
         ColorDump.println(storage.getPath().toString(), ColorDump.ANSI_YELLOW);
-        storage.upload("README_01.txt", new File("../README.md"));
+        Path filePath = Paths.get("../README.md");
+        String fileString = new String(Files.readAllBytes(filePath));
+        storage.upload("README_01.txt", fileString);
         storage.upload("README_02.txt", new File("../README.md"));
         storage.upload("README_03.txt", new File("../README.md"));
         storage.upload("README_04.txt", new File("../README.md"));

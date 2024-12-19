@@ -109,7 +109,7 @@ public class ModuleName {
     }
 
     /**
-     * Get fisrt element from list
+     * Get first element from list
      */
     public String getFirst(){
         if (shifted.isEmpty()){

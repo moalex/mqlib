@@ -67,9 +67,10 @@ import ru.smk_systems.svev.mqlib.common.StorageConnection;
         storage.setPath(UUID.fromString("63ffd87a-daf0-4571-b288-403063e581b5"));
     
         // Upload
-        storage.upload("README_01.txt", new File("../README.md"));
-        storage.upload("README_02.txt", new InputStream());
-        storage.upload("README_03.txt", new Byte[]{});
+        storage.upload("README_01.txt", "Text content in UTF-8");
+        storage.upload("README_02.txt", new File("../README.md"));
+        storage.upload("README_03.txt", new InputStream());
+        storage.upload("README_04.txt", new Byte[]{});
         
         // Download
         List<String> filenames = storage.list();
