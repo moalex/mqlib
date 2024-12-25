@@ -32,7 +32,7 @@ public class ClientConsumerFactory {
                     String messageJson = new String(body, StandardCharsets.UTF_8);
                     message = Message.fromString(messageJson);
                     if (!silent) {
-                        Status status = new Status(channel, statusCondition, moduleName, message.getId(), message.getFrom().getLast());
+                        Status status = new Status(channel, statusCondition, moduleName, message.getId(), message.getAction(),  message.getFrom().getLast());
                         status.setStatus("RECEIVED");
                         status.setStatusMessage(message.getBody());
                         status.send();

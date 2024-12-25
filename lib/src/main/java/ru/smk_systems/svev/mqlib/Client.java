@@ -67,7 +67,7 @@ public abstract class Client {
         fromModuleName.prepend(getModuleName());
         message.setFrom(fromModuleName);
         Condition publishCondition = conditionFactory.newCondition(message.getTo().getFirst());
-        Status status = new Status(channel, statusCondition, getModuleName(), message.getId(), message.getFrom().getLast());
+        Status status = new Status(channel, statusCondition, getModuleName(), message.getId(), message.getAction(), message.getFrom().getLast());
         try {
             channel.basicPublish(
                     publishCondition.getExchangeName(),
@@ -115,7 +115,7 @@ public abstract class Client {
     public void sendCustomStatus(Message message, String statusName, String statusMessage) throws IOException {
         if (silent) return;
 
-        Status customStatus = new Status(channel, statusCondition, getModuleName(), message.getId(), message.getAuthor());
+        Status customStatus = new Status(channel, statusCondition, getModuleName(), message.getId(), message.getAction(), message.getAuthor());
         customStatus.setStatus(statusName);
 
         if (statusMessage != null) if (!statusMessage.isEmpty()) {
@@ -135,7 +135,7 @@ public abstract class Client {
             String messageJson = new String(getResponse.getBody(), StandardCharsets.UTF_8);
             incomingMessage = Message.fromString(messageJson);
             if (!silent) {
-                Status status = new Status(channel, statusCondition, getModuleName(), incomingMessage.getId(), incomingMessage.getFrom().getLast());
+                Status status = new Status(channel, statusCondition, getModuleName(), incomingMessage.getId(), incomingMessage.getAction(), incomingMessage.getFrom().getLast());
                 status.setStatus("RECEIVED");
                 status.setStatusMessage(incomingMessage.getBody());
                 status.send();

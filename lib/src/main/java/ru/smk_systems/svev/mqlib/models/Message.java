@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.*;
 import java.util.List;
 import java.util.UUID;
+import static ru.smk_systems.svev.mqlib.models.constants.Message.*;
 
 /**
  * @see Message
@@ -17,6 +18,7 @@ public class Message {
     private UUID id;
     private ModuleName from;
     private ModuleName to;
+    private String action = BASE;
     private String body;
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private List<MessageFile> files;

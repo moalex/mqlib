@@ -1,23 +1,22 @@
 package ru.smk_systems.svev.mqlib.models;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rabbitmq.client.Channel;
 import lombok.*;
 
-import java.sql.ResultSet;
 import java.sql.Timestamp;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.Date;
 import java.io.IOException;
-import java.io.StringReader;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.util.UUID;
 
 import ru.smk_systems.svev.mqlib.common.Condition;
+import static ru.smk_systems.svev.mqlib.models.constants.Message.*;
+
 
 @Getter
 @Setter
@@ -27,6 +26,7 @@ public class Status {
     @JsonIgnore
     private Integer id;
     private UUID messageId;
+    private String action = BASE;
     private String moduleName;
     private String moduleNameAuthor;
     private Integer modulePosition;
@@ -48,13 +48,14 @@ public class Status {
      * @param messageId message id from Message messageId
      * @see ru.smk_systems.svev.mqlib.Client
      */
-    public Status(Channel channel, Condition statusCondition, String moduleName, UUID messageId, String moduleNameAuthor) {
+    public Status(Channel channel, Condition statusCondition, String moduleName, UUID messageId, String messageAction, String moduleNameAuthor) {
         this.channel = channel;
         this.statusCondition = statusCondition;
         this.moduleName = moduleName;
         this.moduleNameAuthor = moduleNameAuthor;
         this.modulePosition = 1;
         this.messageId = messageId;
+        this.action = messageAction;
     }
 
     /**
@@ -134,16 +135,17 @@ public class Status {
     public void insertToDB(java.sql.Connection connection) throws SQLException {
         PreparedStatement preparedStatementInsert = connection.prepareStatement(
                     "INSERT INTO mqlib.mqlib_status"
-                        +"(\"message_id\",\"module_name_author\",\"module_name\",\"module_position\",\"status\",\"status_message\",\"timestamp\")"
-                        +" VALUES (?, ?, ?, ?, ?, ?, ?)"
+                        +"(\"message_id\",\"action\",\"module_name_author\",\"module_name\",\"module_position\",\"status\",\"status_message\",\"timestamp\")"
+                        +" VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
         );
         preparedStatementInsert.setObject(1, this.getMessageId());
-        preparedStatementInsert.setString(2, this.getModuleNameAuthor());
-        preparedStatementInsert.setString(3, this.getModuleName());
-        preparedStatementInsert.setInt(4, this.getModulePosition());
-        preparedStatementInsert.setString(5, this.getStatus());
-        preparedStatementInsert.setString(6, this.getStatusMessage());
-        preparedStatementInsert.setTimestamp(7, new Timestamp(this.getTimestamp()));
+        preparedStatementInsert.setString(2, this.getAction());
+        preparedStatementInsert.setString(3, this.getModuleNameAuthor());
+        preparedStatementInsert.setString(4, this.getModuleName());
+        preparedStatementInsert.setInt(5, this.getModulePosition());
+        preparedStatementInsert.setString(6, this.getStatus());
+        preparedStatementInsert.setString(7, this.getStatusMessage());
+        preparedStatementInsert.setTimestamp(8, new Timestamp(this.getTimestamp()));
         preparedStatementInsert.executeUpdate();
 
         switch (this.getStatus()) {

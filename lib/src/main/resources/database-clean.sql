@@ -17,6 +17,7 @@ create sequence if not exists "mqlib_status_sequence_id"
 create table if not exists "mqlib_status" (
 	"id" int8 DEFAULT nextval('mqlib_status_sequence_id'::regclass) NOT NULL,
 	"message_id" UUID NOT NULL,
+    "action" varchar(32) DEFAULT 'BASE' not null,
     "module_name_author" varchar NOT NULL,
 	"module_name" varchar NOT NULL,
     "module_position" int4 NOT NULL,
@@ -29,6 +30,7 @@ create table if not exists "mqlib_status" (
 COMMENT ON TABLE "mqlib_status" IS 'Статусы сообщений';
 COMMENT ON COLUMN mqlib_status.id IS 'Primary Uniq Key';
 COMMENT ON COLUMN mqlib_status.message_id IS 'UUID сообщения';
+COMMENT ON COLUMN mqlib_status.action IS 'BASE (по-умолчанию), STATISTICS или GET_CLIENT_SYSTEM';
 COMMENT ON COLUMN mqlib_status.module_name_author IS 'Имя модуля, создавшего сообщение';
 COMMENT ON COLUMN mqlib_status.module_name IS 'Имя модуля';
 COMMENT ON COLUMN mqlib_status.module_position IS 'Номер модуля';

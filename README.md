@@ -16,9 +16,7 @@ Usage
 
 ```groovy
 repositories {
-    maven {
-        url "https://nexus.smk-systems.ru/repository/common-utils/"
-    }
+    maven { url "https://nexus.smk-systems.ru/repository/common-utils/" }
 }
 
 dependencies {
@@ -29,7 +27,7 @@ dependencies {
     implementation 'io.micrometer:micrometer-core:1.13.0'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.1'
     
-    implementation 'ru.smk-systems.svev:mqlib:1.0.2'
+    implementation 'ru.smk-systems.svev:mqlib:1.0.5'
 }
 ```
 
@@ -118,6 +116,7 @@ import ru.smk_systems.svev.mqlib.ModuleClient;
 import ru.smk_systems.svev.mqlib.models.ModuleName;
 import ru.smk_systems.svev.mqlib.models.Message;
 import ru.smk_systems.svev.mqlib.models.MessageFile;
+import static ru.smk_systems.svev.mqlib.models.constants.Message.*;
 
     public static void main(String[] args) {
         ModuleClient webClient = new ModuleClient(
@@ -132,6 +131,11 @@ import ru.smk_systems.svev.mqlib.models.MessageFile;
         });
 
         Message newMessage = new Message(webClient.getModuleName());
+        newMessage.setAction(
+                BASE
+//                STATISTICS
+//                GET_CLIENT_SYSTEM
+        );
         newMessage.setId(UUID.randomUUID());
         newMessage.setTo(new ModuleName(Arrays.asList(
                 "xml", "broker", "web"
