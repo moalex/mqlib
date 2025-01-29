@@ -18,11 +18,11 @@ public class ClientConsumerFactory {
         this.statusCondition = statusCondition;
     }
 
-    protected Consumer newConsumer(String moduleName, MessageReceiverCallback messageReceiverCallback) {
-        return newConsumer(moduleName, messageReceiverCallback, false);
+    protected Consumer newConsumer(Client client, MessageReceiverCallback messageReceiverCallback) {
+        return newConsumer(client, messageReceiverCallback, false);
     }
 
-    protected Consumer newConsumer(String moduleName, MessageReceiverCallback messageReceiverCallback, boolean silent) {
+    protected Consumer newConsumer(Client client, MessageReceiverCallback messageReceiverCallback, boolean silent) {
         Consumer consumer = new DefaultConsumer(channel) {
             @Override
             public void handleDelivery(String consumerTag, Envelope envelope,
@@ -31,8 +31,8 @@ public class ClientConsumerFactory {
                 if (body.length > 0) {
                     String messageJson = new String(body, StandardCharsets.UTF_8);
                     message = Message.fromString(messageJson);
-                    if (!silent) {
-                        Status status = new Status(channel, statusCondition, moduleName, message.getId(), message.getAction(),  message.getFrom().getLast());
+                    if ((!silent) && (client.isAutoAck())) {
+                        Status status = new Status(channel, statusCondition, client.getModuleName(), message.getId(), message.getAction(),  message.getFrom().getLast());
                         status.setStatus("RECEIVED");
                         status.setStatusMessage(message.getBody());
                         status.send();
@@ -43,7 +43,7 @@ public class ClientConsumerFactory {
 
                     message.setTo(toModuleName);
                 }
-                messageReceiverCallback.handle(consumerTag, message);
+                messageReceiverCallback.handle(envelope.getDeliveryTag(), message);
             }
         };
 

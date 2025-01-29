@@ -4,5 +4,5 @@ import java.io.IOException;
 
 @FunctionalInterface
 public interface MessageReceiverCallback {
-    void handle(String consumerTag, Message incomingMessage) throws IOException;
+    void handle(Long deliveryTag, Message incomingMessage) throws IOException;
 }

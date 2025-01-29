@@ -91,12 +91,18 @@ class ClientTest {
             new ModuleName("web"), PREFIX, AMQP_CONNECTION_URL
         );
 
-//        webClient.setSilent(true);
+        webClient.setSilent(true);
+        webClient.setAutoAck(false);
 
-        webClient.receiveAsync((consumerTag, incomingMessage) -> {
+        webClient.receiveAsync((deliveryTag, incomingMessage) -> {
             System.out.println(webClient.getModuleName() +
                 " <-- " + incomingMessage.getFrom().getFirst()
             );
+            if (!webClient.isAutoAck()){
+//                webClient.sendAck(incomingMessage, deliveryTag);
+//                webClient.sendNack(incomingMessage, deliveryTag);
+                webClient.sendReject(deliveryTag);
+            }
         });
 
 

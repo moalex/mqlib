@@ -11,6 +11,7 @@ import ru.smk_systems.svev.mqlib.common.Condition;
 import ru.smk_systems.svev.mqlib.common.ConditionFactory;
 import ru.smk_systems.svev.mqlib.common.RabbitConnection;
 import ru.smk_systems.svev.mqlib.models.*;
+import static ru.smk_systems.svev.mqlib.models.constants.Message.*;
 
 public abstract class Client {
     protected RabbitConnection rabbitConnection;
@@ -28,6 +29,9 @@ public abstract class Client {
     protected Integer consumerDelay = 1000;
     protected Thread receiveThread;
     private boolean silent = false;
+    private boolean autoAck = true;
+
+    private boolean multiple = false;
 
     /**
      *
@@ -51,6 +55,7 @@ public abstract class Client {
 
         AMQP.BasicProperties.Builder basicPropertiesBuilder = new AMQP.BasicProperties.Builder();
         basicPropertiesBuilder.contentType("application/json");
+//        basicPropertiesBuilder.
         this.basicProperties = basicPropertiesBuilder.build();
 
         this.statusCondition = conditionFactory.newCondition("status");
@@ -104,6 +109,69 @@ public abstract class Client {
         sendCustomStatus(message, statusName, null);
     }
 
+    public void sendAck(Message incomingMessage, Long deliveryTag){
+        try {
+            channel.basicAck(deliveryTag, multiple);
+            Status status = new Status(channel, statusCondition, getModuleName(), incomingMessage.getId(), incomingMessage.getAction(), incomingMessage.getFrom().getLast());
+            status.setStatus("RECEIVED");
+            status.setStatusMessage(incomingMessage.getBody());
+            status.send();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void sendNack(Long deliveryTag){
+        sendNack(null, deliveryTag, true);
+    }
+
+    public void sendNack(Message incomingMessage,Long deliveryTag){
+        sendNack(incomingMessage, deliveryTag, true);
+    }
+
+    public void sendNack(Message incomingMessage, Long deliveryTag, boolean requeue) {
+        try {
+            Status status;
+            channel.basicNack(deliveryTag, multiple, requeue);
+            if (incomingMessage != null) {
+                status = new Status(channel, statusCondition, getModuleName(), incomingMessage.getId(), incomingMessage.getAction(), incomingMessage.getFrom().getLast());
+                status.setStatusMessage("UNACKNOWLEDGED: " + incomingMessage.getBody());
+            } else {
+                status = new Status(channel, statusCondition, getModuleName(), null, BASE, null);
+                status.setStatusMessage("UNACKNOWLEDGED: No message");
+            }
+            status.setStatus("ERROR");
+            status.send();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void sendReject(Long deliveryTag) {
+        sendReject(null, deliveryTag, false);
+    }
+
+    public void sendReject(Message incomingMessage, Long deliveryTag) {
+        sendReject(incomingMessage, deliveryTag, false);
+    }
+    public void sendReject(Message incomingMessage, Long deliveryTag, boolean requeue){
+        try {
+            channel.basicReject(deliveryTag, requeue);
+            Status status;
+            if (incomingMessage != null) {
+                status = new Status(channel, statusCondition, getModuleName(), incomingMessage.getId(), incomingMessage.getAction(), incomingMessage.getFrom().getLast());
+                status.setStatusMessage("REJECT: " + incomingMessage.getBody());
+            } else {
+                status = new Status(channel, statusCondition, getModuleName(), null, BASE, null);
+                status.setStatusMessage("REJECT: no message");
+            }
+            status.setStatus("ERROR");
+            status.send();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     /**
      * Send custom status message to status queue
      * @param message for getting params Message.getId
@@ -128,13 +196,13 @@ public abstract class Client {
         if (prefetchCount != null) {
             channel.basicQos(prefetchCount);
         }
-        GetResponse getResponse = channel.basicGet(conditionFactory.getQueueName(), true);
+        GetResponse getResponse = channel.basicGet(conditionFactory.getQueueName(), autoAck);
         Message incomingMessage = null;
         if (getResponse == null) return null;
         if (getResponse.getBody().length > 0) {
             String messageJson = new String(getResponse.getBody(), StandardCharsets.UTF_8);
             incomingMessage = Message.fromString(messageJson);
-            if (!silent) {
+            if ((!silent) && (autoAck)) {
                 Status status = new Status(channel, statusCondition, getModuleName(), incomingMessage.getId(), incomingMessage.getAction(), incomingMessage.getFrom().getLast());
                 status.setStatus("RECEIVED");
                 status.setStatusMessage(incomingMessage.getBody());
@@ -148,28 +216,14 @@ public abstract class Client {
         return response;
     }
 
-
-    @Deprecated
-    protected void receiveWhile(MessageReceiverCallback messageReceiverCallback) throws IOException, InterruptedException {
-            Consumer consumer = clientConsumerFactory.newConsumer(getModuleName(), messageReceiverCallback, silent);
-
-            while (true) {
-                Thread.sleep(consumerDelay);
-                if (prefetchCount != null) {
-                    channel.basicQos(prefetchCount);
-                }
-                channel.basicConsume(conditionFactory.getQueueName(), true, consumer);
-            }
-    }
-
     protected void receiveThread(MessageReceiverCallback messageReceiverCallback) throws IOException, InterruptedException {
-            Consumer consumer = clientConsumerFactory.newConsumer(getModuleName(), messageReceiverCallback, silent);
+            Consumer consumer = clientConsumerFactory.newConsumer(this, messageReceiverCallback, silent);
 
             Thread.sleep(consumerDelay);
             if (prefetchCount != null) {
                 channel.basicQos(prefetchCount);
             }
-            channel.basicConsume(conditionFactory.getQueueName(), true, consumer);
+            channel.basicConsume(conditionFactory.getQueueName(), autoAck, consumer);
     }
 
 
@@ -240,5 +294,22 @@ public abstract class Client {
      */
     public void setSilent(boolean silent) {
         this.silent = silent;
+    }
+
+    public boolean isSilent(){
+        return this.silent;
+    }
+
+
+    /**
+     * Disable autoAck
+     * @param autoAck
+     */
+    public void setAutoAck(boolean autoAck){
+        this.autoAck = autoAck;
+    }
+
+    public boolean isAutoAck(){
+        return this.autoAck;
     }
 }

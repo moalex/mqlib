@@ -16,9 +16,9 @@ create sequence if not exists "mqlib_status_sequence_id"
 
 create table if not exists "mqlib_status" (
 	"id" int8 DEFAULT nextval('mqlib_status_sequence_id'::regclass) NOT NULL,
-	"message_id" UUID NOT NULL,
+	"message_id" UUID NULL,
     "action" varchar(32) DEFAULT 'BASE' not null,
-    "module_name_author" varchar NOT NULL,
+    "module_name_author" varchar NULL,
 	"module_name" varchar NOT NULL,
     "module_position" int4 NOT NULL,
 	"status" varchar NOT NULL,

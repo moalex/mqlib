@@ -27,7 +27,7 @@ dependencies {
     implementation 'io.micrometer:micrometer-core:1.13.0'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.1'
     
-    implementation 'ru.smk-systems.svev:mqlib:1.0.5'
+    implementation 'ru.smk-systems.svev:mqlib:1.0.6'
 }
 ```
 
@@ -159,6 +159,40 @@ import static ru.smk_systems.svev.mqlib.models.constants.Message.*;
 ```
 
 
+#### Without AutoAck
+
+```java
+import ru.smk_systems.svev.mqlib.ModuleClient;
+import ru.smk_systems.svev.mqlib.models.ModuleName;
+import ru.smk_systems.svev.mqlib.models.Message;
+import ru.smk_systems.svev.mqlib.models.MessageFile;
+import static ru.smk_systems.svev.mqlib.models.constants.Message.*;
+
+    public static void main(String[] args) {
+        ModuleClient webClient = new ModuleClient(
+            new ModuleName("web"), "test07",
+            "amqp://guest:guest@smev-mq.smk-systems.ru:5672"
+        );
+        
+        webClient.setSilent(true); // Without Status messages
+        webClient.setAutoAck(false);
+        
+        webClient.receiveAsync((consumerTag, incomingMessage) -> {
+            System.out.println(webClient.getModuleName() +
+                " <-- " + incomingMessage.getFrom().getFirst()
+            );
+            
+            if (!webClient.isAutoAck()){
+//                webClient.sendAck(incomingMessage, deliveryTag);
+//                webClient.sendNack(incomingMessage, deliveryTag);
+//                webClient.sendNack(deliveryTag);
+                webClient.sendReject(deliveryTag);
+            }
+        });
+}
+```
+
+
 ### StatusListener
 
 Статусы, которые учитываюстя в таблице `mqlib_status_statistics`: 
@@ -189,7 +223,7 @@ import ru.smk_systems.svev.mqlib.models.Status;
 import ru.smk_systems.svev.mqlib.utils.ColorDump;
 
     public static void main(String[] args) {
-        StatusClient statusClient = new StatusClient(
+        StatusClient statusClient = new StatusClient(ё
                 "test07",
                 "amqp://guest:guest@smev-mq.smk-systems.ru:5672",
                 "jdbc:postgresql://hp-trofimov-ubuntu.smk-systems.ru:5432/mqsql?user=mqsql&password=mqsql"
