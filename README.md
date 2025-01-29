@@ -192,6 +192,11 @@ import static ru.smk_systems.svev.mqlib.models.constants.Message.*;
 }
 ```
 
+Если `webClient.setSilent(false); webClient.setAutoAck(false);` статусы:
+
+-   `RECEIVED` Прилетают в момент `sendAck`;
+-   `ERROR` в момент `sendNack` и `sendReject`;
+
 
 ### StatusListener
 
