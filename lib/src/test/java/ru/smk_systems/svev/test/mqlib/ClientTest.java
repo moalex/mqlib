@@ -91,8 +91,8 @@ class ClientTest {
             new ModuleName("web"), PREFIX, AMQP_CONNECTION_URL
         );
 
-        webClient.setSilent(true);
-        webClient.setAutoAck(false);
+        webClient.setSilent(false);
+        webClient.setAutoAck(true);
 
         webClient.receiveAsync((deliveryTag, incomingMessage) -> {
             System.out.println(webClient.getModuleName() +
@@ -101,7 +101,7 @@ class ClientTest {
             if (!webClient.isAutoAck()){
 //                webClient.sendAck(incomingMessage, deliveryTag);
 //                webClient.sendNack(incomingMessage, deliveryTag);
-                webClient.sendReject(deliveryTag);
+                webClient.sendReject(incomingMessage, deliveryTag);
             }
         });
 

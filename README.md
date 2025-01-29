@@ -27,7 +27,7 @@ dependencies {
     implementation 'io.micrometer:micrometer-core:1.13.0'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.1'
     
-    implementation 'ru.smk-systems.svev:mqlib:1.0.6'
+    implementation 'ru.smk-systems.svev:mqlib:1.0.7'
 }
 ```
 
@@ -175,7 +175,7 @@ import static ru.smk_systems.svev.mqlib.models.constants.Message.*;
         );
         
         webClient.setSilent(true); // Without Status messages
-        webClient.setAutoAck(false);
+        webClient.setAutoAck(true);
         
         webClient.receiveAsync((consumerTag, incomingMessage) -> {
             System.out.println(webClient.getModuleName() +
@@ -184,9 +184,9 @@ import static ru.smk_systems.svev.mqlib.models.constants.Message.*;
             
             if (!webClient.isAutoAck()){
 //                webClient.sendAck(incomingMessage, deliveryTag);
-//                webClient.sendNack(incomingMessage, deliveryTag);
+                webClient.sendNack(incomingMessage, deliveryTag);
 //                webClient.sendNack(deliveryTag);
-                webClient.sendReject(deliveryTag);
+//                webClient.sendReject(deliveryTag);
             }
         });
 }

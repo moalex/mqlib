@@ -141,7 +141,8 @@ public abstract class Client {
                 status.setStatusMessage("UNACKNOWLEDGED: No message");
             }
             status.setStatus("ERROR");
-            status.send();
+            if (!isSilent())
+                status.send();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -166,7 +167,8 @@ public abstract class Client {
                 status.setStatusMessage("REJECT: no message");
             }
             status.setStatus("ERROR");
-            status.send();
+            if (!isSilent())
+                status.send();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
