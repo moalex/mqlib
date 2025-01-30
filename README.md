@@ -124,7 +124,7 @@ import static ru.smk_systems.svev.mqlib.models.constants.Message.*;
             "amqp://guest:guest@smev-mq.smk-systems.ru:5672"
         );
 
-        webClient.receiveAsync((consumerTag, incomingMessage) -> {
+        webClient.receiveAsync((deliveryTag, incomingMessage) -> {
             System.out.println(webClient.getModuleName() +
                 " <-- " + incomingMessage.getFrom().getFirst()
             );
@@ -177,16 +177,16 @@ import static ru.smk_systems.svev.mqlib.models.constants.Message.*;
         webClient.setSilent(true); // Without Status messages
         webClient.setAutoAck(false);
         
-        webClient.receiveAsync((consumerTag, incomingMessage) -> {
+        webClient.receiveAsync((deliveryTag, incomingMessage) -> {
             System.out.println(webClient.getModuleName() +
                 " <-- " + incomingMessage.getFrom().getFirst()
             );
             
             if (!webClient.isAutoAck()){
 //                webClient.sendAck(incomingMessage, deliveryTag);
-                webClient.sendNack(incomingMessage, deliveryTag);
+//                webClient.sendNack(incomingMessage, deliveryTag);
 //                webClient.sendNack(deliveryTag);
-//                webClient.sendReject(deliveryTag);
+                webClient.sendReject(deliveryTag);
             }
         });
 }
@@ -234,7 +234,7 @@ import ru.smk_systems.svev.mqlib.utils.ColorDump;
                 "jdbc:postgresql://hp-trofimov-ubuntu.smk-systems.ru:5432/mqsql?user=mqsql&password=mqsql"
         );
 
-        statusClient.receiveAndWriteToDbAsync((consumerTag, incomingStatus) -> {
+        statusClient.receiveAndWriteToDbAsync((deliveryTag, incomingStatus) -> {
             ColorDump.println(
                 incomingStatus.toString(),
                 ColorDump.ANSI_YELLOW
@@ -261,7 +261,7 @@ import ru.smk_systems.svev.mqlib.models.Message;
         
         xmlClient.setPrefetchCount(0); // unlimited
 
-        xmlClient.receiveAsync((consumerTag, incomingMessage) -> {
+        xmlClient.receiveAsync((deliveryTag, incomingMessage) -> {
             System.out.println(xmlClient.getModuleName() +
                 " <-- " + incomingMessage.getFrom().getFirst()
             );
@@ -287,7 +287,7 @@ import ru.smk_systems.svev.mqlib.models.MessageFile;
             "amqp://guest:guest@smev-mq.smk-systems.ru:5672"
         );
 
-        brokerClient.receiveAsync((consumerTag, incomingMessage) -> {
+        brokerClient.receiveAsync((deliveryTag, incomingMessage) -> {
             System.out.println(brokerClient.getModuleName() +
                 " <-- " + incomingMessage.getFrom().getFirst() +
                 "\tcreatedBy: " + incomingMessage.getAuthor()
