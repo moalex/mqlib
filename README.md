@@ -159,14 +159,14 @@ import static ru.smk_systems.svev.mqlib.models.constants.Message.*;
 ```
 
 
-#### Without AutoAck
+### Without AutoAck
+
+Асинхронная обработка
 
 ```java
 import ru.smk_systems.svev.mqlib.ModuleClient;
 import ru.smk_systems.svev.mqlib.models.ModuleName;
 import ru.smk_systems.svev.mqlib.models.Message;
-import ru.smk_systems.svev.mqlib.models.MessageFile;
-import static ru.smk_systems.svev.mqlib.models.constants.Message.*;
 
     public static void main(String[] args) {
         ModuleClient webClient = new ModuleClient(
@@ -189,7 +189,47 @@ import static ru.smk_systems.svev.mqlib.models.constants.Message.*;
                 webClient.sendReject(deliveryTag);
             }
         });
-}
+    }
+```
+
+
+Синхронная обработка
+
+```java
+import ru.smk_systems.svev.mqlib.ModuleClient;
+import ru.smk_systems.svev.mqlib.models.ModuleName;
+import ru.smk_systems.svev.mqlib.models.Message;
+
+    public static void main(String[] args) {
+        ModuleClient webClient = new ModuleClient(
+            new ModuleName("web"), "test07",
+            "amqp://guest:guest@smev-mq.smk-systems.ru:5672"
+        );
+
+        webClient.setSilent(true); // Without Status messages
+        webClient.setAutoAck(false);
+
+        while (true) {
+            MessageGetResponse response = webClient.receive();
+            if (response == null) break;
+
+            Message webIncomingMessage = response.getMessage();
+            System.out.println(webClient.getModuleName() +
+                    " <-- " + response.getMessage().getFrom().getFirst() +
+                    "\tcreatedBy: " + response.getMessage().getAuthor() +
+                    "\tmessageCount: " + response.getMessageCount()
+            );
+            if (!webClient.isAutoAck()) {
+                webClient.sendAck(
+                        response.getMessage(),
+                        response.getEnvelope().getDeliveryTag()
+                );
+            }
+            webClient.send(response.getMessage());
+
+            if (response.getMessageCount() == 0) break;
+        }
+    }
 ```
 
 Если `webClient.setSilent(false); webClient.setAutoAck(false);` статусы:
