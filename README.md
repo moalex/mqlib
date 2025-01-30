@@ -228,7 +228,7 @@ import ru.smk_systems.svev.mqlib.models.Status;
 import ru.smk_systems.svev.mqlib.utils.ColorDump;
 
     public static void main(String[] args) {
-        StatusClient statusClient = new StatusClient(ё
+        StatusClient statusClient = new StatusClient(
                 "test07",
                 "amqp://guest:guest@smev-mq.smk-systems.ru:5672",
                 "jdbc:postgresql://hp-trofimov-ubuntu.smk-systems.ru:5432/mqsql?user=mqsql&password=mqsql"
