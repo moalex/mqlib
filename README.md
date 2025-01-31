@@ -21,7 +21,7 @@ repositories {
 
 dependencies {
     implementation 'com.rabbitmq:amqp-client:5.20.0'
-    implementation 'org.postgresql:postgresql:42.7.3' // Only for StatusListener
+    implementation 'org.postgresql:postgresql:42.7.3' // Only for Status client
     implementation 'io.minio:minio:8.5.11'        // Storage client
     implementation 'io.minio:minio-admin:8.5.11'  // Storage client
     
