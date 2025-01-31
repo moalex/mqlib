@@ -24,8 +24,6 @@ dependencies {
     implementation 'org.postgresql:postgresql:42.7.3' // Only for StatusListener
     implementation 'io.minio:minio:8.5.11'        // Storage client
     implementation 'io.minio:minio-admin:8.5.11'  // Storage client
-    implementation 'io.micrometer:micrometer-core:1.13.0'
-    implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.1'
     
     implementation 'ru.smk-systems.svev:mqlib:1.0.8'
 }
