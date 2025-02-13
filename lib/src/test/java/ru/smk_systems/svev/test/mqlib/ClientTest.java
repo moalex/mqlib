@@ -63,7 +63,7 @@ class ClientTest {
 
         Condition.declare(
                 webClient.getChannel(),
-                new ModuleName(Arrays.asList( "xml", "broker", "web" )),
+                new ModuleName(Arrays.asList( "xml", "web", "xml")),
                 PREFIX
         );
     }
@@ -91,10 +91,10 @@ class ClientTest {
             new ModuleName("web"), PREFIX, AMQP_CONNECTION_URL
         );
 
-        webClient.setSilent(false);
+//        webClient.setSilent(false);
         webClient.setAutoAck(true);
 
-        webClient.receiveAsync((deliveryTag, incomingMessage) -> {
+/*        webClient.receiveAsync((deliveryTag, incomingMessage) -> {
             System.out.println(webClient.getModuleName() +
                 " <-- " + incomingMessage.getFrom().getFirst()
             );
@@ -103,7 +103,7 @@ class ClientTest {
 //                webClient.sendNack(incomingMessage, deliveryTag);
                 webClient.sendReject(incomingMessage, deliveryTag);
             }
-        });
+        });*/
 
 
         Message newMessage = new Message(webClient.getModuleName());
@@ -111,7 +111,7 @@ class ClientTest {
         newMessage.setId(UUID.randomUUID());
 //        newMessage.setAction(GET_CLIENT_SYSTEM);
         newMessage.setTo(new ModuleName(Arrays.asList(
-            "xml", "web"
+            "xml", "web", "xml"
         )));
 
         Condition.declare(webClient.getChannel(), newMessage.getTo(), PREFIX);
@@ -142,7 +142,7 @@ class ClientTest {
 //        xmlClient.setSilent(true);
         xmlClient.setPrefetchCount(0);
 
-        xmlClient.receiveAsync((consumerTag, incomingMessage) -> {
+        xmlClient.receiveAsync((deliveryTag, incomingMessage) -> {
             System.out.println(xmlClient.getModuleName() +
                 " <-- " + incomingMessage.getFrom().getFirst()
             );
@@ -157,7 +157,7 @@ class ClientTest {
             new ModuleName("broker"), PREFIX, AMQP_CONNECTION_URL
         );
 
-        brokerClient.receiveAsync((consumerTag, incomingMessage) -> {
+        brokerClient.receiveAsync((deliveryTag, incomingMessage) -> {
             System.out.println(brokerClient.getModuleName() +
                 " <-- " + incomingMessage.getFrom().getFirst() +
                 "\tcreatedBy: " + incomingMessage.getAuthor()
@@ -176,21 +176,29 @@ class ClientTest {
 
     @Test
     protected void testSyncReseive() throws IOException, TimeoutException {
-        ModuleClient brokerClient = new ModuleClient(
-            new ModuleName("broker"), PREFIX, AMQP_CONNECTION_URL
+        ModuleClient webClient = new ModuleClient(
+            new ModuleName("web"), PREFIX, AMQP_CONNECTION_URL
         );
+
+        webClient.setAutoAck(false);
+
         while (true) {
-            MessageGetResponse response = brokerClient.receive();
+            MessageGetResponse response = webClient.receive();
             if (response == null) break;
 
-            Message brokerIncomingMessage = response.getMessage();
-            System.out.println(brokerClient.getModuleName() +
-                    " <-- " + brokerIncomingMessage.getFrom().getFirst() +
-                    "\tcreatedBy: " + brokerIncomingMessage.getAuthor() +
+            Message webIncomingMessage = response.getMessage();
+            System.out.println(webClient.getModuleName() +
+                    " <-- " + response.getMessage().getFrom().getFirst() +
+                    "\tcreatedBy: " + response.getMessage().getAuthor() +
                     "\tmessageCount: " + response.getMessageCount()
             );
-
-            brokerClient.send(brokerIncomingMessage);
+            if (!webClient.isAutoAck()) {
+                webClient.sendAck(
+                        response.getMessage(),
+                        response.getEnvelope().getDeliveryTag()
+                );
+            }
+            webClient.send(response.getMessage());
 
             if (response.getMessageCount() == 0) break;
         }
