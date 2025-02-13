@@ -28,7 +28,7 @@ import ru.smk_systems.svev.mqlib.models.Message;
  */
 @Getter
 public class StorageConnection {
-	final static private String bucket = "mqlib";
+	private String bucket;
     private MinioClient client;
     private String endpoint;
 	private UUID path;
@@ -54,6 +54,14 @@ public class StorageConnection {
 	 */
 	public StorageConnection(String url) throws IOException, TimeoutException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
 		this.client = clientFactory(url);
+		this.bucket = "mqlib";
+		createBucket(bucket, false);
+		this.path = UUID.randomUUID();
+	}
+
+	public StorageConnection(String url, String bucket)  throws IOException, TimeoutException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
+		this.client = clientFactory(url);
+		this.bucket = bucket;
 		createBucket(bucket, false);
 		this.path = UUID.randomUUID();
 	}
@@ -380,5 +388,9 @@ public class StorageConnection {
 				   .build());
 
 		return new URL(response);
+	}
+
+	public MinioClient getClient(){
+		return this.client;
 	}
 }
