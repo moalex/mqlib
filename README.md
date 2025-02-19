@@ -76,7 +76,7 @@ import ru.smk_systems.svev.mqlib.common.Condition;
         Condition.declare(
                 client.getChannel(),
                 new ModuleName(Arrays.asList( "xml", "broker", "web" )),
-                "test07"
+                "5machines"
         );
     }
 ```
