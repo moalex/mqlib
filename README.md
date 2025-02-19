@@ -1,15 +1,15 @@
-mqlib
-=====
+[mqlib][@]
+==========
 
 Библиотека состоит из трех функциональных модулей:
 
-1.  Клиентский модуль `ModuleClient`
+1.  __Клиентский модуль__ `ModuleClient`
     Принимает и оправляет сообщения другим клиентам
 
-2.  Модуль статусов и статистики `StatusClient`
+2.  __Модуль статусов и статистики__ `StatusClient`
     Записывает сообщения об ошибках или успешных приемах/отправках сообщений __Клиентских модулей__
 
-3.  Подключение к хранилищу `StorageConnection`
+3.  ___Подключение к хранилищу__ `StorageConnection`
     Загрузка и выгрузка файлов **Min.io**
     
 
@@ -503,3 +503,8 @@ import ru.smk_systems.svev.mqlib.models.MessageGetResponse;
         }
     }
 ```
+
+
+
+
+[@]:  https://git.smk-systems.ru/smk-systems/rosreestr/svev/mqlib "Repo"
