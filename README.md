@@ -1,7 +1,136 @@
 mqlib
 =====
 
-Library for RabbitMQ Connection
+Библиотека состоит из трех функциональных модулей:
+
+1.  Клиентский модуль `ModuleClient`
+    Принимает и оправляет сообщения другим клиентам
+
+2.  Модуль статусов и статистики `StatusClient`
+    Записывает сообщения об ошибках или успешных приемах/отправках сообщений __Клиентских модулей__
+
+3.  Подключение к хранилищу `StorageConnection`
+    Загрузка и выгрузка файлов **Min.io**
+    
+
+
+Клиентский модуль `ModuleClient`
+================================
+
+Принимает и оправляет сообщения другим клиентам
+
+
+Инициализация Клиентского модуля
+--------------------------------
+
+### Gradle
+
+```groovy
+repositories {
+    maven { url "https://nexus.smk-systems.ru/repository/common-utils/" }
+}
+
+dependencies {
+    implementation 'com.rabbitmq:amqp-client:5.20.0'
+    implementation 'ru.smk-systems.svev:mqlib:1.0.8'
+}
+```
+
+### Java
+
+Создаём `client` (экземпляр класса `ModuleClient`).
+
+```java
+import ru.smk_systems.svev.mqlib.ModuleClient;
+import ru.smk_systems.svev.mqlib.models.ModuleName;
+
+ModuleClient сlient = new ModuleClient(
+    new ModuleName("web"), "5machines",
+    "amqp://guest:guest@smev-mq.smk-systems.ru:5672"
+);
+```
+
+`web` - имя текущего модуля (экземпляр класса `ModuleName`);
+`5machines` - префикс (контур, к которому планируется подключение)
+`amqp://guest:guest@smev-mq.smk-systems.ru:5672` - ссылка, содержащая учетные данные, домен и порт сервера  **RabbitMQ**;
+
+* * *
+
+Строка `mqlib-queue-`, __Префикс__ и __имя текущего модуля__ составляют собой имя очереди, из которой `client` (с
+помощью методов `client.receive()` и `client.receiveAsync()`) забирает сообщения.
+Например: `mqlib-queue-5machines-broker-01`
+
+Очереди декларируются автоматически в момент в выполнения методов `client.receive()` или `client.receiveAsync()`. Если
+послать сообщение __клиентскому модулю__ короый не разу не выполнял методы `client.receive()`
+или `client.receiveAsync()`, то сообщение уйдет в не существующую очередь и потеряется. Для того чтобы избежать
+таких ситуации предусмотрен статический метод `Condition.declare()`
+
+В примере декларируются очереди для нескольких __Клиентских модулей__ сразу
+
+
+```java
+import ru.smk_systems.svev.mqlib.models.ModuleName;
+import ru.smk_systems.svev.mqlib.common.Condition;
+
+    public static void main(String[] args) {
+        Condition.declare(
+                client.getChannel(),
+                new ModuleName(Arrays.asList( "xml", "broker", "web" )),
+                "test07"
+        );
+    }
+```
+
+
+
+
+Приём сообщений
+---------------
+
+### Синхронный (последовательный) прием `client.receive()`
+
+```java
+import ru.smk_systems.svev.mqlib.models.Message;
+
+while (true) {
+    MessageGetResponse response = client.receive();
+    if (response == null) break;
+
+    Message message = response.getMessage();
+    System.out.println(message.getBody() + "\n\nmessageCount: " + response.getMessageCount());
+    
+    if (response.getMessageCount() == 0) break;
+}
+```
+
+
+
+
+
+Модуль статусов и статистики `StatusClient`
+===========================================
+
+Записывает сообщения об ошибках или успешных приемах/отправках сообщений __Клиентских модулей__.
+
+
+Подключение к хранилищу `StorageConnection`
+===========================================
+
+Загрузка и выгрузка файлов **Min.io**
+
+
+
+* * *
+
+* * *
+
+* * *
+
+* * *
+
+* * *
+
+
 
 Links
 =====
@@ -9,8 +138,6 @@ Links
 ### [RabbitMQ Management](http://smev-mq.smk-systems.ru:15672/)
 
 
-Usage
-=====
 
 ### build.gradle
 
