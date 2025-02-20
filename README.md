@@ -89,7 +89,11 @@ import ru.smk_systems.svev.mqlib.common.Condition;
 
 ### Синхронный (последовательный) прием `client.receive()`
 
+
+
+
 ```java
+import ru.smk_systems.svev.mqlib.models.MessageGetResponse;
 import ru.smk_systems.svev.mqlib.models.Message;
 
 while (true) {
@@ -103,6 +107,8 @@ while (true) {
 }
 ```
 
+
+Метод в `client.receive()` возвращает экземпляр класса `MessageGetResponse`, которой 
 
 
 

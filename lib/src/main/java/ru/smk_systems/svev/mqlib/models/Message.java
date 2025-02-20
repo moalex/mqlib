@@ -39,13 +39,13 @@ public class Message {
     }
 
     /**
-     * Create message with moduleName new id
+     * Create message with moduleName new id. Get first, if Module name better one
      * @param moduleName
      * @see ModuleName
      */
     public Message(ModuleName moduleName){
         this.id = UUID.randomUUID();
-        this.setFrom(moduleName);
+        this.setFrom(new ModuleName(moduleName.getFirst()));
     }
 
     /** Module name where construct Message
