@@ -82,15 +82,10 @@ import ru.smk_systems.svev.mqlib.common.Condition;
 ```
 
 
-
-
 Приём сообщений
 ---------------
 
 ### Синхронный (последовательный) прием `client.receive()`
-
-
-
 
 ```java
 import ru.smk_systems.svev.mqlib.models.MessageGetResponse;
@@ -107,9 +102,27 @@ while (true) {
 }
 ```
 
+`client.receive()` - возвращает экземпляр класса `MessageGetResponse`.
 
-Метод в `client.receive()` возвращает экземпляр класса `MessageGetResponse`, которой 
+`response.getMessage()` - возвращает сообщение по-одному (класс `Message`)
 
+`response.getMessageCount()` - сколько еще сообщений осталось. при `response.getMessageCount() == 0` выходим из цикла.
+
+
+
+### Асинхронный (последовательный) прием `client.receiveAsync()`
+
+```java
+import ru.smk_systems.svev.mqlib.models.Message;
+
+client.receiveAsync((deliveryTag, incomingMessage) -> {
+    System.out.println(incomingMessage.getBody());
+});
+```
+
+`client.receiveAsync()` cоздаёт отдельный поток, который завершается вместе с завышением основного
+потока приложения
+`incomingMessage` экземпляр класса `Message`;
 
 
 
