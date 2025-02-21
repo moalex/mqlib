@@ -51,7 +51,9 @@ ModuleClient сlient = new ModuleClient(
 ```
 
 `web` - имя текущего модуля (экземпляр класса `ModuleName`);
+
 `5machines` - префикс (контур, к которому планируется подключение)
+
 `amqp://guest:guest@smev-mq.smk-systems.ru:5672` - ссылка, содержащая учетные данные, домен и порт сервера  **RabbitMQ**;
 
 * * *
