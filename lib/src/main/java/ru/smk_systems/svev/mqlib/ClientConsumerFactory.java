@@ -34,7 +34,7 @@ public class ClientConsumerFactory {
                     if ((!silent) && (client.isAutoAck())) {
                         Status status = new Status(channel, statusCondition, client.getModuleName(), message.getId(), message.getAction(),  message.getFrom().getLast());
                         status.setStatus("RECEIVED");
-                        status.setStatusMessage(message.getBody());
+//                        status.setStatusMessage(message.getBody());
                         status.send();
                     }
                     ModuleName toModuleName = message.getTo();

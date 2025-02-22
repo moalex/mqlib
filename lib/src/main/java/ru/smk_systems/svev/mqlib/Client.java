@@ -82,12 +82,12 @@ public abstract class Client {
             );
             if (!silent) {
                 status.setStatus("SENDED");
-                status.setStatusMessage(message.getBody());
+//                status.setStatusMessage(message.getBody());
                 status.send();
             }
         } catch (IOException e) {
             status.setStatus("ERROR");
-            status.setStatusMessage(e.getMessage()+ "\n\n\n" + message.getBody());
+            status.setStatusMessage(e.getMessage());
             try {
                 if (!silent) status.send();
             } catch (IOException ex) {
@@ -114,7 +114,7 @@ public abstract class Client {
             channel.basicAck(deliveryTag, multiple);
             Status status = new Status(channel, statusCondition, getModuleName(), incomingMessage.getId(), incomingMessage.getAction(), incomingMessage.getFrom().getLast());
             status.setStatus("RECEIVED");
-            status.setStatusMessage(incomingMessage.getBody());
+//            status.setStatusMessage(incomingMessage.getBody());
             status.send();
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -135,7 +135,7 @@ public abstract class Client {
             channel.basicNack(deliveryTag, multiple, requeue);
             if (incomingMessage != null) {
                 status = new Status(channel, statusCondition, getModuleName(), incomingMessage.getId(), incomingMessage.getAction(), incomingMessage.getFrom().getLast());
-                status.setStatusMessage("UNACKNOWLEDGED: " + incomingMessage.getBody());
+                status.setStatusMessage("UNACKNOWLEDGED: ");
             } else {
                 status = new Status(channel, statusCondition, getModuleName(), null, BASE, null);
                 status.setStatusMessage("UNACKNOWLEDGED: No message");
@@ -161,7 +161,7 @@ public abstract class Client {
             Status status;
             if (incomingMessage != null) {
                 status = new Status(channel, statusCondition, getModuleName(), incomingMessage.getId(), incomingMessage.getAction(), incomingMessage.getFrom().getLast());
-                status.setStatusMessage("REJECT: " + incomingMessage.getBody());
+                status.setStatusMessage("REJECT: ");
             } else {
                 status = new Status(channel, statusCondition, getModuleName(), null, BASE, null);
                 status.setStatusMessage("REJECT: no message");
@@ -207,7 +207,7 @@ public abstract class Client {
             if ((!silent) && (autoAck)) {
                 Status status = new Status(channel, statusCondition, getModuleName(), incomingMessage.getId(), incomingMessage.getAction(), incomingMessage.getFrom().getLast());
                 status.setStatus("RECEIVED");
-                status.setStatusMessage(incomingMessage.getBody());
+//                status.setStatusMessage(incomingMessage.getBody());
                 status.send();
             }
             ModuleName toModuleName = incomingMessage.getTo();
