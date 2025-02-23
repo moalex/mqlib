@@ -61,11 +61,8 @@ public class ClientConsumerFactory {
                 if (body.length > 0) {
                     statusLine = new String(body, StandardCharsets.UTF_8);
                     status = Status.fromString(statusLine);
-                    try {
-                        status.insertToDB(database.getConnection());
-                    } catch (SQLException e) {
-                        throw new RuntimeException(e);
-                    }
+
+                    status.insertToDB(database.getConnection());
 
                 }
                 statusReceiverCallback.handle(consumerTag, status);

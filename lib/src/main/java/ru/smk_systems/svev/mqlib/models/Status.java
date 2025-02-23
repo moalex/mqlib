@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rabbitmq.client.Channel;
 import lombok.*;
 
+import java.awt.*;
 import java.sql.Timestamp;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.Date;
@@ -15,6 +16,8 @@ import java.time.Instant;
 import java.util.UUID;
 
 import ru.smk_systems.svev.mqlib.common.Condition;
+import ru.smk_systems.svev.mqlib.utils.ColorDump;
+
 import static ru.smk_systems.svev.mqlib.models.constants.Message.*;
 
 
@@ -114,49 +117,60 @@ public class Status {
         statisticsDayIncrement(connection_, moduleName_, status_, new java.sql.Date(day_.getTime()));
     }
 
-    private void statisticsDayIncrement(java.sql.Connection connection_, String moduleName_, String status_, java.sql.Date day_) throws SQLException {
-        PreparedStatement preparedStatement =connection_.prepareStatement(
-                "INSERT INTO mqlib.mqlib_status_statistics (\"date\", \"module_name\",\"status\", \"count\")"
-                + " VALUES (?, ?, ?, 1)"
-                + " ON CONFLICT (\"date\", \"module_name\", \"status\")"
-                + " DO UPDATE SET \"count\" =  mqlib.mqlib_status_statistics.count + 1;"
-        );
-        preparedStatement.setDate(1,  day_);
-        preparedStatement.setString(2, moduleName_);
-        preparedStatement.setString(3, status_);
-        preparedStatement.executeUpdate();
+    private void statisticsDayIncrement(java.sql.Connection connection_, String moduleName_, String status_, java.sql.Date day_) {
+        PreparedStatement preparedStatement = null;
+        try {
+            preparedStatement = connection_.prepareStatement(
+                    "INSERT INTO mqlib.mqlib_status_statistics (\"date\", \"module_name\",\"status\", \"count\")"
+                    + " VALUES (?, ?, ?, 1)"
+                    + " ON CONFLICT (\"date\", \"module_name\", \"status\")"
+                    + " DO UPDATE SET \"count\" =  mqlib.mqlib_status_statistics.count + 1;"
+            );
+
+            preparedStatement.setDate(1,  day_);
+            preparedStatement.setString(2, moduleName_);
+            preparedStatement.setString(3, status_);
+            preparedStatement.executeUpdate();
+        } catch (SQLException e) {
+            ColorDump.println("SQLException: "+ e.getMessage(), ColorDump.ANSI_YELLOW);
+//            throw new RuntimeException(e);
+        }
     }
 
     /**
      * Write status line to Database
      * @param connection PosrgeSQL connection
-     * @throws SQLException
      */
-    public void insertToDB(java.sql.Connection connection) throws SQLException {
-        PreparedStatement preparedStatementInsert = connection.prepareStatement(
+    public void insertToDB(java.sql.Connection connection) {
+        PreparedStatement preparedStatementInsert = null;
+        try {
+            preparedStatementInsert = connection.prepareStatement(
                     "INSERT INTO mqlib.mqlib_status"
-                        +"(\"message_id\",\"action\",\"module_name_author\",\"module_name\",\"module_position\",\"status\",\"status_message\",\"timestamp\")"
-                        +" VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
-        );
-        preparedStatementInsert.setObject(1, this.getMessageId());
-        preparedStatementInsert.setString(2, this.getAction());
-        preparedStatementInsert.setString(3, this.getModuleNameAuthor());
-        preparedStatementInsert.setString(4, this.getModuleName());
-        preparedStatementInsert.setInt(5, this.getModulePosition());
-        preparedStatementInsert.setString(6, this.getStatus());
-        preparedStatementInsert.setString(7, this.getStatusMessage());
-        preparedStatementInsert.setTimestamp(8, new Timestamp(this.getTimestamp()));
-        preparedStatementInsert.executeUpdate();
+                            + "(\"message_id\",\"action\",\"module_name_author\",\"module_name\",\"module_position\",\"status\",\"status_message\",\"timestamp\")"
+                            + " VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+            );
+            preparedStatementInsert.setObject(1, this.getMessageId());
+            preparedStatementInsert.setString(2, this.getAction());
+            preparedStatementInsert.setString(3, this.getModuleNameAuthor());
+            preparedStatementInsert.setString(4, this.getModuleName());
+            preparedStatementInsert.setInt(5, this.getModulePosition());
+            preparedStatementInsert.setString(6, this.getStatus());
+            preparedStatementInsert.setString(7, this.getStatusMessage());
+            preparedStatementInsert.setTimestamp(8, new Timestamp(this.getTimestamp()));
+            preparedStatementInsert.executeUpdate();
 
-        switch (this.getStatus()) {
-            case "CREATED":
-            case "RECEIVED":
-            case "SENDED":
-            case "ERROR":
-            case "WARNING":
-                statisticsDayIncrement(connection, this.getModuleName(), this.getStatus(), this.getTimestamp());
-                break;
+            switch (this.getStatus()) {
+                case "CREATED":
+                case "RECEIVED":
+                case "SENDED":
+                case "ERROR":
+                case "WARNING":
+                    statisticsDayIncrement(connection, this.getModuleName(), this.getStatus(), this.getTimestamp());
+                    break;
+            }
+        } catch (SQLException e) {
+            ColorDump.println("SQLException: "+ e.getMessage(), ColorDump.ANSI_YELLOW);
+//            throw new RuntimeException(e);
         }
-
     }
 }
