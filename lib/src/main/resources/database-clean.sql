@@ -19,11 +19,11 @@ create table if not exists "mqlib_status" (
 	"message_id" UUID NULL,
     "action" varchar(32) DEFAULT 'BASE' not null,
     "module_name_author" varchar NULL,
-	"module_name" varchar NOT NULL,
-    "module_position" int4 NOT NULL,
-	"status" varchar NOT NULL,
+	"module_name" varchar NULL,
+    "module_position" int4 NULL,
+	"status" varchar NULL,
     "status_message" varchar NULL,
-	"timestamp" timestamp NOT NULL,
+	"timestamp" timestamp NULL,
     CONSTRAINT mqlib_status_pkey PRIMARY KEY (id)
 );
 
@@ -53,10 +53,10 @@ create sequence if not exists "mqlib_status_statistics_sequence_id"
 
 create table if not exists "mqlib_status_statistics" (
 	"id" int8 DEFAULT nextval('mqlib_status_statistics_sequence_id'::regclass) NOT NULL,
-	"date" date NOT NULL,
-	"module_name" varchar NOT NULL,
-    "status" varchar NOT NULL,
-	"count" int8 NOT NULL,
+	"date" date NULL,
+	"module_name" varchar NULL,
+    "status" varchar NULL,
+	"count" int8 NULL,
     CONSTRAINT mqlib_status_statistics_pkey PRIMARY KEY (id),
     CONSTRAINT mqlib_status_statistics_unique UNIQUE ("date", "module_name","status")
 );
