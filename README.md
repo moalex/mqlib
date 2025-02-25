@@ -32,7 +32,7 @@ repositories {
 
 dependencies {
     implementation 'com.rabbitmq:amqp-client:5.20.0'
-    implementation 'ru.smk-systems.svev:mqlib:1.0.8'
+    implementation 'ru.smk-systems.svev:mqlib:1.0.13'
 }
 ```
 
@@ -124,7 +124,13 @@ client.receiveAsync((deliveryTag, incomingMessage) -> {
 
 `client.receiveAsync()` cоздаёт отдельный поток, который завершается вместе с завышением основного
 потока приложения
+
 `incomingMessage` экземпляр класса `Message`;
+
+
+Отправка сообщений
+------------------
+
 
 
 
@@ -173,7 +179,7 @@ dependencies {
     implementation 'io.minio:minio:8.5.11'        // Storage client
     implementation 'io.minio:minio-admin:8.5.11'  // Storage client
     
-    implementation 'ru.smk-systems.svev:mqlib:1.0.8'
+    implementation 'ru.smk-systems.svev:mqlib:1.0.13'
 }
 ```
 

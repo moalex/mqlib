@@ -5,7 +5,7 @@ plugins {
 }
 
 group = 'ru.smk-systems.svev'
-version = "1.0.12"
+version = "1.0.13"
 
 tasks.named('jar') {
     manifest {
