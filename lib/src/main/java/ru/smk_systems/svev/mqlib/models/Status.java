@@ -109,16 +109,16 @@ public class Status {
         return line;
     }
 
-    private void statisticsDayIncrement(java.sql.Connection connection_, String moduleName_, String status_, Long day_) throws SQLException {
+    private void statisticsDayIncrement(java.sql.Connection connection_, String moduleName_, String status_, Long day_) {
         statisticsDayIncrement(connection_, moduleName_, status_, new java.sql.Date(day_));
     }
 
-    private void statisticsDayIncrement(java.sql.Connection connection_, String moduleName_, String status_, Date day_) throws SQLException {
+    private void statisticsDayIncrement(java.sql.Connection connection_, String moduleName_, String status_, Date day_) {
         statisticsDayIncrement(connection_, moduleName_, status_, new java.sql.Date(day_.getTime()));
     }
 
     private void statisticsDayIncrement(java.sql.Connection connection_, String moduleName_, String status_, java.sql.Date day_) {
-        PreparedStatement preparedStatement = null;
+        PreparedStatement preparedStatement;
         try {
             preparedStatement = connection_.prepareStatement(
                     "INSERT INTO mqlib.mqlib_status_statistics (\"date\", \"module_name\",\"status\", \"count\")"
@@ -132,7 +132,7 @@ public class Status {
             preparedStatement.setString(3, status_);
             preparedStatement.executeUpdate();
         } catch (SQLException e) {
-            ColorDump.println("SQLException: "+ e.getMessage(), ColorDump.ANSI_YELLOW);
+            ColorDump.println("SQLException:  statisticsDayIncrement() "+ e.getMessage(), ColorDump.ANSI_YELLOW);
 //            throw new RuntimeException(e);
         }
     }
@@ -169,7 +169,7 @@ public class Status {
                     break;
             }
         } catch (SQLException e) {
-            ColorDump.println("SQLException: "+ e.getMessage(), ColorDump.ANSI_YELLOW);
+            ColorDump.println("SQLException: insertToDB() "+ e.getMessage(), ColorDump.ANSI_YELLOW);
 //            throw new RuntimeException(e);
         }
     }

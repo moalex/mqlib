@@ -2,20 +2,20 @@ package ru.smk_systems.svev.mqlib;
 
 import com.rabbitmq.client.*;
 import java.io.IOException;
-import java.sql.SQLException;
 import java.util.concurrent.TimeoutException;
 import ru.smk_systems.svev.mqlib.common.Database;
 import ru.smk_systems.svev.mqlib.models.ModuleName;
 import ru.smk_systems.svev.mqlib.models.StatusReceiverCallback;
+import ru.smk_systems.svev.mqlib.utils.ColorDump;
 
 
 public class StatusClient extends Client  {
-    private final Database database;
+    private Database database = null;
 
-    public StatusClient(String prefix, String url, String databaseUrl) throws IOException, TimeoutException, SQLException {
-            super(new ModuleName("status"), prefix, url);
-            this.database = new Database(databaseUrl);
-            database.createTable();
+    public StatusClient(String prefix, String url, String databaseUrl) throws IOException, TimeoutException {
+        super(new ModuleName("status"), prefix, url);
+        this.database = new Database(databaseUrl);
+        database.createTable();
 //            database.cleanTable();
     }
 

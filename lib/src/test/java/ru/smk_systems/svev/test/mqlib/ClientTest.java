@@ -10,7 +10,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
-import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.UUID;
 import java.util.concurrent.TimeoutException;
@@ -220,7 +219,7 @@ class ClientTest {
     }
 
     @Test
-    protected void testStatusClient() throws SQLException, IOException, TimeoutException, InterruptedException {
+    protected void testStatusClient() throws IOException, TimeoutException, InterruptedException {
         StatusClient statusClient = new StatusClient(
             PREFIX, AMQP_CONNECTION_URL, DATABASE_CONNECTION_URL
         );

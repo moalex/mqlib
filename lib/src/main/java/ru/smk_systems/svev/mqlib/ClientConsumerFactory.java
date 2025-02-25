@@ -7,7 +7,6 @@ import ru.smk_systems.svev.mqlib.models.*;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.sql.SQLException;
 
 public class ClientConsumerFactory {
     private Channel channel;

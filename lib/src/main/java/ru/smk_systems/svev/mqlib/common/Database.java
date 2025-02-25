@@ -7,6 +7,7 @@ import lombok.Setter;
 import javax.sql.DataSource;
 import org.postgresql.ds.PGSimpleDataSource;
 import ru.smk_systems.svev.mqlib.models.Status;
+import ru.smk_systems.svev.mqlib.utils.ColorDump;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -32,9 +33,14 @@ public class Database {
      * @param uri "jdbc:postgresql://localhost:5432/mqsqldb?user=mqsqluser&password=mqsqluserpassword"
      * @return
      */
-    public Database(String uri) throws SQLException, IOException {
+    public Database(String uri) {
         this.dataSource = createDataSource(uri);
-        this.connection = this.dataSource.getConnection();
+        try {
+            this.connection = this.dataSource.getConnection();
+        } catch (SQLException e) {
+            ColorDump.println("SQLException: Database() "+ e.getMessage(), ColorDump.ANSI_YELLOW);
+//            throw new RuntimeException(e);
+        }
     }
 
     private static DataSource createDataSource(String uri) {
@@ -45,7 +51,7 @@ public class Database {
     }
 
 
-    public void createTable() throws IOException, SQLException, FileSystemException {
+    public void createTable() throws IOException  {
         ClassLoader classloader = Thread.currentThread().getContextClassLoader();
         InputStream inputStream = (InputStream) classloader.getResourceAsStream("database-ddl.sql");
         InputStreamReader streamReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
@@ -54,19 +60,26 @@ public class Database {
         for (String line; (line = reader.readLine()) != null;) {
             ddl = ddl + line + "\n";
         }
-        PreparedStatement preparedStatementDDL = connection.prepareStatement(
-                ddl
-        );
-        preparedStatementDDL.executeUpdate();
+        try {
+            PreparedStatement preparedStatementDDL = connection.prepareStatement(ddl);
+            preparedStatementDDL.executeUpdate();
+        } catch (SQLException e) {
+            ColorDump.println("SQLException: createTable() "+ e.getMessage(), ColorDump.ANSI_YELLOW);
+//            throw new RuntimeException(e);
+        }
     }
 
-    public void cleanTable() throws IOException, SQLException {
-        PreparedStatement preparedStatementDDL = connection.prepareStatement(
-                new String(Files.readAllBytes(Paths.get("database-clean.sql")))
-        );
-        preparedStatementDDL.executeUpdate();
-
-        createTable();
+    public void cleanTable() throws IOException {
+        try {
+            PreparedStatement preparedStatementDDL = connection.prepareStatement(
+                    new String(Files.readAllBytes(Paths.get("database-clean.sql")))
+            );
+            preparedStatementDDL.executeUpdate();
+            createTable();
+        } catch (SQLException e) {
+                ColorDump.println("SQLException: cleanTable() "+ e.getMessage(), ColorDump.ANSI_YELLOW);
+                // throw new RuntimeException(e);
+        }
     }
 
 }
