@@ -38,7 +38,7 @@ public class Database {
         try {
             this.connection = this.dataSource.getConnection();
         } catch (SQLException e) {
-            ColorDump.println("SQLException: Database() "+ e.getMessage(), ColorDump.ANSI_YELLOW);
+            ColorDump.println("SQLException: SQLState(" + e.getSQLState() + ") by Database() "+ e.getMessage(), ColorDump.ANSI_YELLOW);
 //            throw new RuntimeException(e);
         }
     }
@@ -64,7 +64,7 @@ public class Database {
             PreparedStatement preparedStatementDDL = connection.prepareStatement(ddl);
             preparedStatementDDL.executeUpdate();
         } catch (SQLException e) {
-            ColorDump.println("SQLException: createTable() "+ e.getMessage(), ColorDump.ANSI_YELLOW);
+            ColorDump.println("SQLException: SQLState(" + e.getSQLState() + ") by createTable() "+ e.getMessage(), ColorDump.ANSI_YELLOW);
 //            throw new RuntimeException(e);
         }
     }
@@ -77,7 +77,7 @@ public class Database {
             preparedStatementDDL.executeUpdate();
             createTable();
         } catch (SQLException e) {
-                ColorDump.println("SQLException: cleanTable() "+ e.getMessage(), ColorDump.ANSI_YELLOW);
+                ColorDump.println("SQLException: SQLState(" + e.getSQLState() + ") by cleanTable() "+ e.getMessage(), ColorDump.ANSI_YELLOW);
                 // throw new RuntimeException(e);
         }
     }

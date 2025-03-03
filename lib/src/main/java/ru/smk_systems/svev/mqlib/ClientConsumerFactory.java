@@ -51,6 +51,7 @@ public class ClientConsumerFactory {
 
 
     protected Consumer newConsumer(StatusReceiverCallback statusReceiverCallback, Database database) {
+
         Consumer consumer = new DefaultConsumer(channel) {
             @Override
             public void handleDelivery(String consumerTag, Envelope envelope,
@@ -61,7 +62,7 @@ public class ClientConsumerFactory {
                     statusLine = new String(body, StandardCharsets.UTF_8);
                     status = Status.fromString(statusLine);
 
-                    status.insertToDB(database.getConnection());
+                    status.insertToDB(database.getConnection(), channel, envelope);
 
                 }
                 statusReceiverCallback.handle(consumerTag, status);

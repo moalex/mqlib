@@ -2,7 +2,9 @@ package ru.smk_systems.svev.mqlib.models;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.rabbitmq.client.AlreadyClosedException;
 import com.rabbitmq.client.Channel;
+import com.rabbitmq.client.Envelope;
 import lombok.*;
 
 import java.awt.*;
@@ -15,6 +17,7 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.util.UUID;
 
+import ru.smk_systems.svev.mqlib.StatusClient;
 import ru.smk_systems.svev.mqlib.common.Condition;
 import ru.smk_systems.svev.mqlib.utils.ColorDump;
 
@@ -132,7 +135,7 @@ public class Status {
             preparedStatement.setString(3, status_);
             preparedStatement.executeUpdate();
         } catch (SQLException e) {
-            ColorDump.println("SQLException:  statisticsDayIncrement() "+ e.getMessage(), ColorDump.ANSI_YELLOW);
+            ColorDump.println("SQLException: SQLState(" + e.getSQLState() + ") by  statisticsDayIncrement() "+ e.getMessage(), ColorDump.ANSI_YELLOW);
 //            throw new RuntimeException(e);
         }
     }
@@ -141,8 +144,9 @@ public class Status {
      * Write status line to Database
      * @param connection PosrgeSQL connection
      */
-    public void insertToDB(java.sql.Connection connection) {
+    public void insertToDB(java.sql.Connection connection, Channel channel_, Envelope envelope) {
         PreparedStatement preparedStatementInsert = null;
+        Boolean isError = false;
         try {
             preparedStatementInsert = connection.prepareStatement(
                     "INSERT INTO mqlib.mqlib_status"
@@ -158,7 +162,46 @@ public class Status {
             preparedStatementInsert.setString(7, this.getStatusMessage());
             preparedStatementInsert.setTimestamp(8, new Timestamp(this.getTimestamp()));
             preparedStatementInsert.executeUpdate();
+        } catch (SQLException e) {
+            isError = true;
+            switch (e.getSQLState()) {
+                case "08000":
+                case "08001":
+                case "08003":
+                case "08004":
+                case "08006":
+                    ColorDump.println("SQLException: SQLState(" + e.getSQLState() + ") by insertToDB() "+ e.getMessage());
+                    try {
+                        channel_.basicNack(envelope.getDeliveryTag(), false, true);
+                        ColorDump.println("NACK: " + this.toString());
+                    } catch (IOException ex) {
+                        ColorDump.println("ERROR basicNack IOException: " + ex.getMessage());
+//                        throw new RuntimeException(ex);
+                    }
+                    break;
 
+                default:
+                    ColorDump.println("SQLException: SQLState(" + e.getSQLState() + ") by insertToDB() "+ e.getMessage());
+                    try {
+                        channel_.basicReject(envelope.getDeliveryTag(), false);
+                        ColorDump.println("REJECT: " + this.toString());
+                    } catch (IOException ex) {
+                        ColorDump.println("ERROR basicReject IOException: " + ex.getMessage());
+//                        throw new RuntimeException(ex);
+                    }
+                    break;
+
+            }
+
+//            throw new RuntimeException(e);
+        }
+        if (!isError) {
+            try {
+                channel_.basicAck(envelope.getDeliveryTag(), false);
+            } catch (IOException | AlreadyClosedException e) {
+                ColorDump.println("ERROR basicAck IOException: " + e.getMessage());
+//                throw new RuntimeException(e);
+            }
             switch (this.getStatus()) {
                 case "CREATED":
                 case "RECEIVED":
@@ -168,9 +211,6 @@ public class Status {
                     statisticsDayIncrement(connection, this.getModuleName(), this.getStatus(), this.getTimestamp());
                     break;
             }
-        } catch (SQLException e) {
-            ColorDump.println("SQLException: insertToDB() "+ e.getMessage(), ColorDump.ANSI_YELLOW);
-//            throw new RuntimeException(e);
         }
     }
 }

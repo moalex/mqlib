@@ -6,7 +6,6 @@ import java.util.concurrent.TimeoutException;
 import ru.smk_systems.svev.mqlib.common.Database;
 import ru.smk_systems.svev.mqlib.models.ModuleName;
 import ru.smk_systems.svev.mqlib.models.StatusReceiverCallback;
-import ru.smk_systems.svev.mqlib.utils.ColorDump;
 
 
 public class StatusClient extends Client  {
@@ -14,17 +13,21 @@ public class StatusClient extends Client  {
 
     public StatusClient(String prefix, String url, String databaseUrl) throws IOException, TimeoutException {
         super(new ModuleName("status"), prefix, url);
+        setSilent(true);
+        setAutoAck(false);
+
         this.database = new Database(databaseUrl);
         database.createTable();
 //            database.cleanTable();
     }
 
 
+
     protected void receiveThread(StatusReceiverCallback statusReceiverCallback) throws IOException, InterruptedException {
         Consumer consumer = clientConsumerFactory.newConsumer(statusReceiverCallback, database);
 
         Thread.sleep(1000);
-        channel.basicConsume(conditionFactory.getQueueName(), true, consumer);
+        channel.basicConsume(conditionFactory.getQueueName(), isAutoAck(), consumer);
     }
 
     public Thread receiveAndWriteToDbAsync(StatusReceiverCallback statusReceiverCallback) throws InterruptedException {
@@ -38,4 +41,5 @@ public class StatusClient extends Client  {
         this.receiveThread.start();
         return this.receiveThread;
     }
+
 }
