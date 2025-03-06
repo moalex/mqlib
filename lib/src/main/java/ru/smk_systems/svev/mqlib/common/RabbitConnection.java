@@ -17,7 +17,7 @@ public class RabbitConnection {
 
 	private Channel channel = null;
 
-	private Connection connectionFactory(String url_) throws IOException, TimeoutException {
+	private Connection connectionFactory(String url_, Boolean automaticRecoveryEnabled) throws IOException, TimeoutException {
 		URI url = null;
 		try {
 			url = new URI(url_);
@@ -31,15 +31,21 @@ public class RabbitConnection {
         } catch (URISyntaxException | NoSuchAlgorithmException | KeyManagementException e) {
             throw new RuntimeException(e);
         }
+		connectionFactory.setAutomaticRecoveryEnabled(automaticRecoveryEnabled);
 		connectionFactory.setConnectionTimeout(3000);
 //		connectionFactory.setRequestedHeartBeat(30);
 		this.factory = connectionFactory;
 		return factory.newConnection();
 	}
 
+
 	public Channel connectChannel(String url_) throws IOException, TimeoutException {
+		return connectChannel(url_, true);
+	}
+
+	public Channel connectChannel(String url_, Boolean automaticRecoveryEnabled) throws IOException, TimeoutException {
 		if (this.connection == null)
-			this.connection = connectionFactory(url_);
+			this.connection = connectionFactory(url_, automaticRecoveryEnabled);
 
 		this.channel = connection.createChannel();
 

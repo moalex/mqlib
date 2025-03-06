@@ -48,14 +48,43 @@ public abstract class Client {
         this.objectMapper = new ObjectMapper();
 
         this.rabbitConnection = new RabbitConnection();
-        this.channel = this.rabbitConnection.connectChannel(url_);
+        this.channel = this.rabbitConnection.connectChannel(url_, true);
+
         this.connection = this.rabbitConnection.getConnection();
         this.conditionFactory = new ConditionFactory(getModuleName(), prefix_);
         this.conditionFactory.getCondition().declare(this.channel);
 
         AMQP.BasicProperties.Builder basicPropertiesBuilder = new AMQP.BasicProperties.Builder();
         basicPropertiesBuilder.contentType("application/json");
-//        basicPropertiesBuilder.
+        this.basicProperties = basicPropertiesBuilder.build();
+
+        this.statusCondition = conditionFactory.newCondition("status");
+        this.clientConsumerFactory = new ClientConsumerFactory(this.channel, this.statusCondition);
+    }
+
+    /**
+     *  Create Client
+     * @param moduleName
+     * @param prefix_
+     * @param url_
+     * @param automaticRecoveryEnabled default `true`
+     * @throws IOException
+     * @throws TimeoutException
+     */
+    protected Client(ModuleName moduleName, String prefix_, String url_, Boolean automaticRecoveryEnabled) throws IOException, TimeoutException {
+        this.moduleName = moduleName;
+
+        this.objectMapper = new ObjectMapper();
+
+        this.rabbitConnection = new RabbitConnection();
+        this.channel = this.rabbitConnection.connectChannel(url_, automaticRecoveryEnabled);
+
+        this.connection = this.rabbitConnection.getConnection();
+        this.conditionFactory = new ConditionFactory(getModuleName(), prefix_);
+        this.conditionFactory.getCondition().declare(this.channel);
+
+        AMQP.BasicProperties.Builder basicPropertiesBuilder = new AMQP.BasicProperties.Builder();
+        basicPropertiesBuilder.contentType("application/json");
         this.basicProperties = basicPropertiesBuilder.build();
 
         this.statusCondition = conditionFactory.newCondition("status");
