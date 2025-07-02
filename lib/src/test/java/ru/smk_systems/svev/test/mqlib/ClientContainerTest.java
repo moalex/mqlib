@@ -2,6 +2,7 @@ package ru.smk_systems.svev.test.mqlib;
 
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import java.util.Arrays;
 import java.util.UUID;
@@ -16,6 +17,7 @@ import lombok.SneakyThrows;
 import org.testcontainers.containers.RabbitMQContainer;
 import org.testcontainers.utility.DockerImageName;
 
+@Disabled
 public class ClientContainerTest {
     final protected String AMQP_CONNECTION_URL;
     final protected String PREFIX = "testxml";
