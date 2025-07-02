@@ -315,6 +315,13 @@ public abstract class Client {
         return this.connection;
     }
 
+    /**
+     *
+     * @return
+     */
+    public ConnectionFactory getConnectionFactory(){
+        return this.rabbitConnection.getConnectionFactory();
+    }
     public Channel getChannel(){
         return channel;
     }

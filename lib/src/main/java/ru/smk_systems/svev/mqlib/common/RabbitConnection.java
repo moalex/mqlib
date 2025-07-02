@@ -56,6 +56,11 @@ public class RabbitConnection {
 		return this.connection;
 	}
 
+	public ConnectionFactory getConnectionFactory() {
+		return this.factory;
+	}
+
+
 	public Channel getChannel(){
 		return this.channel;
 	}
