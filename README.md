@@ -32,7 +32,7 @@ repositories {
 
 dependencies {
     implementation 'com.rabbitmq:amqp-client:5.20.0'
-    implementation 'ru.smk-systems.svev:mqlib:1.1.3'
+    implementation 'ru.smk-systems.svev:mqlib:1.1.4'
 }
 ```
 
@@ -179,7 +179,7 @@ dependencies {
     implementation 'io.minio:minio:8.5.11'        // Storage client
     implementation 'io.minio:minio-admin:8.5.11'  // Storage client
     
-    implementation 'ru.smk-systems.svev:mqlib:1.1.3'
+    implementation 'ru.smk-systems.svev:mqlib:1.1.4'
 }
 ```
 

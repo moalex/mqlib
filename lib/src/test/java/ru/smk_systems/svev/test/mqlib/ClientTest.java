@@ -89,7 +89,6 @@ class ClientTest {
         ModuleClient webClient = new ModuleClient(
             new ModuleName("web"), PREFIX, AMQP_CONNECTION_URL
         );
-
 //        webClient.setSilent(false);
 //        webClient.setAutoAck(true);
 

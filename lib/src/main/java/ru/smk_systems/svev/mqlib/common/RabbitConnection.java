@@ -17,7 +17,7 @@ public class RabbitConnection {
 
 	private Channel channel = null;
 
-	private Connection connectionFactory(String url_, Boolean automaticRecoveryEnabled) throws IOException, TimeoutException {
+	private Connection connectionFactory(String url_, Boolean automaticRecoveryEnabled, Integer maxInboundMessageBodySize) throws IOException, TimeoutException {
 		URI url = null;
 		try {
 			url = new URI(url_);
@@ -34,18 +34,17 @@ public class RabbitConnection {
 		connectionFactory.setAutomaticRecoveryEnabled(automaticRecoveryEnabled);
 		connectionFactory.setConnectionTimeout(3000);
 //		connectionFactory.setRequestedHeartBeat(30);
+		if (maxInboundMessageBodySize != null) {
+			connectionFactory.setMaxInboundMessageBodySize(maxInboundMessageBodySize);
+		}
 		this.factory = connectionFactory;
 		return factory.newConnection();
 	}
 
 
-	public Channel connectChannel(String url_) throws IOException, TimeoutException {
-		return connectChannel(url_, true);
-	}
-
-	public Channel connectChannel(String url_, Boolean automaticRecoveryEnabled) throws IOException, TimeoutException {
+	public Channel connectChannel(String url_, Boolean automaticRecoveryEnabled, Integer maxInboundMessageBodySize) throws IOException, TimeoutException {
 		if (this.connection == null)
-			this.connection = connectionFactory(url_, automaticRecoveryEnabled);
+			this.connection = connectionFactory(url_, automaticRecoveryEnabled, maxInboundMessageBodySize);
 
 		this.channel = connection.createChannel();
 
@@ -54,10 +53,6 @@ public class RabbitConnection {
 
 	public Connection getConnection() {
 		return this.connection;
-	}
-
-	public ConnectionFactory getConnectionFactory() {
-		return this.factory;
 	}
 
 

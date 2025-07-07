@@ -36,6 +36,19 @@ public class ModuleClient extends Client {
      * @see ru.smk_systems.svev.mqlib.common.RabbitConnection
      */
     public ModuleClient(ModuleName moduleName, String prefix, String url, Boolean automaticRecoveryEnabled) throws IOException, TimeoutException {
-        super(moduleName, prefix, url, automaticRecoveryEnabled);
+        super(moduleName, prefix, url, automaticRecoveryEnabled, null);
+    }
+
+    /**
+     *
+     * @param moduleName
+     * @param prefix
+     * @param url
+     * @param maxInboundMessageBodySize
+     * @throws IOException
+     * @throws TimeoutException
+     */
+    public ModuleClient(ModuleName moduleName, String prefix, String url, Integer maxInboundMessageBodySize) throws IOException, TimeoutException {
+        super(moduleName, prefix, url, true, maxInboundMessageBodySize);
     }
 }

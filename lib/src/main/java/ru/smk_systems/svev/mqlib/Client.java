@@ -48,7 +48,7 @@ public abstract class Client {
         this.objectMapper = new ObjectMapper();
 
         this.rabbitConnection = new RabbitConnection();
-        this.channel = this.rabbitConnection.connectChannel(url_, true);
+        this.channel = this.rabbitConnection.connectChannel(url_, true, null);
 
         this.connection = this.rabbitConnection.getConnection();
         this.conditionFactory = new ConditionFactory(getModuleName(), prefix_);
@@ -71,13 +71,13 @@ public abstract class Client {
      * @throws IOException
      * @throws TimeoutException
      */
-    protected Client(ModuleName moduleName, String prefix_, String url_, Boolean automaticRecoveryEnabled) throws IOException, TimeoutException {
+    protected Client(ModuleName moduleName, String prefix_, String url_, Boolean automaticRecoveryEnabled, Integer maxInboundMessageBodySize) throws IOException, TimeoutException {
         this.moduleName = moduleName;
 
         this.objectMapper = new ObjectMapper();
 
         this.rabbitConnection = new RabbitConnection();
-        this.channel = this.rabbitConnection.connectChannel(url_, automaticRecoveryEnabled);
+        this.channel = this.rabbitConnection.connectChannel(url_, automaticRecoveryEnabled, maxInboundMessageBodySize);
 
         this.connection = this.rabbitConnection.getConnection();
         this.conditionFactory = new ConditionFactory(getModuleName(), prefix_);
@@ -315,13 +315,6 @@ public abstract class Client {
         return this.connection;
     }
 
-    /**
-     *
-     * @return
-     */
-    public ConnectionFactory getConnectionFactory(){
-        return this.rabbitConnection.getConnectionFactory();
-    }
     public Channel getChannel(){
         return channel;
     }
