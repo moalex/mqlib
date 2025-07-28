@@ -27,14 +27,14 @@ import ru.smk_systems.svev.mqlib.models.Message;
  * @see ru.smk_systems.svev.mqlib.models.MessageFile
  */
 @Getter
-public class StorageConnection {
+public class StorageConnection implements AutoCloseable {
 	private String bucket;
     private MinioClient client;
     private String endpoint;
 	private UUID path;
 
 	/**
-	 * Create new connection
+	 * Create new connection. Can be used in try-with-resources
 	 * @param url minio connection url
 	 * @code StorageConnection storage = new StorageConnection("http://minioadmin:minioadmin@hp-trofimov-ubuntu.smk-systems.ru:9000");
 	 * 		 storage.setPath(message.getId);
@@ -59,7 +59,10 @@ public class StorageConnection {
 		this.path = UUID.randomUUID();
 	}
 
-	public StorageConnection(String url, String bucket)  throws IOException, TimeoutException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
+	/**
+	 * Create new connection. Can be used in try-with-resources
+	*/
+	 public StorageConnection(String url, String bucket)  throws IOException, TimeoutException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
 		this.client = clientFactory(url);
 		this.bucket = bucket;
 		createBucket(bucket, false);
@@ -151,8 +154,9 @@ public class StorageConnection {
 	 * @param file content
 	 */
 	public void upload(String name, File file) throws IOException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
-		InputStream stream = new FileInputStream(file);
-		upload(name, stream);
+		try (InputStream stream = new FileInputStream(file)) {
+			upload(name, stream);
+		}
 	}
 
 
@@ -178,8 +182,9 @@ public class StorageConnection {
 	 * @param data content
 	 */
 	public void upload(String name, byte[] data) throws IOException, ServerException, InsufficientDataException, ErrorResponseException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
-		InputStream stream = ByteSource.wrap(data).openStream();
-		upload(name, stream);
+		try (InputStream stream = ByteSource.wrap(data).openStream()) {
+			upload(name, stream);
+		}
 	}
 
 	/**
@@ -392,5 +397,10 @@ public class StorageConnection {
 
 	public MinioClient getClient(){
 		return this.client;
+	}
+
+	@Override
+	public void close() throws Exception {
+		this.client.close();
 	}
 }
