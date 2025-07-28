@@ -238,6 +238,9 @@ import ru.smk_systems.svev.mqlib.common.StorageConnection;
         
         // For advanced usage
         MinioClient minioClient = storage.getClient();
+        
+        // Close manually or use try-with-resources if needed
+        storage.close();
     }
 ```
 
